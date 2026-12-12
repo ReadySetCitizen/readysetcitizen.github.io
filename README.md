@@ -47,3 +47,5 @@ Feedback currently copies a local draft. It does not send reports. See [private 
 In Practice, expand Voice settings, choose a voice and press Test voice. Original and RMS use recordings stored with the site. RMS is synthesized from prompts.json using CMU Flite's US English RMS voice via FFmpeg. Each recording loads on demand. Browser voices depend on the device and may use network speech services. Changing answers such as elected officials require dynamic speech. The named launcher voices require the Windows voice service.
 
 Run `python3 tests/playback.py` against the static build for recording playback, simulated browser selections and saved voice checks.
+
+[Compare practice voices](https://readysetcitizen.github.io/voices/). The preview MP3s use the existing preview text in prompts.json with Kokoro ONNX v1.0 int8 at 0.94 speed, en-us, af_heart, af_bella, am_michael and am_adam. See the [Apache-2.0 model card](https://huggingface.co/hexgrad/Kokoro-82M) and [ONNX release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). The site serves static recordings without a synthesis API or model downloads.

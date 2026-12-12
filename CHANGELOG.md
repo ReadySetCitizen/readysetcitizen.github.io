@@ -13,3 +13,5 @@
 
 - Show launcher-only natural voices when the service is available. Distinguish browser voices sharing a URI and keep existing voice preferences readable.
 - Added a second US English recording set for previews, Practice and Study Library. Current officeholder answers still use dynamic speech.
+
+- Added an optional comparison page with four locally generated Kokoro samples alongside Original and RMS. No change to voice preferences or default practice playback.

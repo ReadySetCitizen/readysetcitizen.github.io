@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compare practice voices · ReadySetCitizen</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:Inter;src:url(../inter.woff2);font-weight:100 900;font-display:swap}
+:root{--ink:#18365d;--accent:#c33d48;--bg:#f4f6fa;--card:white;--line:#d8e1ed;--muted:#52647a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#d7e6ff;--accent:#ff6b6b;--bg:#0f172a;--card:#1e293b;--line:#334155;--muted:#c0cddd;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui;margin:0}
+main{width:min(800px,92%);margin:24px auto 60px}
+a{color:inherit}header{text-align:center}header a{display:inline-block;width:242px;max-width:100%}
+svg{display:block}svg tspan,svg rect{fill:var(--ink)}svg path,svg tspan:nth-child(2){fill:var(--accent)}
+@media(prefers-color-scheme:dark){svg rect{fill:#8fb4ff}}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-.04em;line-height:1.15;margin:24px 0 12px}
+p{color:var(--muted);margin:8px 0}
+blockquote{border-left:3px solid var(--accent);margin:22px auto;padding:2px 16px;font-size:18px;max-width:560px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+article{background:var(--card);border:1px solid var(--line);padding:16px;border-radius:16px}
+h2{font-size:16px;margin:24px 0 10px}
+h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+small{font-size:13px;font-weight:500;color:var(--muted)}
+audio{display:block;width:100%;height:44px}
+article.playing{outline:2px solid var(--ink)}
+footer{margin:24px 0;font-size:14px}
+</style>
+</head>
+<body><main>
+<header><a href="../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 65" width="100%" role="img" aria-label="ReadySetCitizen">
+<text x="150" y="37" text-anchor="middle" font-family="Inter, sans-serif" font-size="29" font-weight="750" letter-spacing="-1.1"><tspan fill="#18365D">Ready</tspan><tspan fill="#C33D48">Set</tspan><tspan fill="#18365D">Citizen</tspan></text>
+<rect x="128" y="49" width="13" height="3" rx="1.5" fill="#18365D"/>
+<path d="M150 43 L152 48 L158 48 L153 52 L155 58 L150 54 L145 58 L147 52 L142 48 L148 48 Z" fill="#C33D48"/>
+<rect x="160" y="49" width="13" height="3" rx="1.5" fill="#18365D"/>
+</svg></a>
+<h1>Compare practice voices</h1>
+<p>Listen for clear pronunciation and a comfortable pace.<br>Playing a sample won’t change your practice settings.</p></header>
+<blockquote>“Hello. Let us begin your citizenship practice. What is the supreme law of the land?”</blockquote>
+<h2>New voices</h2><section>
+<article><h3>Heart<small>US English</small></h3><audio controls preload="none" aria-label="Play Heart" src="heart.mp3"></audio></article>
+<article><h3>Bella<small>US English</small></h3><audio controls preload="none" aria-label="Play Bella" src="bella.mp3"></audio></article>
+<article><h3>Michael<small>US English</small></h3><audio controls preload="none" aria-label="Play Michael" src="michael.mp3"></audio></article>
+<article><h3>Adam<small>US English</small></h3><audio controls preload="none" aria-label="Play Adam" src="adam.mp3"></audio></article>
+</section>
+<h2>Current voices</h2><section>
+<article><h3>Original<small>US English</small></h3><audio controls preload="none" aria-label="Play Original" src="../audio/preview.mp3"></audio></article>
+<article><h3>RMS<small>US English</small></h3><audio controls preload="none" aria-label="Play RMS" src="../audio/rms/preview.mp3"></audio></article>
+</section>
+
+<footer><p>The four new samples were generated locally with <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a>. Only the recordings play here.</p>
+<a href="../">← Return to practice</a></footer>
+</main><script>
+const players=document.querySelectorAll('audio');
+for(const player of players){
+ player.addEventListener("pause",()=>player.closest("article").classList.remove("playing"));
+ player.addEventListener('play',()=>{
+  player.closest("article").classList.add("playing");
+  for(const other of players)if(other!==player&&!other.paused){other.pause();other.currentTime=0}
+ });
+}
+</script></body></html>
