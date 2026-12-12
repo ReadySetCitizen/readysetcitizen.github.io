@@ -1,8 +1,12 @@
 # ReadySetCitizen 9.4
 
+**[Open ReadySetCitizen and start practicing](https://alexandervidev.github.io/ReadySetCitizen/)**
+
+Choose your exam year, then select your state and congressional district in Settings. No download or account required.
+
 Independent U.S. citizenship practice for the 2008 and 2025 civics tests, reading and writing.
 
-## Web edition
+## Run the web edition locally
 
 Run `python3 build.py` with network access, then `python3 -m http.server 3000 --directory _site`. Open http://localhost:3000. The build includes study audio and state directories. Browser voices handle changing answers. Use the House.gov link to find your district.
 
