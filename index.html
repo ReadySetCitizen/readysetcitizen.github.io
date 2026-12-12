@@ -222,7 +222,7 @@ body button:is(.primary,.listen-btn):enabled:hover{filter:brightness(1.2)}
 .home-actions a:first-child{color:white;background:var(--navy)}
 .home-actions :is(a,button):hover{border-color:var(--blue)}
 .exam-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:22px}
-.exam-guide>div{background:var(--soft);padding:20px;border-radius:13px;font-size:14px}
+.exam-guide>button{display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left;white-space:normal;background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:20px;border-radius:13px;font:inherit;font-size:14px;line-height:1.5;min-height:44px;cursor:pointer}.exam-guide>button:hover,.exam-guide>button:focus-visible{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}.exam-date{color:var(--muted)}.exam-choose{margin-top:auto;color:var(--blue);font-weight:650}#examGuide{scroll-margin-top:24px}
 .exam-guide strong{font-size:18px}
 #homePanel a:not(.home-actions a){color:var(--blue);text-decoration:underline}
 @media(max-width:600px){.home-actions>*{width:100%}}
@@ -243,15 +243,15 @@ body button:is(.primary,.listen-btn):enabled:hover{filter:brightness(1.2)}
 <h1 id="homeTitle" tabindex="-1">Free U.S. citizenship practice test</h1>
 <p>Prepare for your naturalization interview with civics questions, reading aloud and writing practice. Your progress stays in this browser.</p>
 <div class="home-actions">
-<a href="#practicePanel" data-nav="practicePanel">Start practicing <span aria-hidden="true">→</span></a>
+<a href="#examGuide" id="homeStart">Start practicing <span aria-hidden="true">→</span></a>
 <a href="#questionsPanel" data-nav="questionsPanel">Browse study questions</a>
 <button type="button" data-mode="cexam">Take a mock civics test</button>
 </div>
-<h2>Which civics test should I study?</h2>
-<p>Check when you filed Form N-400. Use the exam menu at the top to select your test.</p>
-<div class="exam-guide">
-<div><strong>2008 civics test</strong><p>Filed before October 20, 2025</p>Study 100 questions. Answer 6 of up to 10 correctly to pass.</div>
-<div><strong>2025 civics test</strong><p>Filed on or after October 20, 2025</p>Study 128 questions. Answer 12 of up to 20 correctly to pass.</div>
+<h2 id="examGuide" tabindex="-1">Which civics test should I study?</h2>
+<p>Step 1 of 2 · Choose the test based on when you filed Form N-400. Select one of the options below to continue to Settings.</p>
+<div class="exam-guide" role="group" aria-labelledby="examGuide">
+<button type="button" data-setup-exam="2008"><strong>2008 civics test</strong><span class="exam-date">Filed before October 20, 2025</span><span>Study 100 questions. Answer 6 of up to 10 correctly to pass.</span><span class="exam-choose">Choose 2008 test →</span></button>
+<button type="button" data-setup-exam="2025"><strong>2025 civics test</strong><span class="exam-date">Filed on or after October 20, 2025</span><span>Study 128 questions. Answer 12 of up to 20 correctly to pass.</span><span class="exam-choose">Choose 2025 test →</span></button>
 </div>
 <p>Choose your state and district in <a href="#settingsPanel" data-nav="settingsPanel">Settings</a> for local answers. Check <a href="https://www.uscis.gov/citizenship/find-study-materials-and-resources/study-for-the-test">USCIS study materials</a> for current rules and exceptions.</p>
 </section>
@@ -695,7 +695,7 @@ let currentPage='practicePanel';
 function showPage(page){if(currentPage!==page){stopPlayback();cancelVoice();if((location.hash.slice(1)||'homePanel')!==page)history.pushState(null,'','#'+page)}currentPage=page;if(page==='practicePanel'&&!done&&!checked&&deck[i]&&kind()==='c'&&$('unavailableAnswer').hidden!==readyItem(deck[i]))render();document.querySelector('.study-layout').hidden=page!=='practicePanel';for(const id of ['homePanel','progressPanel','questionsPanel','notebook','aboutPanel','settingsPanel'])$(id).hidden=id!==page;document.querySelectorAll('.side-nav [data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});}
 function updateVersionLabels(){const n=banks.c.length;const modeSelect=$('mode');for(const [v,t] of Object.entries({civics:`Civics · all ${n} questions`,cexam:`Civics · mock exam (${examLimit()} max)`,cm:'Civics · missed only',all:'Writing · all 40',exam:'Writing · mock exam',wm:'Writing · missed only',read:'Reading · all 20',rm:'Reading · missed only'}))modeSelect.querySelector(`option[value="${v}"]`).textContent=t;$('examVersion').value=String(examVersion);$('examRule').textContent=`${passLimit()} of ${examLimit()} to pass`;$('libraryTabs').querySelector('[data-library="c"] span').textContent=n;document.querySelector('[data-nav="questionsPanel"] .nav-count').textContent=n+60;document.querySelector('#questionsPanel .practice-tag').textContent=`${n+60} items`;renderProfile();setLibraryKind(libraryKind);dashboard()}
 function changeVersion(v){if(Number(v)===examVersion)return;stopPlayback();cancelVoice();examVersion=Number(v)===2025?2025:2008;banks.c=examVersion===2025?civics2025:oldCivics;try{localStorage.setItem('citizenship-exam-version',String(examVersion))}catch(e){}nbSelection.clear();nbOpen.clear();nbPage=0;applyCivicProfile();updateVersionLabels();start()}
-function simplifyWorkspace(){const workspace=document.querySelector('.workspace');workspace.append($('progressPanel'));const settings=el('section');settings.id='settingsPanel';settings.append(el('h2','view-title','Current answers'),$('libraryProfile'));workspace.append(settings);const nav=document.querySelector('.side-nav nav'),a=el('a');a.href='#settingsPanel';a.dataset.nav='settingsPanel';a.append(el('span','nav-icon','⚙'),document.createTextNode('Settings'));nav.insertBefore(a,nav.lastElementChild);const sel=el('select');sel.id='examVersion';sel.setAttribute('aria-label','Civics test version');sel.append(new Option('2008 · 100 questions','2008'),new Option('2025 · 128 questions','2025'));const switcher=el('div','exam-switch');switcher.append(sel);document.querySelector('.header-tools').prepend(switcher);const meta=el('div','exam-meta');meta.id='examRule';document.querySelector('.practice-top>div').append(meta);document.querySelector('.workspace-heading').textContent='Practice';$('restart').textContent='New session';$('answerLabel').textContent='Your answer';$('libraryIntro').textContent='';document.querySelector('#questionsPanel > p.muted')?.remove();document.querySelector('#notebook > p.muted')?.remove();document.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+function simplifyWorkspace(){const workspace=document.querySelector('.workspace');workspace.append($('progressPanel'));const settings=el('section');settings.id='settingsPanel';settings.append(el('h2','view-title','Settings'),el('p','muted','Step 2 of 2 · Set your location so your practice questions use the correct local answers.'),$('libraryProfile'));workspace.append(settings);const nav=document.querySelector('.side-nav nav'),a=el('a');a.href='#settingsPanel';a.dataset.nav='settingsPanel';a.append(el('span','nav-icon','⚙'),document.createTextNode('Settings'));nav.insertBefore(a,nav.lastElementChild);const sel=el('select');sel.id='examVersion';sel.setAttribute('aria-label','Civics test version');sel.append(new Option('2008 · 100 questions','2008'),new Option('2025 · 128 questions','2025'));const switcher=el('div','exam-switch');switcher.append(sel);document.querySelector('.header-tools').prepend(switcher);const meta=el('div','exam-meta');meta.id='examRule';document.querySelector('.practice-top>div').append(meta);document.querySelector('.workspace-heading').textContent='Practice';$('restart').textContent='New session';$('answerLabel').textContent='Your answer';$('libraryIntro').textContent='';document.querySelector('#questionsPanel > p.muted')?.remove();document.querySelector('#notebook > p.muted')?.remove();document.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
 e.preventDefault();
 if(location.hash!=='#'+a.dataset.nav)history.pushState(null,'',a.getAttribute('href'));
 showPage(a.dataset.nav);
@@ -704,6 +704,8 @@ const target=$(a.dataset.nav);
 target.tabIndex=-1;
 target.focus({preventScroll:true});
 if(a.dataset.nav==='settingsPanel'&&!refreshBusy&&Date.now()-new Date(civicProfile.lastFetch||0).getTime()>86400000)refreshOfficials()});sel.onchange=()=>changeVersion(sel.value);$('libraryProfile').hidden=false;updateVersionLabels();
+$('homeStart').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();$('examGuide').focus({preventScroll:true});$('examGuide').scrollIntoView({block:'start',behavior:'auto'});};
+document.querySelectorAll('[data-setup-exam]').forEach(button=>button.onclick=()=>{const version=button.dataset.setupExam;changeVersion(version);try{localStorage.setItem('citizenship-exam-version',version)}catch(e){}showPage('settingsPanel');settings.tabIndex=-1;settings.focus({preventScroll:true});if(!refreshBusy&&Date.now()-new Date(civicProfile.lastFetch||0).getTime()>86400000)refreshOfficials();});
 function openDestination(){
  const page=location.hash.slice(1);
  const known=Array.from(nav.querySelectorAll('[data-nav]')).some(a=>a.dataset.nav===page);
