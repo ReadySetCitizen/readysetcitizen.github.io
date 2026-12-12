@@ -7,7 +7,7 @@ import civics_live as live
 
 site = Path('_site')
 (site / 'officials').mkdir(parents=True, exist_ok=True)
-for asset in ('inter.woff2', 'Inter-LICENSE.txt'):
+for asset in ('inter.woff2', 'Inter-LICENSE.txt', 'robots.txt', 'sitemap.xml', 'social.png', 'favicon.svg', 'feedback.js'):
     shutil.copy(asset, site)
 shutil.copy('googleb26fcfab3acff630.html', site / 'googleb26fcfab3acff630.html')
 shutil.copytree('audio', site / 'audio', dirs_exist_ok=True)

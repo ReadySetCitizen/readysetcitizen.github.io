@@ -1,3 +1,4 @@
+import os
 from playwright.sync_api import sync_playwright
 from datetime import datetime,timezone
 with sync_playwright() as pw:
@@ -5,7 +6,7 @@ with sync_playwright() as pw:
  p=b.new_page()
  payload={'checkedAt':datetime.now(timezone.utc).isoformat(),'data':{'senate':['Test One','Test Two'],'house':{'39':'Test Member'},'governor':'Test Governor','federal':{'28':'Test President'}},'errors':{}}
  p.route('**/officials/*.json',lambda r:r.fulfill(json=payload))
- p.goto('http://localhost:3000/')
+ p.goto(os.environ.get('TEST_URL','http://localhost:3000/'))
  p.wait_for_function('!refreshBusy')
  for v in [2008,2025]:
   p.evaluate(f'changeVersion({v})')

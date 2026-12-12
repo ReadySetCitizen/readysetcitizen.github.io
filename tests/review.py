@@ -1,3 +1,4 @@
+import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -6,7 +7,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  requests=[]
  p.on('request',lambda r:requests.append(r.url) if 'officials/' in r.url else None)
- p.goto('http://localhost:3000/')
+ p.goto(os.environ.get('TEST_URL','http://localhost:3000/'))
  p.wait_for_function('!refreshBusy')
  print(errors,requests)
  ev=p.evaluate

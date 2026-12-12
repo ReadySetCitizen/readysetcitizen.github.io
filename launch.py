@@ -104,6 +104,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host') != f'{HOST}:{PORT}':
             self.send_error(404); return
         url = urlsplit(self.path)
+        assets = {'/feedback.js': 'text/javascript', '/favicon.svg': 'image/svg+xml'}
+        if url.path in assets:
+            self.send_bytes((ROOT / url.path[1:]).read_bytes(), assets[url.path]); return
         if url.path == '/inter.woff2':
             self.send_bytes((ROOT / 'inter.woff2').read_bytes(), 'font/woff2'); return
         if url.path in ('/', '/index.html'):
