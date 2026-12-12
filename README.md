@@ -1,0 +1,29 @@
+# ReadySetCitizen 9.4
+
+Independent U.S. citizenship practice for the 2008 and 2025 civics tests, reading and writing.
+
+## Web edition
+
+Run `python3 build.py` with network access, then `python3 -m http.server 3000 --directory _site`. Open http://localhost:3000. The build includes study audio and state directories. Browser voices handle changing answers. Use the House.gov link to find your district.
+
+To publish, choose **GitHub Actions** under **Settings → Pages** and run **Publish ReadySetCitizen**. Pushes to main and a six-hour schedule repeat the build. Check the Actions log for directory failures. Every site load checks the published data for the selected state. Snapshots over a day old are rejected. Failed sources leave previous answers in place. Check dates in Settings and verify unconfirmed answers with official sources.
+
+## Windows edition
+
+Run Start_Practice.cmd with Python 3 installed. See README.txt for local speech and exam details. This edition queries directories directly on startup and supports ZIP lookup.
+
+## Moving progress
+
+Export your progress before switching URLs, then import it at the new address. Browser storage is separate for each origin. Keep personal backups out of the repository.
+
+## Browser regression checks
+
+With the static server running on port 3000 and Python Playwright and Chromium installed, run `python3 tests/review.py` and `python3 tests/officials.py`. The review check expects a successful California Senate fetch. The officials test uses simulated data.
+
+## Permanent branding
+
+Use ReadySetCitizen with the exact inline SVG in the header and welcome dialog. Keep the 300 × 65 viewBox, Inter 750 at 29 with −1.1 tracking, navy #18365D, red #C33D48, white #FFFFFF and soft gray #F4F6FA. Keep status colors independent. Preserve the white logo surface in dark mode and the existing browser storage keys on every release.
+
+Your journey to U.S. citizenship starts here.
+
+Learn. Practice. Prepare with confidence.
