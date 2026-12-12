@@ -1,2 +1,10 @@
 __pycache__/
 _site/
+
+# Local test and study data
+.env*
+playwright-report/
+test-results/
+*.webm
+*.wav
+*progress*.json

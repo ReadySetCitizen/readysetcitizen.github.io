@@ -35,3 +35,9 @@ Learn. Practice. Prepare with confidence.
 ## Project layout
 
 Start with [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). See [changes](CHANGELOG.md) and the [architecture audit](docs/architecture.md). The app lives in index.html with recordings in audio/. build.py and civics_live.py generate _site/ for .github/workflows/pages.yml. launch.py supports the Windows edition. Keep generated files and personal backups outside commits.
+
+## Release checks and feedback
+
+Run `python3 tests/site.py` against the local build. Set TEST_URL to another server root including the trailing slash when needed. Run `python3 tests/feedback.py` and `python3 tests/speech_baseline.py` for isolated feedback and grading checks. See [search audit](docs/search.md), [speech benchmark](docs/speech.md) and [release checks](.agents/skills/verify-pages/SKILL.md).
+
+Feedback currently copies a local draft. It does not send reports. See [private delivery setup](docs/feedback.md) before enabling a provider.
