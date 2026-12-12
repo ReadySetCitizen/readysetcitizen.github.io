@@ -44,7 +44,7 @@ Feedback currently copies a local draft. It does not send reports. See [private 
 
 ## Playback voices
 
-In Practice, expand Voice settings, choose a voice and press Test voice. Original and RMS use recordings stored with the site. RMS is synthesized from prompts.json using CMU Flite's US English RMS voice via FFmpeg. Each recording loads on demand. Browser voices depend on the device and may use network speech services. Changing answers such as elected officials require dynamic speech. The named launcher voices require the Windows voice service.
+In Practice, expand Voice settings, choose a voice and press Test voice. Original and RMS use recordings stored with the site. RMS is synthesized from prompts.json using CMU Flite's US English RMS voice via FFmpeg. Each recording loads on demand. Browser voices depend on the device and may use network speech services. The web default is Original · 9.3, including for previously saved Automatic selections. Changing answers use the matching original recording when available and browser speech otherwise. The named launcher voices require the Windows voice service.
 
 Run `python3 tests/playback.py` against the static build for recording playback, simulated browser selections and saved voice checks.
 

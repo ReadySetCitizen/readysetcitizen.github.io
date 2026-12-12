@@ -23,3 +23,5 @@ Read AGENTS.md first. Work in order where dependencies allow. Apply privacy, acc
 Playback follow-up (10) · Chromium decoded and played samples from both bundled sets. Browser voice selection tested with simulated voices sharing a URI. Real device voices, Safari, Edge and Windows neural service remain to be checked.
 
 Playback comparison · Four Kokoro samples at /voices/ for selection. Keep active narrators unchanged pending listening feedback. Check full-bank pronunciation, encoding size and license requirements before expanding.
+
+Narration (10) · Original 9.3 selected as the web default after comparison. All 509 MP3s matched the uploaded archive. Chromium verified automatic selection, speed retention, mock and regular practice, playlist audio and matching current-answer guards. Unmatched dynamic answers depend on device speech.

@@ -395,9 +395,11 @@ function selectedBrowserVoice(){
  const voices=browserVoices(), choice=$('speechVoice').value;
  return choice.startsWith('browser:') ? voices.find(v=>browserVoiceId(v)===choice) : voices[0];
 }
+const classicVoice='Original · 9.3';
 function updateVoiceOptions(){
  const select=$('speechVoice'),wanted=speechPrefs.voice;
- select.replaceChildren(new Option('Automatic','auto'),new Option('US English · Original','offline'),new Option('US English · RMS','rms'));
+ select.replaceChildren(new Option(classicVoice,'offline'),new Option('US English · RMS','rms'));
+ if(!hosted)select.prepend(new Option('Automatic','auto'));
  if(neuralReady){
    const natural=document.createElement('optgroup');
    natural.label='Natural voices';
@@ -411,10 +413,13 @@ function updateVoiceOptions(){
  if(system.children.length)select.append(system);
  const legacy=voices.find(v=>'browser:'+v.voiceURI===wanted);
  const id=legacy?browserVoiceId(legacy):wanted;
- select.value=[...select.options].some(o=>o.value===id)?id:'auto';
+ select.value=[...select.options].some(o=>o.value===id)?id:(hosted?'offline':'auto');
  $('speechRate').value=['0.85','0.96','1.08'].includes(speechPrefs.rate)?speechPrefs.rate:'0.96';
  $('speechInfo').textContent=voiceServiceMessage;
- if(select.value!==wanted&&!legacy)$('voiceResult').textContent='Saved voice unavailable. Using Automatic until you choose another voice.';
+ if(select.value!==wanted&&!legacy){
+   $('voiceResult').textContent=hosted&&wanted==='auto'?'Original 9.3 is the default voice.':
+     'Saved voice unavailable. Using '+select.selectedOptions[0].textContent+'.';
+ }
 }
 function storeSpeechPrefs(){speechPrefs={voice:$('speechVoice').value,rate:$('speechRate').value};try{localStorage.setItem(speechPrefsKey,JSON.stringify(speechPrefs))}catch(e){}}
 function audioMessage(msg){$('audioStatus').textContent=msg;$('audioStatus').title=msg;$('voiceResult').textContent=msg}
@@ -425,7 +430,7 @@ function browserSpeak(item,rate,token){if(token!==playToken||voiceSession)return
 // Prepare media ahead of user interaction. Never wait for an online request in normal practice.
 const readyNeural=new Map();let warmGeneration=0,warmController=null;
 const isRecorded=choice=>choice==='offline'||choice==='rms';
-const recordingName=()=>$('speechVoice').value==='rms'?'US English · RMS':'US English · Original';
+const recordingName=()=>$('speechVoice').value==='rms'?'US English · RMS':classicVoice;
 const bundledSrc=id=>'audio/'+($('speechVoice').value==='rms'?'rms/':'')+encodeURIComponent(id)+'.mp3?v='+(id.startsWith('a')?'92':'77');
 function fallbackNatural(item,rate,token,reason=''){if(token!==playToken)return;if(browserVoices().length){browserSpeak(item,rate,token);if(reason)$('speechInfo').textContent=reason+' Using browser speech.';}else offlineSpeak(item,rate,token,reason+' No browser voice available. ')}
 function chosenNeural(){const v=$('speechVoice').value;return !neuralReady?null:v==='auto'?neuralVoices[0][0]:v.startsWith('neural:')?v.slice(7):null}
@@ -434,7 +439,7 @@ function preloadCurrent(){if(!deck[i]||done||voiceSession||!audioPlayer.paused)r
 function warmAudio(){const generation=++warmGeneration;if(warmController)warmController.abort();warmController=null;preloadCurrent();const voice=chosenNeural();if(!voice||!neuralReady||Date.now()<onlineFailedUntil||done)return;const ids=[...new Set(deck.slice(i,i+3).map(x=>x.id).concat('preview'))];const ctrl=new AbortController();warmController=ctrl;(async()=>{for(const id of ids){if(generation!==warmGeneration||ctrl.signal.aborted)return;const key=neuralKey(id,voice);if(readyNeural.has(key))continue;const timer=setTimeout(()=>ctrl.abort(),8500);try{const response=await fetch('/api/speech?'+new URLSearchParams({id,voice,rate:'0'}),{signal:ctrl.signal,cache:'no-store'});if(!response.ok||response.headers.get('X-Voice-Engine')!=='edge-tts'||response.headers.get('X-Voice-Name')!==voice)throw Error('Online audio unavailable');const blob=await response.blob();if(blob.size<128)throw Error('Empty audio');if(generation!==warmGeneration||ctrl.signal.aborted)return;readyNeural.set(key,URL.createObjectURL(blob));while(readyNeural.size>32){const oldest=[...readyNeural].find(([k,v])=>v!==audioPlayer.getAttribute('src')&&k!==key);if(!oldest)break;readyNeural.delete(oldest[0]);URL.revokeObjectURL(oldest[1])}if(id===deck[i]?.id&&!voiceSession&&$('playerWrap').hidden)preloadCurrent()}catch(e){if(generation===warmGeneration&&!ctrl.signal.aborted){onlineFailedUntil=Date.now()+180000;$('speechInfo').textContent='Online preparation failed; automatic uses a browser voice when available. Test selected voice to retry.'}return}finally{clearTimeout(timer)}}})()}
 async function speak(slow=false,preview=false){if((!deck[i]&&!preview)||voiceSession)return;stopPlayback();const token=playToken,rate=Number($('speechRate').value)*(slow?0.78:1);const item=preview?{id:'preview',q:'Hello. Let us begin your citizenship practice. What is the supreme law of the land?'}:deck[i];const selected=$('speechVoice').value;if(selected.startsWith('browser:')){browserSpeak(item,rate,token);return}if(isRecorded(selected)){offlineSpeak(item,rate,token);return}if(hosted){fallbackNatural(item,rate,token);return}if(!neuralReady){fallbackNatural(item,rate,token,'Neural service unavailable.');return}if(selected==='auto'&&!preview&&Date.now()<onlineFailedUntil){fallbackNatural(item,rate,token,'Online voice recently failed.');return}const voice=selected==='auto'?neuralVoices[0][0]:selected.slice(7);const name=neuralVoices.find(x=>x[0]===voice)?.[1]||voice;const cached=readyNeural.get(neuralKey(item.id,voice));if(cached){return playMedia(cached,rate,'Online neural · '+name+' (prepared)',token,'',()=>fallbackNatural(item,rate,token,'Prepared neural audio failed.'))}if(selected==='auto'&&!preview&&browserVoices().length){browserSpeak(item,rate,token);return}// No browser voice: request the natural voice before using the offline backup.
 const ctrl=new AbortController();activeRequest=ctrl;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;ctrl.abort()},10000);audioMessage('Requesting online neural voice · '+name+' (up to 10 seconds)…');const fallback=reason=>{if(token!==playToken)return;onlineFailedUntil=Date.now()+180000;fallbackNatural(item,rate,token,reason)};try{const res=await fetch('/api/speech?'+new URLSearchParams({id:item.id,voice,rate:'0'}),{signal:ctrl.signal,cache:'no-store'});if(!res.ok){let d;try{d=await res.json()}catch(e){}throw Error(d?.error||'HTTP '+res.status)}if(res.headers.get('X-Voice-Engine')!=='edge-tts'||res.headers.get('X-Voice-Name')!==voice)throw Error('Unexpected audio response; restart the launcher.');const blob=await res.blob();if(blob.size<128)throw Error('Empty audio response');if(token!==playToken||voiceSession)return;onlineFailedUntil=0;const key=neuralKey(item.id,voice);let url=readyNeural.get(key);if(!url){url=URL.createObjectURL(blob);readyNeural.set(key,url)}await playMedia(url,rate,'Online neural · '+name,token,'',fallback)}catch(e){if(token!==playToken)return;if(ctrl.signal.aborted&&!timedOut)return;fallback(timedOut?'Online request timed out.':'Online voice failed: '+(e.message||String(e))+'.')}finally{clearTimeout(timeout);if(activeRequest===ctrl)activeRequest=null}}
-async function checkVoiceService(){if(hosted){voiceServiceMessage='Original and RMS are recorded voices. Extra English voices depend on your browser. Current answers require a browser voice.';updateVoiceOptions();warmAudio();return}voiceServiceMessage='Checking local voice service…';updateVoiceOptions();try{const r=await fetch('/api/speech/status',{cache:'no-store'});if(!r.ok)throw Error('Local voice endpoint unavailable.');const d=await r.json();if(d.app!=='9.4')throw Error('Old launcher detected. Close it and start version 9.4.');neuralReady=!!d.available;voiceServiceMessage=(d.bundled?'Offline audio ready. ':'Offline audio missing; extract the ZIP. ')+(neuralReady?'Natural voices installed. Test to verify.':'Natural voices unavailable.');onlineFailedUntil=0}catch(e){neuralReady=false;voiceServiceMessage=e.message||'Local voice server unreachable.'}updateVoiceOptions();warmAudio()}
+async function checkVoiceService(){if(hosted){voiceServiceMessage='Original uses the 9.3 recordings. Answers without a matching recording use an available browser voice.';updateVoiceOptions();warmAudio();return}voiceServiceMessage='Checking local voice service…';updateVoiceOptions();try{const r=await fetch('/api/speech/status',{cache:'no-store'});if(!r.ok)throw Error('Local voice endpoint unavailable.');const d=await r.json();if(d.app!=='9.4')throw Error('Old launcher detected. Close it and start version 9.4.');neuralReady=!!d.available;voiceServiceMessage=(d.bundled?'Offline audio ready. ':'Offline audio missing; extract the ZIP. ')+(neuralReady?'Natural voices installed. Test to verify.':'Natural voices unavailable.');onlineFailedUntil=0}catch(e){neuralReady=false;voiceServiceMessage=e.message||'Local voice server unreachable.'}updateVoiceOptions();warmAudio()}
 function initSpeech(){updateVoiceOptions();if('speechSynthesis' in window)speechSynthesis.addEventListener('voiceschanged',updateVoiceOptions);$('speechVoice').onchange=()=>{stopPlayback();storeSpeechPrefs();onlineFailedUntil=0;audioMessage('Selected '+$('speechVoice').selectedOptions[0].textContent+'. Press Test voice to listen.');warmAudio()};$('speechRate').onchange=()=>{storeSpeechPrefs();if(audioPlayer.src)audioPlayer.playbackRate=Number($('speechRate').value)};$('previewVoice').onclick=()=>speak(false,true);$('stopAudio').onclick=stopPlayback;$('recheckVoice').onclick=checkVoiceService;$('testSpeakers').onclick=()=>{if(voiceSession)return;stopPlayback();playMedia('audio/test.wav',1,'Speaker test — two tones',playToken)};checkVoiceService();}
 
 
@@ -617,7 +622,28 @@ function librarySpeechItem(x,numbered){const answer=x.id[0]==='c'&&$('libraryInc
 function librarySpeechKey(part,voice){return voice+':'+part.text;}
 async function fetchLibraryVoice(part,voice,signal){const endpoint=part.id?'/api/speech?'+new URLSearchParams({id:part.id,voice,rate:'0'}):'/api/library/speech?'+new URLSearchParams({text:part.text,voice,rate:'0'});const res=await fetch(endpoint,{signal});if(!res.ok||res.headers.get('X-Voice-Engine')!=='edge-tts'||res.headers.get('X-Voice-Name')!==voice)throw Error('Natural voice unavailable');const blob=await res.blob();if(blob.size<128)throw Error('Empty audio');return blob;}
 function prefetchLibraryNext(index,token){libraryWarm?.abort();libraryWarm=null;if(libraryEngine!=='neural'||!libraryQueue[index])return;const voice=chosenNeural(),part=librarySpeechItem(libraryQueue[index],libraryQueue.length>1),key=librarySpeechKey(part,voice);if(libraryPrepared.has(key))return;const ctrl=new AbortController();libraryWarm=ctrl;const timer=setTimeout(()=>ctrl.abort(),9500);fetchLibraryVoice(part,voice,ctrl.signal).then(blob=>{if(!ctrl.signal.aborted&&token===libraryAudioToken){libraryPrepared.set(key,blob);while(libraryPrepared.size>8)libraryPrepared.delete(libraryPrepared.keys().next().value)}}).catch(()=>{}).finally(()=>{clearTimeout(timer);if(libraryWarm===ctrl)libraryWarm=null});}
-async function libraryOffline(part,token){if(!await playLibraryMedia(bundledSrc(part.x.id),'Playing · '+recordingName(),token))return false;if(!part.answer)return true;clearLibrarySegment();await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;const id='a'+part.x.id.slice(1);if(!hasCurrent(part.x)&&staticAnswers[id])return playLibraryMedia(bundledSrc(id),'Playing answer · '+recordingName(),token);if(await playLibraryBrowser(part.answer,token))return true;libraryStatus('Current answer needs a browser or natural voice.');return false;}
+function recordedAnswerId(x){
+ if(!hasCurrent(x))return 'a'+x.id.slice(1);
+ // The two exam banks share office keys. Never read an outdated bundled answer.
+ const id='a'+currentKey(x);
+ const recorded=staticAnswers[id]?.replace(/^Accepted answers?\. /,'');
+ if(!recorded||!readyItem(x))return null;
+ const expected=recorded.split('. ').map(civNorm).sort();
+ const current=x.a.map(civNorm).sort();
+ return JSON.stringify(expected)===JSON.stringify(current)?id:null;
+}
+async function libraryOffline(part,token){
+ if(!await playLibraryMedia(bundledSrc(part.x.id),'Playing · '+recordingName(),token))return false;
+ if(!part.answer)return true;
+ clearLibrarySegment();
+ await awaitLibraryResume(token);
+ if(token!==libraryAudioToken)return false;
+ const id=recordedAnswerId(part.x);
+ if(id&&staticAnswers[id])return playLibraryMedia(bundledSrc(id),'Playing answer · '+recordingName(),token);
+ if(await playLibraryBrowser(part.answer,token))return true;
+ if(token===libraryAudioToken)libraryStatus('Current answer needs a browser or natural voice.');
+ return false;
+}
 async function playLibraryPart(part,token){await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;const voice=chosenNeural();if(libraryEngine==='neural'&&voice){const key=librarySpeechKey(part,voice);let blob=libraryPrepared.get(key);const c=new AbortController();libraryAudioRequest=c;const timer=setTimeout(()=>c.abort(),9500);try{if(!blob)blob=await fetchLibraryVoice(part,voice,c.signal);if(token!==libraryAudioToken)return false;libraryPrepared.set(key,blob);while(libraryPrepared.size>8)libraryPrepared.delete(libraryPrepared.keys().next().value);await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;libraryAudioURL=URL.createObjectURL(blob);prefetchLibraryNext(libraryIndex+1,token);if(await playLibraryMedia(libraryAudioURL,'Playing · '+(neuralVoices.find(x=>x[0]===voice)?.[1]||'natural voice'),token))return true;}catch(e){}finally{clearTimeout(timer);if(libraryAudioRequest===c)libraryAudioRequest=null}if(token!==libraryAudioToken)return false;clearLibrarySegment();libraryEngine=browserVoices().length?'browser':'offline';libraryStatus('Natural voice unavailable · using '+libraryEngine+' voice');}
 if(libraryEngine==='browser'){if(await playLibraryBrowser(part.text,token))return true;if(token!==libraryAudioToken)return false;clearLibrarySegment();libraryEngine='offline';}
 return libraryOffline(part,token);}

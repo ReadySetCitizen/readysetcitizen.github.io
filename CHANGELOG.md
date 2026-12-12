@@ -15,3 +15,5 @@
 - Added a second US English recording set for previews, Practice and Study Library. Current officeholder answers still use dynamic speech.
 
 - Added an optional comparison page with four locally generated Kokoro samples alongside Original and RMS. No change to voice preferences or default practice playback.
+
+- Restored the original 9.3 recordings as the website default for all study modes and previews. The library reuses matching officeholder clips across both exam versions. Explicit voice and speed choices remain available.

@@ -28,6 +28,37 @@ with sync_playwright() as pw:
             const a=document.getElementById(id);
             return a.currentSrc.includes(path)&&!a.paused&&a.currentTime>0;
         }""",arg=[element,path])
+    assert p.input_value('#speechVoice')=='offline'
+    p.evaluate("localStorage.setItem(speechPrefsKey,JSON.stringify({voice:'auto', rate:'0.85'}))")
+    p.reload()
+    assert p.input_value('#speechVoice')=='offline'
+    assert p.input_value('#speechRate')=='0.85'
+    p.click('#speechSettings summary')
+    p.click('#previewVoice')
+    playing('promptPlayer','audio/preview.mp3')
+    for mode in ['civics','cexam','all','exam','read']:
+        p.evaluate("m=>{$('mode').value=m;start()}",mode)
+        p.click('#slow')
+        playing('promptPlayer','audio/'+p.evaluate('deck[i].id')+'.mp3')
+    p.evaluate("()=>{changeVersion(2025);$('mode').value='civics';start()}")
+    p.click('#listen')
+    playing('promptPlayer','audio/'+p.evaluate('deck[i].id')+'.mp3')
+    p.evaluate("()=>{libraryIncludeAnswers.checked=true;startLibrary([items.c101,items.c102])}")
+    playing('libraryAudio','audio/c101.mp3')
+    p.evaluate('libraryAudio.currentTime=libraryAudio.duration-0.05')
+    playing('libraryAudio','audio/a101.mp3')
+    assert p.evaluate('spoken.length')==0
+    for q in ['c23','c129']:
+        assert p.evaluate('''q=>{
+            const x=items[q], prev=x.a, original=civicProfile.answers[23];
+            civicProfile.answers[23]=x.a=['Mark Takano'];
+            const match=recordedAnswerId(x);
+            civicProfile.answers[23]=x.a=['Another Member'];
+            const mismatch=recordedAnswerId(x);
+            x.a=prev;
+            civicProfile.answers[23]=original;
+            return match==='a23' && mismatch===null;
+        }''',q)
     for label,folder in [('Original','audio/'),('RMS','audio/rms/'),('Original','audio/')]:
         choose(label)
         p.click('#previewVoice')
