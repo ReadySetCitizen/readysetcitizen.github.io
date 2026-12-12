@@ -112,8 +112,10 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ('/', '/index.html'):
             self.send_bytes(PAGE.read_bytes(), 'text/html; charset=utf-8'); return
         if url.path.startswith('/audio/'):
-            name = url.path[len('/audio/'):] 
-            if name == 'test.wav' or (name.endswith('.mp3') and name.removeprefix('rms/')[:-4] in PROMPTS):
+            name = url.path[len('/audio/'):]
+            folder, _, clip = name.rpartition('/')
+            allowed = folder in ('', 'rms', 'jenny', 'guy', 'aria') and not name.startswith('/')
+            if name == 'test.wav' or (allowed and clip.endswith('.mp3') and clip[:-4] in PROMPTS):
                 path = ROOT / 'audio' / name
                 if path.is_file():
                     self.send_bytes(path.read_bytes(), 'audio/wav' if name.endswith('.wav') else 'audio/mpeg', cacheable=True); return

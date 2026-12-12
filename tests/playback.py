@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p.goto(os.environ.get('TEST_URL','http://localhost:3000/')+'#practicePanel')
     p.click('#welcomeContinue')
     p.click('#speechSettings summary')
-    assert not p.locator('#speechVoice option[value^="neural:"]').count()
+    assert p.locator('#speechVoice optgroup[label="Natural voices"] option').all_text_contents()==['Jenny','Guy','Aria']
     def choose(name):
         p.click('#speechVoiceTrigger')
         p.get_by_role('option',name=name).click()
@@ -28,25 +28,25 @@ with sync_playwright() as pw:
             const a=document.getElementById(id);
             return a.currentSrc.includes(path)&&!a.paused&&a.currentTime>0;
         }""",arg=[element,path])
-    assert p.input_value('#speechVoice')=='offline'
+    assert p.input_value('#speechVoice')=='auto'
     p.evaluate("localStorage.setItem(speechPrefsKey,JSON.stringify({voice:'auto', rate:'0.85'}))")
     p.reload()
-    assert p.input_value('#speechVoice')=='offline'
+    assert p.input_value('#speechVoice')=='auto'
     assert p.input_value('#speechRate')=='0.85'
     p.click('#speechSettings summary')
     p.click('#previewVoice')
-    playing('promptPlayer','audio/preview.mp3')
+    playing('promptPlayer','audio/jenny/preview.mp3')
     for mode in ['civics','cexam','all','exam','read']:
         p.evaluate("m=>{$('mode').value=m;start()}",mode)
         p.click('#slow')
-        playing('promptPlayer','audio/'+p.evaluate('deck[i].id')+'.mp3')
+        playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
     p.evaluate("()=>{changeVersion(2025);$('mode').value='civics';start()}")
     p.click('#listen')
-    playing('promptPlayer','audio/'+p.evaluate('deck[i].id')+'.mp3')
+    playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
     p.evaluate("()=>{libraryIncludeAnswers.checked=true;startLibrary([items.c101,items.c102])}")
-    playing('libraryAudio','audio/c101.mp3')
+    playing('libraryAudio','audio/jenny/c101.mp3')
     p.evaluate('libraryAudio.currentTime=libraryAudio.duration-0.05')
-    playing('libraryAudio','audio/a101.mp3')
+    playing('libraryAudio','audio/jenny/a101.mp3')
     assert p.evaluate('spoken.length')==0
     for q in ['c23','c129']:
         assert p.evaluate('''q=>{
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
             civicProfile.answers[23]=original;
             return match==='a23' && mismatch===null;
         }''',q)
-    for label,folder in [('Original','audio/'),('RMS','audio/rms/'),('Original','audio/')]:
+    for label,folder in [('Jenny','audio/jenny/'),('Guy','audio/guy/'),('Aria','audio/aria/'),('RMS','audio/rms/'),('Original','audio/')]:
         choose(label)
         p.click('#previewVoice')
         playing('promptPlayer',folder+'preview.mp3')
@@ -69,6 +69,13 @@ with sync_playwright() as pw:
         playing('libraryAudio',folder+'c1.mp3')
         p.evaluate('libraryAudio.currentTime=libraryAudio.duration-0.05')
         playing('libraryAudio',folder+'a1.mp3')
+    # Deliberately drop the requested voice. Verify the fallback is clearly identified.
+    p.route('**/audio/jenny/preview.mp3*', lambda route:route.abort())
+    choose('Jenny')
+    p.click('#previewVoice')
+    playing('promptPlayer','audio/preview.mp3')
+    assert 'Jenny recording unavailable' in p.inner_text('#voiceResult')
+    p.unroute('**/audio/jenny/preview.mp3*')
     for name in ['Amber','Ben']:
         choose(name)
         p.click('#previewVoice')
@@ -78,5 +85,18 @@ with sync_playwright() as pw:
     p.reload()
     p.click('#listen')
     assert p.evaluate('spoken')==['Ben']
+    p.goto(os.environ.get('TEST_URL','http://localhost:3000/')+'?voice=jenny#practicePanel')
+    assert p.input_value('#speechVoice')=='neural:en-US-JennyNeural'
+    p.click('#listen')
+    playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
+    assert p.evaluate("JSON.parse(localStorage.getItem(speechPrefsKey)).voice.includes('Ben')")
+    p.evaluate('''()=>{
+        speechSynthesis.getVoices=()=>[{name:'Microsoft Davis Online (Natural)',voiceURI:'Davis',lang:'en-US'}];
+        speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    }''')
+    p.click('#speechSettings summary')
+    choose('Davis (device)')
+    p.click('#previewVoice')
+    assert p.evaluate('spoken')==['Microsoft Davis Online (Natural)']
     assert not errors,errors
     print('Recorded previews, prompts, library questions and answers, simulated voices and reload passed')

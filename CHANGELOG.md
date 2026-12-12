@@ -17,3 +17,8 @@
 - Added an optional comparison page with four locally generated Kokoro samples alongside Original and RMS. No change to voice preferences or default practice playback.
 
 - Restored the original 9.3 recordings as the website default for all study modes and previews. The library reuses matching officeholder clips across both exam versions. Explicit voice and speed choices remain available.
+
+## Natural narration
+
+- Restored Automatic (recommended) with Microsoft Jenny. Natural voices include Jenny, Guy and Aria recordings for static practice and library content. Microsoft Davis appears when provided by the device.
+- Added direct voice links and retained Original, RMS, system voices and saved speeds. Unmatched current answers use device speech on the web.
