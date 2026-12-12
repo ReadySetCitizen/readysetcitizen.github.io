@@ -18,3 +18,7 @@ On the initial b84bef1 grader, 21 of 25 clear examples matched the expected verd
 3. Score reviewed transcripts and recognizer output separately. Track false accepts, false rejects and clarification frequency. Ask for repetition or editable confirmation on uncertainty before saving a knowledge mistake. Test that no attempt is recorded during clarification. Keep optional speaking advice separate from civics scores and avoid eligibility predictions.
 
 No acoustic comparison or model selection has been completed.
+
+## First rule changes
+
+The updated suite requires every clear example to pass, including added duplicate and denial controls. The 2008 grader recognizes “freedom to speak” and “right to speak freely”. The 2025 grader counts shared-prefix lists once per right. Reported final confidence between zero and 0.6 now triggers review before automatic grading. This provisional threshold is uncalibrated across browsers. Zero or missing confidence retains prior behavior. Ambiguous text alone still produces false in the binary grader, so missing confidence can still lead to mistakes. Keep manual correction available.

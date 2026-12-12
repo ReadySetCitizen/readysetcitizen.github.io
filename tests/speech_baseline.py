@@ -34,6 +34,8 @@ CASES = [
     ("c121", "Fifty", False),
     ("c165", "Freedom of speech, religion and assembly", True),
     ("c165", "Freedom of speech and religion", False),
+    ("c165", "Freedom of speech, religion and speech", False),
+    ("c165", "Freedom of speech, religion and assembly is illegal", False),
 ]
 
 
@@ -49,6 +51,15 @@ def main():
             if (!items[id]) throw Error('Missing question ' + id);
             return civGrade(items[id], text);
         })""", CASES)
+        page.evaluate("""()=>{
+            const result=[{confidence:0.35}];
+            result.isFinal=true;
+            voiceSession={question:deck[i].id,previous:'',committed:'',final:'uncertain text',
+                          interim:'',uncertain:uncertainResult(result)};
+            settleVoice(voiceSession,true);
+            if(checked || voiceSession || Object.keys(records).length ||
+               !$('micStatus').textContent.includes('misheard')) throw Error('Unexpected grading');
+        }""")
         browser.close()
     mistakes = set()
     for (qid, text, expected), result in zip(CASES, actual, strict=True):
@@ -59,16 +70,7 @@ def main():
     total = sum(expected is not None for _, _, expected in CASES)
     print(f"Clear transcripts: {total - len(mistakes)}/{total} matched")
     print(f"Clarification cases: {len(CASES) - total} (diagnostic only)")
-    assert not mistakes - KNOWN_GAPS, f"New grading regressions: {mistakes - KNOWN_GAPS}"
-
-
-# Remove each exemption when the corresponding grader fix ships.
-KNOWN_GAPS = {
-    ("c6", "The freedom to speak."),
-    ("c6", "The right to speak freely."),
-    ("c6", "The First Amendment forbids speech."),
-    ("c165", "Freedom of speech, religion and assembly"),
-}
+    assert not mistakes, mistakes
 
 if __name__ == "__main__":
     main()
