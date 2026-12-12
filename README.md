@@ -1,6 +1,6 @@
 # ReadySetCitizen 9.4
 
-**[Open ReadySetCitizen and start practicing](https://alexandervidev.github.io/ReadySetCitizen/)**
+**[Open ReadySetCitizen and start practicing](https://readysetcitizen.github.io/)**
 
 Choose your exam year, then select your state and congressional district in Settings. No download or account required.
 
@@ -31,3 +31,7 @@ Use ReadySetCitizen with the exact inline SVG in the header and welcome dialog. 
 Your journey to U.S. citizenship starts here.
 
 Learn. Practice. Prepare with confidence.
+
+## Project layout
+
+Start with [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). See [changes](CHANGELOG.md) and the [architecture audit](docs/architecture.md). The app lives in index.html with recordings in audio/. build.py and civics_live.py generate _site/ for .github/workflows/pages.yml. launch.py supports the Windows edition. Keep generated files and personal backups outside commits.
