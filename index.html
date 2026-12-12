@@ -181,11 +181,14 @@ button,select,input,textarea{transition:none!important}button,select{appearance:
 /* ReadySetCitizen identity. Preserve legacy browser storage keys. */
 @font-face{font-family:Inter;src:url("inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{--brand:#18365D;--accent:#C33D48;--bg:#FFFFFF;--paper:#FFFFFF;--soft:#F4F6FA;--ink:var(--brand);--navy:var(--brand);--blue:var(--brand);--blue-soft:var(--soft);--muted:#52647a;--line:#dbe2eb}
-:root[data-theme=dark]{--bg:#101824;--paper:#192538;--soft:#22334a;--ink:#f4f6fa;--blue:#b9d6ff;--navy:#315581;--blue-soft:#293e5b;--muted:#c0cddd;--line:#40516b}
+:root[data-theme=dark]{--bg:#0F172A;--paper:#1E293B;--soft:#22334a;--ink:#f4f6fa;--blue:#b9d6ff;--navy:#315581;--blue-soft:#293e5b;--muted:#c0cddd;--line:#334155}
 body,button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
-body main .app-header{background:var(--paper);padding:10px 0;align-items:center}
-.wordmark{width:min(258px,100%);margin:0;line-height:0;background:white;border-radius:10px;flex-shrink:0}
+body main .app-header{background:transparent;padding:10px 0;align-items:center}
+.wordmark{width:min(258px,100%);margin:0;line-height:0;flex-shrink:0}
 .wordmark svg{display:block}
+[data-theme=dark] .wordmark tspan{fill:#D7E6FF}
+[data-theme=dark] .wordmark :is(tspan:nth-of-type(2),path){fill:#FF6B6B}
+[data-theme=dark] .wordmark rect{fill:#8FB4FF}
 #welcomeNotice{width:min(460px,calc(100% - 24px));padding:clamp(18px,5vw,32px);text-align:center}
 #welcomeNotice .wordmark{margin:0 auto 20px;width:min(300px,100%)}
 #welcomeNotice h2{font-size:clamp(21px,4vw,26px);line-height:1.25;letter-spacing:-.035em;text-wrap:balance;color:var(--ink)}
