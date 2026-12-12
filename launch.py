@@ -113,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_bytes(PAGE.read_bytes(), 'text/html; charset=utf-8'); return
         if url.path.startswith('/audio/'):
             name = url.path[len('/audio/'):] 
-            if name == 'test.wav' or (name.endswith('.mp3') and name[:-4] in PROMPTS):
+            if name == 'test.wav' or (name.endswith('.mp3') and name.removeprefix('rms/')[:-4] in PROMPTS):
                 path = ROOT / 'audio' / name
                 if path.is_file():
                     self.send_bytes(path.read_bytes(), 'audio/wav' if name.endswith('.wav') else 'audio/mpeg', cacheable=True); return

@@ -19,3 +19,5 @@ Read AGENTS.md first. Work in order where dependencies allow. Apply privacy, acc
 |11 High|Performance after baseline|Planned · untested|Measure Lighthouse, startup, JS, memory, caching and mobile audio. Lazy-load optional models before release|
 |12 High|Trust after content and data audit|Planned · untested|Verify official links, dates, grading caveats, errors, correction flow and third-party disclosures|
 |Ongoing High|Maintenance after release|In progress · owner reports Search Console verification and initial indexing request|Review scheduled feeds, feedback, regressions and search coverage. Recheck verification on every deployment|
+
+Playback follow-up (10) · Chromium decoded and played samples from both bundled sets. Browser voice selection tested with simulated voices sharing a URI. Real device voices, Safari, Edge and Windows neural service remain to be checked.

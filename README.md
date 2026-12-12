@@ -41,3 +41,9 @@ Start with [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). See [changes](CH
 Run `python3 tests/site.py` against the local build. Set TEST_URL to another server root including the trailing slash when needed. Run `python3 tests/feedback.py` and `python3 tests/speech_baseline.py` for isolated feedback and grading checks. See [search audit](docs/search.md), [speech benchmark](docs/speech.md) and [release checks](.agents/skills/verify-pages/SKILL.md).
 
 Feedback currently copies a local draft. It does not send reports. See [private delivery setup](docs/feedback.md) before enabling a provider.
+
+## Playback voices
+
+In Practice, expand Voice settings, choose a voice and press Test voice. Original and RMS use recordings stored with the site. RMS is synthesized from prompts.json using CMU Flite's US English RMS voice via FFmpeg. Each recording loads on demand. Browser voices depend on the device and may use network speech services. Changing answers such as elected officials require dynamic speech. The named launcher voices require the Windows voice service.
+
+Run `python3 tests/playback.py` against the static build for recording playback, simulated browser selections and saved voice checks.

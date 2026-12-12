@@ -8,3 +8,8 @@
 - Added feedback drafting and isolated delivery tests. Private delivery remains disabled.
 - Improved First Amendment paraphrases and coordinated rights lists. Low reported recognition confidence now pauses automatic grading for review.
 - Added Chromium regression coverage, source research and repeatable Pages checks.
+
+## Voice playback
+
+- Show launcher-only natural voices when the service is available. Distinguish browser voices sharing a URI and keep existing voice preferences readable.
+- Added a second US English recording set for previews, Practice and Study Library. Current officeholder answers still use dynamic speech.
