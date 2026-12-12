@@ -9,6 +9,7 @@ site = Path('_site')
 (site / 'officials').mkdir(parents=True, exist_ok=True)
 for asset in ('inter.woff2', 'Inter-LICENSE.txt'):
     shutil.copy(asset, site)
+shutil.copy('googleb26fcfab3acff630.html', site / 'googleb26fcfab3acff630.html')
 shutil.copytree('audio', site / 'audio', dirs_exist_ok=True)
 html = Path('index.html').read_text(encoding='utf8')
 (site / 'index.html').write_text(html.replace('<head>', '<head><meta name="static-site">'), encoding='utf8')
