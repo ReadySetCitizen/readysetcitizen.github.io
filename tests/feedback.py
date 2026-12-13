@@ -43,8 +43,8 @@ with sync_playwright() as pw:
                     req.fulfill(status=204, headers=cors)
                 else:
                     sent.append(req.request.post_data_json)
-                    req.fulfill(status=503 if len(sent)==1 else 201,
-                                body=json.dumps({'ok':len(sent)>1}),
+                    req.fulfill(status=503 if len(sent)==1 else 429 if len(sent)==2 else 201,
+                                body=json.dumps({'ok':len(sent)>2}),
                                 content_type='application/json', headers=cors)
             else:
                 req.abort()
@@ -71,13 +71,16 @@ with sync_playwright() as pw:
             expect(status).to_contain_text('could not confirm')
             expect(p.locator('textarea')).to_have_value('Synthetic test only')
             submit.click()
+            expect(status).to_contain_text('Too many or repeated reports')
+            expect(p.locator('textarea')).to_have_value('Synthetic test only')
+            submit.click()
             expect(status).to_contain_text('✓ Report sent successfully. Thank you!')
             expect(status).to_have_attribute('data-state', 'success')
             expect(p.locator('#feedbackNotice')).to_have_text('Do not include personal or immigration information.')
             p.evaluate("window.verificationOptions['error-callback']()")
             expect(status).to_contain_text('Report sent successfully')
             expect(p.locator('textarea')).to_have_value('')
-            assert len(sent) == 2
+            assert len(sent) == 3
             assert sent[0] == {'message':'Synthetic test only','section':'practicePanel','token':'mock-token'}
             assert sent[1]['token'] == 'mock-token-fresh'
         else:
