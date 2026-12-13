@@ -56,6 +56,7 @@ with sync_playwright() as pw:
         status = p.get_by_role('status')
         if enabled:
             p.wait_for_function('Boolean(window.verificationOptions)')
+            assert p.evaluate('window.verificationOptions.appearance') == 'always'
             assert p.evaluate('window.verificationOptions.size') == ('compact' if width == 320 else 'flexible')
             submit.click()
             expect(status).to_contain_text('Verifying')

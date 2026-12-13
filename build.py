@@ -1,4 +1,5 @@
 """Build the static edition with one download per public directory."""
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -13,6 +14,14 @@ shutil.copy('googleb26fcfab3acff630.html', site / 'googleb26fcfab3acff630.html')
 shutil.copytree('audio', site / 'audio', dirs_exist_ok=True)
 shutil.copytree('voices', site / 'voices', dirs_exist_ok=True)
 html = Path('index.html').read_text(encoding='utf8')
+# Version the actual script filename so old cached scripts cannot override updates.
+feedback = Path('feedback.js').read_bytes()
+feedback_name = 'feedback.' + hashlib.sha256(feedback).hexdigest()[:16] + '.js'
+(site / feedback_name).write_bytes(feedback)
+script = 'src="feedback.js"'
+if html.count(script) != 1:
+    raise RuntimeError('Expected one feedback script reference')
+html = html.replace(script, f'src="{feedback_name}"')
 (site / 'index.html').write_text(html.replace('<head>', '<head><meta name="static-site">'), encoding='utf8')
 
 def download(key):

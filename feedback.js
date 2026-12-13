@@ -47,7 +47,7 @@
   const open=dock.querySelector('#feedbackOpen'), dialog=dock.querySelector('dialog'), form=dialog.querySelector('form');
   const status=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]'), description=form.elements.message;
   const challenge=form.querySelector('#bugVerification'), close=form.querySelector('[type=button]');
-  let section='Website', token='', widget=null, loading=null, verificationWait=null;
+  let section='Website', token='', widget=null, loading=null, verificationWait=null, verificationError='';
   function showStatus(message,state=''){status.textContent=message;status.dataset.state=state;}
   function settleVerification(value){if(verificationWait)verificationWait(value);}
   function waitForVerification(){
@@ -66,10 +66,11 @@
     loading=new Promise((resolve,reject)=>{
       const render=()=>{
         try{
-          widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:challenge.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',appearance:'interaction-only',
-            callback:value=>{token=value;settleVerification(value);},
+          widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:challenge.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',appearance:'always',
+            callback:value=>{token=value;verificationError='';settleVerification(value);},
             'expired-callback':()=>{token='';},
-            'error-callback':()=>{token='';settleVerification('');if(status.dataset.state!=='success')showStatus('Security verification unavailable. Please try again.','error');}});
+            'error-callback':code=>{token='';verificationError='Security verification failed'+(/^\d{6}$/.test(String(code))?' (code '+code+')':'')+'. Try again or use a different browser.';settleVerification('');if(status.dataset.state!=='success')showStatus(verificationError,'error');},
+            'timeout-callback':()=>{token='';verificationError='Security check timed out. Try again.';settleVerification('');if(status.dataset.state!=='success')showStatus(verificationError,'error');}});
           resolve();
         }catch(e){reject(e);}
       };
@@ -80,7 +81,7 @@
       script.onload=()=>{if(window.turnstile?.ready)window.turnstile.ready(render);else reject(Error('Verification unavailable'));};
       script.onerror=()=>{script.remove();reject(Error('Verification unavailable'));};
       document.head.append(script);
-    }).catch(e=>{showStatus('Security verification could not load. Try again or reopen this window.','error');throw e;}).finally(()=>{loading=null;});
+    }).catch(e=>{verificationError='Security verification could not load. Check whether your browser blocks challenges.cloudflare.com.';showStatus(verificationError,'error');throw e;}).finally(()=>{loading=null;});
     return loading;
   }
   open.onclick=()=>{
@@ -108,10 +109,10 @@
     }
     submit.disabled=close.disabled=description.disabled=true;
     if(!token){
-      showStatus('Verifying…');
+      verificationError='';showStatus('Verifying…');
       const verified=await waitForVerification();
       if(!verified){
-        showStatus('Security verification could not be completed. Your report is still here. Try again.','error');
+        showStatus(verificationError||'Security verification could not be completed. Your report is still here. Try again.','error');
         submit.disabled=close.disabled=description.disabled=false;
         if(widget!==null){try{window.turnstile.reset(widget);}catch{widget=null;challenge.replaceChildren();}}
         return;
