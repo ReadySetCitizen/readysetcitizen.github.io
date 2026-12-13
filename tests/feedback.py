@@ -58,14 +58,17 @@ with sync_playwright() as pw:
             p.wait_for_function('Boolean(window.verificationOptions)')
             assert p.evaluate('window.verificationOptions.size') == ('compact' if width == 320 else 'flexible')
             submit.click()
-            expect(status).to_contain_text('Complete the security check')
+            expect(status).to_contain_text('Verifying')
             assert not sent
             p.evaluate("window.verificationOptions.callback('mock-token')")
-            submit.click()
             expect(status).to_contain_text('could not confirm')
             expect(p.locator('textarea')).to_have_value('Synthetic test only')
             submit.click()
-            expect(status).to_contain_text('bug report was received')
+            expect(status).to_contain_text('✓ Report sent successfully. Thank you!')
+            expect(status).to_have_attribute('data-state', 'success')
+            expect(p.locator('#feedbackNotice')).to_have_text('Do not include personal or immigration information.')
+            p.evaluate("window.verificationOptions['error-callback']()")
+            expect(status).to_contain_text('Report sent successfully')
             expect(p.locator('textarea')).to_have_value('')
             assert len(sent) == 2
             assert sent[0] == {'message':'Synthetic test only','section':'practicePanel','token':'mock-token'}
