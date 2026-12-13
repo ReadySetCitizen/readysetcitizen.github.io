@@ -1,7 +1,7 @@
 name: ZIP lookup checks
 on:
   push:
-    branches: [chatgpt/zip-lookup-integration]
+    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding]
   pull_request:
     paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', '.github/workflows/zip-tests.yml']
 permissions:
@@ -19,6 +19,7 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/zip_lookup.py
+      - run: python tests/onboarding.py
   census-source:
     runs-on: ubuntu-latest
     timeout-minutes: 5

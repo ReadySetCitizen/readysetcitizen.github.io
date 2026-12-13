@@ -3,6 +3,14 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page()
+ p.add_init_script("""
+ if(!localStorage.getItem('readysetcitizen-setup-v1')) {
+   localStorage.setItem('citizenship-exam-version','2008');
+   localStorage.setItem('citizenship-studio-civics-profile-v1',JSON.stringify({state:'CA',district:'39',zip:'92508'}));
+   localStorage.setItem('readysetcitizen-setup-v1',JSON.stringify({exam:2008,state:'CA',district:'39',zip:'92508'}));
+   localStorage.setItem('readysetcitizen-setup-exam-v1','2008');
+ }
+ """)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  requests=[]
@@ -17,7 +25,7 @@ with sync_playwright() as pw:
  assert len(requests)==2
  p.click('#welcomeContinue')
  for v in [2008,2025]:
-  ev(f'changeVersion({v})')
+  ev(f'changeVersion({v});saveSetup()')
   for k in 'cwr':
    ev("""k=>{records={}; for(const x of banks[k].slice(0,3))records[x.id]={pending:true,attempts:1,misses:1,history:[]};save();$('mode').value=k+'m';start()}""",k)
    assert ev('deck.length')==3

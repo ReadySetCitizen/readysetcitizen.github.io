@@ -5,6 +5,14 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = browser.new_page()
+    p.add_init_script("""
+    if(!localStorage.getItem('readysetcitizen-setup-v1')) {
+      localStorage.setItem('citizenship-exam-version','2008');
+      localStorage.setItem('citizenship-studio-civics-profile-v1',JSON.stringify({state:'CA',district:'39',zip:'92508'}));
+      localStorage.setItem('readysetcitizen-setup-v1',JSON.stringify({exam:2008,state:'CA',district:'39',zip:'92508'}));
+      localStorage.setItem('readysetcitizen-setup-exam-v1','2008');
+    }
+    """)
     errors = []
     p.on('pageerror',lambda ex:errors.append(str(ex)))
     p.set_default_timeout(7000)
@@ -40,7 +48,7 @@ with sync_playwright() as pw:
         p.evaluate("m=>{$('mode').value=m;start()}",mode)
         p.click('#slow')
         playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
-    p.evaluate("()=>{changeVersion(2025);$('mode').value='civics';start()}")
+    p.evaluate("()=>{changeVersion(2025);saveSetup();$('mode').value='civics';start()}")
     p.click('#listen')
     playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
     p.evaluate("()=>{libraryIncludeAnswers.checked=true;startLibrary([items.c101,items.c102])}")

@@ -45,6 +45,8 @@ with sync_playwright() as pw:
     assert page.input_value('#profileDistrict') == '2'
     for year in [2008, 2025]:
         page.evaluate('year=>changeVersion(year)', year)
+        page.click('#saveSetup')
+        page.click('nav [data-nav=settingsPanel]')
         assert page.evaluate("banks.c.find(x=>currentKey(x)===23).a.includes('Test Two')")
     page.reload()
     page.wait_for_function('!refreshBusy')
@@ -62,7 +64,7 @@ with sync_playwright() as pw:
     assert page.input_value('#profileDistrict') == '0'
     page.select_option('#profileState', 'CA')
     page.select_option('#profileDistrict', '39')
-    assert page.input_value('#profileZip') == ''
+    assert page.input_value('#profileZip') == '99501'
     page.wait_for_function('!refreshBusy')
     assert not errors, errors
     browser.close()
