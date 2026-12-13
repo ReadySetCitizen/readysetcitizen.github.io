@@ -1,22 +1,30 @@
 # Private feedback
 
-The default is a local draft. Nothing goes over the network. Copying puts the draft on the device clipboard. No feedback is persisted by the app. The floating button moves to the footer when it would overlap controls.
+Current implementation: feedback.js copies a local draft with its endpoint disabled. No actual delivery has been verified.
 
-## Delivery options
+## Owner cost requirement
 
-All three work without a Pages backend. Recheck terms before enabling a service.
+No paid plan, usage-based charge, paid overage or temporary free trial. Do not select a feedback provider that requires payment to continue as usage increases. Formspree and similar capped freemium submission services are rejected for this project.
 
-- [Formspree](https://formspree.io/plans/) supports direct form posts, notifications, dashboard review and spam filtering with minimal maintenance. Its historically advertised 50 submissions/month free allowance and response format need confirmation. The vendor blocked documentation requests in this environment. Quota exhaustion or spam filtering can prevent delivery.
-- [Google Forms](https://support.google.com/docs/answer/139706?hl=en) offers a hosted form, a response dashboard and optional email alerts. No simple monthly free cap was confirmed. Turn off sign-in, email collection and public response summaries. An external form requires a second UI and anonymous submissions increase abuse risk. Avoid undocumented submission endpoints.
-- [Web3Forms](https://web3forms.com/pricing) advertises 250 submissions/month free, spam protection and hCaptcha. Direct email delivery is convenient but depends on inbox filtering. A public access key and optional CAPTCHA introduce abuse and privacy considerations.
+## Candidate: Google Forms (not enabled)
 
-Formspree is the provisional choice for a native dialog and private review. Do not enable it without owner approval for the provider and privacy disclosure. The provider can receive network metadata including IP addresses.
+Google Forms personal/free account supports a published responder form, embedding, private responses, CSV exports, Google Sheets linking and built-in email notifications.
 
-## Activation by the owner
+Official documentation checked 2026-12-12:
+- https://support.google.com/docs/answer/2839588
+- https://support.google.com/docs/answer/139706
+- https://www.googleapps.com/forms/about/
 
-1. Create a free Formspree account and verify the receiving inbox. Create a form named ReadySetCitizen, choose the verified address and enable spam filtering. Confirm limits, retention policy and domain restrictions.
-2. Copy only the public ID after `https://formspree.io/f/`. Never commit recipient addresses, API keys or dashboard credentials.
-3. After approval, set `formId` in feedback.js and update the About privacy notice. Test locally using a fictional report. Confirm the API responds with JSON containing `ok: true`, then verify the dashboard and inbox. Check the published form again using synthetic text after deployment.
-4. Keep the ID blank if delivery cannot be verified. Review spam and usage monthly. Clear the ID to disable delivery.
+Google documents a 500,000 response and 1 GB per-form limit from September 2026. Export and delete existing responses to continue accepting new ones without buying a plan. Some dashboard functions and Sheets sync stop at lower thresholds; plan periodic exports. Google account storage and service/abuse policies still apply. This is a no-required-paid-upgrade option, not an unlimited-capacity guarantee.
 
-Run `python tests/feedback.py` to test the draft and simulated success and failure. This never contacts Formspree.
+## Proposed setup (requires owner approval)
+
+1. Owner creates a free Google Form named ReadySetCitizen Feedback, with feedback category, description, optional contact email. No file upload, required login, automatic email collection or one-response-per-user restriction. Disable public results summaries. Publish with anyone-with-link responder access.
+2. Enable built-in notifications for new responses; keep form responses and linked sheet private. Share only published responder URL, not editing access.
+3. Replace the inactive delivery flow with a supported Google Forms embed or clearly labeled link inside the existing feedback interface. Lazy-load only on user action; disclose Google processing. Avoid undocumented cross-origin submission endpoints, paid add-ons and custom Apps Script unless separately reviewed.
+4. Test with anonymous private-browser submission and verify receipt in the owner dashboard/email. Ensure mobile, keyboard, dark/light theme, failure and fallback paths work.
+5. If limits are approached, export/archive responses securely and delete archived entries from the form; do not purchase storage or upgrades. Do not collect sensitive applicant information.
+
+Alternative no-per-submission-charge fallback: user-initiated email through a dedicated project address, but this exposes a public contact address, requires an email client and is subject to mailbox/provider limits. GitHub Issues is public and requires login, so is unsuitable for private anonymous feedback.
+
+No provider has been activated; owner choice and setup remain pending.
