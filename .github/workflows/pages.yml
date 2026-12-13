@@ -18,6 +18,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .zip-cache/119.txt
+          key: census-cd119-zcta-2020-v1
       - run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
