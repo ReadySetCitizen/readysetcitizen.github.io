@@ -1,6 +1,6 @@
 # ReadySetCitizen roadmap
 
-Read AGENTS.md first. Work in order where dependencies allow. Apply privacy, accessibility and accuracy checks throughout. Each row includes its remaining work.
+Read AGENTS.md first. Work in order where dependencies allow. Apply privacy, accessibility and accuracy checks throughout. Each row includes its remaining work. For the full completed-update history (0, 1, 2, 2.1, 3, 3.1, 3.2, 4, 5, 6), remaining roadmap (8–12 and follow-ups), and immediate Update 7 implementation/acceptance plan, read [the detailed Codex handoff](docs/codex-interview-handoff.md).
 
 |Update and priority|Scope and dependencies|Status and test evidence|Acceptance and remaining work|
 |---|---|---|---|
