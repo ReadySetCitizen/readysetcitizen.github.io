@@ -40,17 +40,22 @@ with sync_playwright() as pw:
             p.evaluate("panel=>location.hash=panel",panel)
             p.wait_for_function("location.hash==='#homePanel'")
             assert p.is_visible('#homePanel')
-        assert p.locator('#homePanel .home-actions > *').count()==1
+        assert not p.is_visible('#homeResume')
+        assert not p.is_visible('#homePanel [href="#practicePanel"]')
+        assert ' '.join(p.locator('#homeSetup [aria-current=step]').inner_text().split())=='1 Choose test'
         assert p.locator('#homePanel [data-exam]').count()==2
         assert not p.is_visible('.side-nav .quick-modes >> nth=0')
         assert not p.is_visible('#examVersionTrigger')
         p.click('nav [data-nav=questionsPanel]');assert p.is_visible('#homePanel')
         p.evaluate("document.querySelector('.side-nav [data-mode=cexam]').click()")
         assert p.is_visible('#homePanel')
-        p.click('#homePanel [href="#practicePanel"]');assert p.is_visible('#homePanel')
+        p.click('nav [data-nav=practicePanel]');assert p.is_visible('#homePanel')
         p.locator(f'[data-exam="{year}"]').focus()
         p.keyboard.press('Enter')
         assert p.is_visible('#settingsPanel')
+        assert ' '.join(p.locator('#locationSteps [aria-current=step]').inner_text().split())=='2 Confirm location'
+        assert not p.is_visible('#currentAnswersDetails')
+        assert p.locator('#selectedTestText').inner_text()==f'{year} civics test'
         assert p.input_value('#examVersion')==str(year)
         p.click('#saveSetup');assert 'five-digit' in p.inner_text('#setupStatus')
         p.fill('#profileZip','01001');p.click('#lookupZip')
@@ -60,6 +65,14 @@ with sync_playwright() as pw:
         p.wait_for_function('!refreshBusy')
         p.click('#saveSetup');assert p.is_visible('#practicePanel')
         assert p.evaluate('setupReady()')
+        p.click('nav [data-nav=settingsPanel]')
+        assert p.is_visible('#currentAnswersDetails')
+        p.click('nav [data-nav=homePanel]')
+        assert p.is_visible('#homeResume') and not p.is_visible('#homeSetup')
+        p.click('#changeExamHome')
+        assert p.is_visible('#homeSetup') and not p.is_visible('#homeResume')
+        p.click('#cancelExamChange')
+        p.click('#homeResume [data-nav=practicePanel]')
         assert p.is_visible('#examVersionTrigger')
         assert p.evaluate('examVersion')==year
         p.evaluate("saveGrade(false,'synthetic')")
@@ -79,6 +92,8 @@ with sync_playwright() as pw:
             for _ in range(2):
                 p.click('#themeToggle')
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            p.click('#changeExamHome')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
             p.click(f'[data-exam="{year}"]')
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
