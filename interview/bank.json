@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "status": "draft_not_production_reviewed",
+  "source_checked": "2026-12-12",
+  "source_scope": "Official search-result excerpts consulted; full pages returned access errors. All prompt wording is original illustrative practice, not verbatim USCIS questions or actual interview transcripts.",
+  "sources": {
+    "interview": {
+      "url": "https://www.uscis.gov/us-citizenship/naturalization-test",
+      "topic": "Interview, background questions and speaking assessment"
+    },
+    "faq": {
+      "url": "https://www.uscis.gov/citizenship/learn-about-citizenship/commonly-asked-questions-about-the-naturalization-process",
+      "topic": "Review of N-400 and asking for repetition or rephrasing"
+    },
+    "examination": {
+      "url": "https://www.uscis.gov/policy-manual/volume-12-part-b-chapter-3",
+      "topic": "Examination, sworn testimony and application review"
+    },
+    "english": {
+      "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+      "topic": "Ordinary English, comprehension and rephrasing"
+    },
+    "form": {
+      "url": "https://www.uscis.gov/n-400",
+      "topic": "Application and applicable supporting documents"
+    },
+    "educator": {
+      "url": "https://www.uscis.gov/citizenship/educators/prepare-students-interview-and-test",
+      "topic": "Educational interview resources"
+    },
+    "study": {
+      "url": "https://www.uscis.gov/citizenship/find-study-materials-and-resources/study-for-the-test",
+      "topic": "English and civics study resources"
+    }
+  },
+  "privacy": "Use fictional profiles by default. Never persist sensitive responses or assess naturalization eligibility.",
+  "profiles": [
+    {
+      "id": "sample-a",
+      "name": "Jordan Example",
+      "birth_date": "1990-04-15",
+      "birth_country": "Canada",
+      "resident_since": "2018-05-12",
+      "name_change": false,
+      "city_state": "Madison, Wisconsin",
+      "moved_in": "2021-08",
+      "previous_city": "Milwaukee, Wisconsin",
+      "moved_since_filing": false,
+      "occupation": "Employed",
+      "organization": "Example Books",
+      "work_since": "2022-02",
+      "duties": "Organize books and help customers",
+      "job_changed": false,
+      "traveled": true,
+      "last_trip_country": "Canada",
+      "last_trip_departure": "2025-06-01",
+      "last_trip_return": "2025-06-10",
+      "last_trip_reason": "Visit family",
+      "travel_since_filing": false,
+      "marital_status": "Single",
+      "has_children": false,
+      "children_count": 0
+    },
+    {
+      "id": "sample-b",
+      "name": "Taylor Sample",
+      "birth_date": "1988-09-20",
+      "birth_country": "Mexico",
+      "resident_since": "2017-03-04",
+      "name_change": false,
+      "city_state": "Phoenix, Arizona",
+      "moved_in": "2020-11",
+      "previous_city": "Tucson, Arizona",
+      "moved_since_filing": false,
+      "occupation": "Student",
+      "organization": "Example Learning Center",
+      "work_since": "2024-09",
+      "duties": "Study accounting",
+      "job_changed": false,
+      "traveled": false,
+      "travel_since_filing": false,
+      "marital_status": "Married",
+      "has_children": true,
+      "children_count": 2
+    }
+  ],
+  "prompts": [
+    {
+      "id": "greeting-01",
+      "category": "greeting",
+      "mode": "conversation",
+      "prompt": "Good morning. How are you today?",
+      "rephrase": "How are you doing this morning?",
+      "coach": "Respond with a short greeting or description of how you feel.",
+      "source_topics": [
+        "interview",
+        "english"
+      ]
+    },
+    {
+      "id": "greeting-02",
+      "category": "greeting",
+      "mode": "conversation",
+      "prompt": "Did you have any trouble getting here today?",
+      "rephrase": "Was it easy to get here?",
+      "coach": "Answer about the fictional visit; explain briefly if needed.",
+      "source_topics": [
+        "interview",
+        "english"
+      ]
+    },
+    {
+      "id": "greeting-03",
+      "category": "greeting",
+      "mode": "conversation",
+      "prompt": "Are you ready to begin?",
+      "rephrase": "Shall we get started?",
+      "coach": "Give a relevant answer.",
+      "source_topics": [
+        "interview",
+        "english"
+      ]
+    },
+    {
+      "id": "oath-01",
+      "category": "oath",
+      "mode": "simulation",
+      "prompt": "For this practice interview, do you promise to answer truthfully?",
+      "rephrase": "Will you tell the truth during this practice interview?",
+      "coach": "This is a simulated promise, not a legally administered oath.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "oath-02",
+      "category": "oath",
+      "mode": "simulation",
+      "prompt": "Do you understand what it means to tell the truth?",
+      "rephrase": "What does answering honestly mean?",
+      "coach": "Explain in simple English; do not require memorized legal language.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "identity-01",
+      "category": "identity",
+      "mode": "profile",
+      "prompt": "What is your full name?",
+      "rephrase": "Could you tell me your first and last name?",
+      "coach": "Use the fictional profile's name.",
+      "source_topics": [
+        "interview",
+        "faq"
+      ],
+      "profile_field": "name"
+    },
+    {
+      "id": "identity-02",
+      "category": "identity",
+      "mode": "profile",
+      "prompt": "What is your date of birth?",
+      "rephrase": "When were you born?",
+      "coach": "Use the fictional date; accept natural date formats.",
+      "source_topics": [
+        "interview",
+        "faq"
+      ],
+      "profile_field": "birth_date"
+    },
+    {
+      "id": "identity-03",
+      "category": "identity",
+      "mode": "profile",
+      "prompt": "Where were you born?",
+      "rephrase": "In which country were you born?",
+      "coach": "Use the fictional country of birth.",
+      "source_topics": [
+        "interview",
+        "faq"
+      ],
+      "profile_field": "birth_country"
+    },
+    {
+      "id": "identity-04",
+      "category": "identity",
+      "mode": "profile",
+      "prompt": "When did you become a permanent resident?",
+      "rephrase": "Since when have you had your green card?",
+      "coach": "Use the fictional date or an appropriately precise year.",
+      "source_topics": [
+        "interview",
+        "faq"
+      ],
+      "profile_field": "resident_since"
+    },
+    {
+      "id": "identity-05",
+      "category": "identity",
+      "mode": "profile",
+      "prompt": "Would you like to change your name?",
+      "rephrase": "Are you requesting a new legal name?",
+      "coach": "Answer according to the fictional profile.",
+      "source_topics": [
+        "interview",
+        "faq"
+      ],
+      "profile_field": "name_change"
+    },
+    {
+      "id": "residence-01",
+      "category": "residence",
+      "mode": "profile",
+      "prompt": "Where do you live now?",
+      "rephrase": "What city and state do you live in?",
+      "coach": "Use fictional city and state, not a real address.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "city_state"
+    },
+    {
+      "id": "residence-02",
+      "category": "residence",
+      "mode": "profile",
+      "prompt": "How long have you lived there?",
+      "rephrase": "When did you move to your current city?",
+      "coach": "Give the fictional duration or move date.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "moved_in"
+    },
+    {
+      "id": "residence-03",
+      "category": "residence",
+      "mode": "profile",
+      "prompt": "Where did you live before that?",
+      "rephrase": "What was your previous city of residence?",
+      "coach": "Use the fictional previous city.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "previous_city"
+    },
+    {
+      "id": "residence-04",
+      "category": "residence",
+      "mode": "profile",
+      "prompt": "Have you moved since submitting your application?",
+      "rephrase": "Has your home address changed since you applied?",
+      "coach": "Use fictional move history; if yes, explain briefly.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "moved_since_filing"
+    },
+    {
+      "id": "employment-01",
+      "category": "employment",
+      "mode": "profile",
+      "prompt": "Are you working or studying right now?",
+      "rephrase": "What do you currently do?",
+      "coach": "Give fictional employment or student status.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "occupation"
+    },
+    {
+      "id": "employment-02",
+      "category": "employment",
+      "mode": "profile",
+      "prompt": "Where do you work or study?",
+      "rephrase": "What is the name of your workplace or school?",
+      "coach": "Use fictional organization.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "organization"
+    },
+    {
+      "id": "employment-03",
+      "category": "employment",
+      "mode": "profile",
+      "prompt": "How long have you been doing that?",
+      "rephrase": "When did you start your current job or studies?",
+      "coach": "Use fictional start date.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "work_since"
+    },
+    {
+      "id": "employment-04",
+      "category": "employment",
+      "mode": "profile",
+      "prompt": "What do you do at work?",
+      "rephrase": "Can you describe your usual work?",
+      "coach": "Give a relevant simple description.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "duties"
+    },
+    {
+      "id": "employment-05",
+      "category": "employment",
+      "mode": "profile",
+      "prompt": "Did you change jobs after you applied?",
+      "rephrase": "Has your employment changed since filing?",
+      "coach": "Answer from fictional history.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "job_changed"
+    },
+    {
+      "id": "travel-01",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "Have you traveled outside the United States recently?",
+      "rephrase": "Have you taken any international trips?",
+      "coach": "Use the fictional travel history.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "traveled"
+    },
+    {
+      "id": "travel-02",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "Where did you go on your most recent trip?",
+      "rephrase": "Which country did you last visit?",
+      "coach": "Ask only if fictional travel occurred.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "last_trip_country",
+      "condition": {
+        "field": "traveled",
+        "equals": true
+      }
+    },
+    {
+      "id": "travel-03",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "When did you leave the United States on that trip?",
+      "rephrase": "What was your departure date?",
+      "coach": "Ask only if fictional travel occurred.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "last_trip_departure",
+      "condition": {
+        "field": "traveled",
+        "equals": true
+      }
+    },
+    {
+      "id": "travel-04",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "When did you come back?",
+      "rephrase": "What was your return date?",
+      "coach": "Ask only if fictional travel occurred.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "last_trip_return",
+      "condition": {
+        "field": "traveled",
+        "equals": true
+      }
+    },
+    {
+      "id": "travel-05",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "Why did you take that trip?",
+      "rephrase": "What was the reason for your visit?",
+      "coach": "Ask only if fictional travel occurred.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "last_trip_reason",
+      "condition": {
+        "field": "traveled",
+        "equals": true
+      }
+    },
+    {
+      "id": "travel-06",
+      "category": "travel",
+      "mode": "profile",
+      "prompt": "Have you taken another trip since you applied?",
+      "rephrase": "Have you traveled abroad after filing your application?",
+      "coach": "Use the fictional travel record.",
+      "source_topics": [
+        "faq",
+        "interview"
+      ],
+      "profile_field": "travel_since_filing"
+    },
+    {
+      "id": "family-01",
+      "category": "family",
+      "mode": "profile",
+      "prompt": "Are you married, single, or divorced?",
+      "rephrase": "What is your marital status?",
+      "coach": "Use the fictional profile.",
+      "source_topics": [
+        "form",
+        "faq"
+      ],
+      "profile_field": "marital_status"
+    },
+    {
+      "id": "family-02",
+      "category": "family",
+      "mode": "profile",
+      "prompt": "Do you have any children?",
+      "rephrase": "Are you a parent?",
+      "coach": "Use the fictional profile.",
+      "source_topics": [
+        "form",
+        "faq"
+      ],
+      "profile_field": "has_children"
+    },
+    {
+      "id": "family-03",
+      "category": "family",
+      "mode": "profile",
+      "prompt": "How many children do you have?",
+      "rephrase": "How many sons or daughters do you have?",
+      "coach": "Ask only if the fictional profile has children.",
+      "source_topics": [
+        "form",
+        "faq"
+      ],
+      "profile_field": "children_count",
+      "condition": {
+        "field": "has_children",
+        "equals": true
+      }
+    },
+    {
+      "id": "application_review-01",
+      "category": "application_review",
+      "mode": "conversation",
+      "prompt": "Is there anything on your application that you need to update?",
+      "rephrase": "Has anything changed since you filed?",
+      "coach": "Describe a fictional change or say there is none.",
+      "source_topics": [
+        "faq",
+        "examination"
+      ]
+    },
+    {
+      "id": "application_review-02",
+      "category": "application_review",
+      "mode": "conversation",
+      "prompt": "Did you have help preparing your application?",
+      "rephrase": "Did someone assist you when you completed the form?",
+      "coach": "Respond using a fictional situation.",
+      "source_topics": [
+        "faq",
+        "examination"
+      ]
+    },
+    {
+      "id": "application_review-03",
+      "category": "application_review",
+      "mode": "conversation",
+      "prompt": "Is the information you provided accurate to the best of your knowledge?",
+      "rephrase": "Do you believe your application information is correct?",
+      "coach": "Practice responding truthfully in a fictional scenario.",
+      "source_topics": [
+        "faq",
+        "examination"
+      ]
+    },
+    {
+      "id": "eligibility_language-01",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "Have you ever been arrested or detained by police?",
+      "rephrase": "Have the police ever arrested or detained you?",
+      "coach": "Use fictional information only; do not imply that any answer determines eligibility.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "eligibility_language-02",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "Have you ever been convicted of a crime?",
+      "rephrase": "Has a court ever found you guilty of a crime?",
+      "coach": "Use fictional information only; do not grade the answer as good or bad.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "eligibility_language-03",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "Have you ever provided false information on an immigration application?",
+      "rephrase": "Have you ever knowingly given incorrect information on an immigration form?",
+      "coach": "Use fictional information only; practice understanding, not legal assessment.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "eligibility_language-04",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "Have you filed the tax returns you were required to file?",
+      "rephrase": "Did you submit the tax returns that were required of you?",
+      "coach": "Use fictional information only; avoid legal advice or eligibility scoring.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "eligibility_language-05",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "What does it mean to obey the law?",
+      "rephrase": "What does following the law mean?",
+      "coach": "Practice explaining the meaning in ordinary English.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "eligibility_language-06",
+      "category": "eligibility_language",
+      "mode": "simulation",
+      "prompt": "What does it mean to support the Constitution?",
+      "rephrase": "Can you explain what supporting the Constitution means?",
+      "coach": "Practice comprehension; do not turn this into an eligibility verdict.",
+      "source_topics": [
+        "examination",
+        "english"
+      ]
+    },
+    {
+      "id": "clarification-01",
+      "category": "clarification",
+      "mode": "conversation",
+      "prompt": "Could you say that again a little more slowly?",
+      "rephrase": "Would you repeat your answer more slowly?",
+      "coach": "Practice repeating without penalizing accent.",
+      "source_topics": [
+        "faq",
+        "english"
+      ]
+    },
+    {
+      "id": "clarification-02",
+      "category": "clarification",
+      "mode": "conversation",
+      "prompt": "Could you explain what you mean?",
+      "rephrase": "Can you tell me a little more about that?",
+      "coach": "Practice adding relevant detail.",
+      "source_topics": [
+        "faq",
+        "english"
+      ]
+    },
+    {
+      "id": "clarification-03",
+      "category": "clarification",
+      "mode": "conversation",
+      "prompt": "Did you understand my question?",
+      "rephrase": "Would you like me to say the question another way?",
+      "coach": "Accept a request for repetition, slower speech or rephrasing.",
+      "source_topics": [
+        "faq",
+        "english"
+      ]
+    },
+    {
+      "id": "closing-01",
+      "category": "closing",
+      "mode": "conversation",
+      "prompt": "Is there anything else you would like to add?",
+      "rephrase": "Do you have anything else to tell me?",
+      "coach": "Use a fictional response; a brief no is acceptable.",
+      "source_topics": [
+        "interview",
+        "educator"
+      ]
+    },
+    {
+      "id": "closing-02",
+      "category": "closing",
+      "mode": "conversation",
+      "prompt": "Do you have any questions before we finish?",
+      "rephrase": "Is there anything you would like to ask?",
+      "coach": "Accept a relevant question or a polite decline.",
+      "source_topics": [
+        "interview",
+        "educator"
+      ]
+    }
+  ],
+  "test_sections": [
+    {
+      "type": "civics",
+      "reuse": "existing exam bank and exam thresholds"
+    },
+    {
+      "type": "reading",
+      "reuse": "existing reading bank"
+    },
+    {
+      "type": "writing",
+      "reuse": "existing writing bank"
+    }
+  ]
+}
