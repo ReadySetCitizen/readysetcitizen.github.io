@@ -42,7 +42,7 @@ with sync_playwright() as pw:
             assert p.is_visible('#homePanel')
         assert not p.is_visible('#homeResume')
         assert not p.is_visible('#homePanel [href="#practicePanel"]')
-        assert p.locator('#homeSetup [aria-current=step]').inner_text()=='1 Choose test'
+        assert ' '.join(p.locator('#homeSetup [aria-current=step]').inner_text().split())=='1 Choose test'
         assert p.locator('#homePanel [data-exam]').count()==2
         assert not p.is_visible('.side-nav .quick-modes >> nth=0')
         assert not p.is_visible('#examVersionTrigger')
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         p.locator(f'[data-exam="{year}"]').focus()
         p.keyboard.press('Enter')
         assert p.is_visible('#settingsPanel')
-        assert p.locator('#locationSteps [aria-current=step]').inner_text()=='2 Confirm location'
+        assert ' '.join(p.locator('#locationSteps [aria-current=step]').inner_text().split())=='2 Confirm location'
         assert not p.is_visible('#currentAnswersDetails')
         assert p.locator('#selectedTestText').inner_text()==f'{year} civics test'
         assert p.input_value('#examVersion')==str(year)
