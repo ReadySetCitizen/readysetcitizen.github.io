@@ -9,10 +9,13 @@ SOURCE = (ROOT / 'feedback.js').read_text()
 ORIGIN = 'https://readysetcitizen.github.io'
 ENDPOINT = 'https://readysetcitizen-bugs.alexandervidev.workers.dev/report'
 MOCK = """window.turnstile = {
-  ready(fn) { fn(); },
-  render(element, options) { window.verificationOptions = options; return 'mock-widget'; },
+  ready() { throw Error('Remove async/defer before using turnstile.ready()'); },
+  render(element, options) { element.append(document.createElement('iframe')); window.verificationOptions = options; return 'mock-widget'; },
   reset() { window.verificationOptions.callback('mock-token-fresh'); }
-};"""
+};
+const callback = new URL(document.currentScript.src).searchParams.get('onload');
+if (!callback || typeof window[callback] !== 'function') throw Error('Missing API onload callback');
+setTimeout(() => window[callback](), 50);"""
 
 with sync_playwright() as pw:
     opts = {'args': ['--no-sandbox']}
@@ -25,6 +28,8 @@ with sync_playwright() as pw:
         origin = ORIGIN if enabled else 'https://site.test'
         p = browser.new_page(viewport={'width': width, 'height': 720}, permissions=['clipboard-write'])
         sent = []
+        page_errors = []
+        p.on('pageerror', lambda error: page_errors.append(str(error)))
         cors = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS',
                 'Access-Control-Allow-Headers': 'Content-Type'}
         def route(req):
@@ -56,6 +61,7 @@ with sync_playwright() as pw:
         status = p.get_by_role('status')
         if enabled:
             p.wait_for_function('Boolean(window.verificationOptions)')
+            expect(p.locator('#bugVerification iframe')).to_have_count(1)
             assert p.evaluate('window.verificationOptions.appearance') == 'always'
             assert p.evaluate('window.verificationOptions.size') == ('compact' if width == 320 else 'flexible')
             submit.click()
@@ -80,6 +86,7 @@ with sync_playwright() as pw:
             assert not sent
         p.keyboard.press('Escape')
         expect(p.get_by_role('dialog')).not_to_be_visible()
+        assert not page_errors, page_errors
         p.close()
     browser.close()
 print('Offline feedback UI: local draft, mobile/desktop, verification, retry and success passed')
