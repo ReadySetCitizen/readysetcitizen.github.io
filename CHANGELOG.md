@@ -23,9 +23,10 @@
 - Restored Automatic (recommended) with Microsoft Jenny. Natural voices include Jenny, Guy and Aria recordings for static practice and library content. Microsoft Davis appears when provided by the device.
 - Added direct voice links and retained Original, RMS, system voices and saved speeds. Unmatched current answers use device speech on the web.
 
-## Native bug reports (release candidate)
+## Native bug reports (released)
 
 - Replace feedback categories and external-form plans with a one-description native report dialog. Cloudflare Worker validates Turnstile tokens and writes only to private D1 storage. Add disclosure and preserve unsent text on errors; local edition copies a draft.
-- Configured public endpoint and site key after owner setup. Worker logic passed 16 mocked cases; isolated browser/Worker CI and real submission verification remain required before marking delivery complete.
+- Configured public endpoint and site key after owner setup. Worker logic passed 16 mocked cases; isolated browser/Worker CI passed.
 
-- Shortened the report dialog warning to one sentence; show an explicit green checkmark after confirmed backend delivery, automatically continue after security verification, and preserve the draft on failure. Live delivery still requires a database receipt check.
+- Shortened the report dialog warning to one sentence; show an explicit green checkmark after confirmed backend delivery, automatically continue after security verification, and preserve the draft on failure.
+- Fingerprinted published feedback scripts and fixed Turnstile initialization using its explicit onload callback; added regression coverage for the real async/ready exception. Production deployment 49072183499 succeeded and the owner confirmed live report delivery in D1 on 2026-12-13 UTC.
