@@ -1,9 +1,9 @@
 name: ZIP lookup checks
 on:
   push:
-    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish]
+    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review]
   pull_request:
-    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', '.github/workflows/zip-tests.yml']
+    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', '.github/workflows/zip-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/zip_lookup.py
       - run: python tests/onboarding.py
+      - run: python tests/speech_review.py
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 12
