@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "draft_partial_source_review",
   "source_checked": "2026-12-13",
-  "source_scope": "Reviewed accessible indexed USCIS Form N-400 and instructions (edition 01/20/25), selected form page images, and official policy/FAQ/educator excerpts. Practice prompts are original illustrative wording, not official questions, actual transcripts, or comprehensive application coverage. Full policy pages and demonstration video review remain pending.",
+  "source_scope": "Reviewed accessible indexed USCIS Form N-400 and instructions (edition 01/20/25), selected form page images, and official policy/FAQ/educator excerpts. Practice prompts are original illustrative wording, not official questions, actual transcripts, or comprehensive application coverage. Full policy pages and demonstration video review remain pending. On 2026-12-13 the indexed official N-400 form listing confirmed edition 01/20/25. Indexed policy E.2 passages confirm simple meaningful communication and rephrasing; direct page access remains blocked.",
   "sources": {
     "interview": {
       "url": "https://www.uscis.gov/us-citizenship/naturalization-test",
@@ -18,7 +18,7 @@
     },
     "english": {
       "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
-      "topic": "Ordinary English, comprehension and rephrasing"
+      "topic": "Policy Manual Vol. 12, E.2: meaningful ordinary English, repeat/rephrase, speaking test during application review"
     },
     "form": {
       "url": "https://www.uscis.gov/n-400",
@@ -47,6 +47,10 @@
     "demonstration": {
       "url": "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
       "topic": "USCIS interview video series listing; video not watched"
+    },
+    "form_listing": {
+      "url": "https://www.uscis.gov/node/41239",
+      "topic": "Official indexed N-400 form listing identifies edition 01/20/25 (checked 2026-12-13 UTC; direct access blocked)"
     }
   },
   "privacy": "Use fictional profiles by default. Never persist sensitive responses or assess naturalization eligibility.",

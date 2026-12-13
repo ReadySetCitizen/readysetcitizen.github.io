@@ -1,5 +1,7 @@
 # Changes
 
+- Track Google Search appearance as Update 9.1; document Codex-first complex engineering workflow and guided simulator handoff. Confirm listed N-400 edition via indexed official form page. No search markup or simulator UI change in this batch.
+
 ## Unreleased — interview bank source review
 
 - Extend the illustrative interview bank to 66 prompts and three fictional profiles. Review indexed N-400 form/instructions (01/20/25) and selected page images; add thematic source notes and conditional follow-ups. Full policy and video review and production integration remain pending.
