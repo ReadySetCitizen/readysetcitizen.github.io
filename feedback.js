@@ -1,4 +1,4 @@
-// Public configuration only. Keep blank until the owner creates and approves the free backend.
+// Public configuration only. The secret is stored exclusively in the Worker.
 (() => {
   const endpoint = 'https://readysetcitizen-bugs.alexandervidev.workers.dev/report';
   const siteKey = '0x4AAAAAAGtI1NpYSs4Po25A';
@@ -51,8 +51,8 @@
     loading=new Promise((resolve,reject)=>{
       const render=()=>{
         try{
-          widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:'flexible',theme:'auto',
-            callback:value=>{token=value;status.textContent='';},
+          widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:challenge.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',appearance:'interaction-only',
+            callback:value=>{token=value;if(status.textContent==='Complete the security check first.'||status.textContent.startsWith('Verification'))status.textContent='';},
             'expired-callback':()=>{token='';},
             'error-callback':()=>{token='';status.textContent='Verification unavailable. Please try again.';}});
           resolve();
@@ -101,8 +101,9 @@
       form.reset();status.textContent='Thanks! Your bug report was received.';
     }catch{status.textContent='We could not confirm delivery. Your report is still here. Try again.';}
     finally{
-      clearTimeout(timer);token='';if(widget!==null)window.turnstile.reset(widget);
+      clearTimeout(timer);token='';
       submit.disabled=close.disabled=description.disabled=false;
+      if(widget!==null){try{window.turnstile.reset(widget);}catch{widget=null;challenge.replaceChildren();}}
     }
   };
   // Dock below the page whenever floating would cover an interactive control.
