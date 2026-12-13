@@ -1,39 +1,81 @@
-"""Run with python tests/feedback.py. All traffic is intercepted."""
+"""Offline browser checks: no real Turnstile, D1 or external requests."""
+import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-source = Path('feedback.js').read_text()
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / 'feedback.js').read_text()
+ORIGIN = 'https://readysetcitizen.github.io'
+ENDPOINT = 'https://readysetcitizen-bugs.alexandervidev.workers.dev/report'
+MOCK = """window.turnstile = {
+  ready(fn) { fn(); },
+  render(element, options) { window.verificationOptions = options; return 'mock-widget'; },
+  reset() { window.verificationOptions.callback('mock-token-fresh'); }
+};"""
+
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
-    for enabled in [False, True]:
-        p = browser.new_page(viewport={'width': 360, 'height': 720}, permissions=['clipboard-write'])
+    opts = {'args': ['--no-sandbox']}
+    if os.environ.get('CHROMIUM_PATH'):
+        opts['executable_path'] = os.environ['CHROMIUM_PATH']
+    elif Path('/usr/bin/chromium').exists():
+        opts['executable_path'] = '/usr/bin/chromium'
+    browser = pw.chromium.launch(**opts)
+    for enabled, width, dark in [(False, 360, False), (True, 320, True), (True, 1280, False)]:
+        origin = ORIGIN if enabled else 'https://site.test'
+        p = browser.new_page(viewport={'width': width, 'height': 720}, permissions=['clipboard-write'])
         sent = []
+        cors = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type'}
         def route(req):
-            if req.request.url == 'https://site.test/':
-                req.fulfill(body='<a data-nav="practicePanel" aria-current="page">Practice</a>', content_type='text/html')
+            url = req.request.url
+            if url == origin + '/':
+                req.fulfill(body='<html><body><nav class="side-nav"><a data-nav="practicePanel" aria-current="page">Practice</a></nav></body></html>', content_type='text/html')
+            elif url.startswith('https://challenges.cloudflare.com/turnstile/v0/api.js'):
+                req.fulfill(body=MOCK, content_type='application/javascript')
+            elif url == ENDPOINT:
+                if req.request.method == 'OPTIONS':
+                    req.fulfill(status=204, headers=cors)
+                else:
+                    sent.append(req.request.post_data_json)
+                    req.fulfill(status=503 if len(sent)==1 else 201,
+                                body=json.dumps({'ok':len(sent)>1}),
+                                content_type='application/json', headers=cors)
             else:
-                assert req.request.url == 'https://formspree.io/f/mock'
-                sent.append(req.request.post_data)
-                req.fulfill(status=500 if len(sent)==1 else 200, json={'ok':True},
-                            headers={'Access-Control-Allow-Origin':'*'})
+                req.abort()
         p.route('**/*', route)
-        p.goto('https://site.test/')
-        p.add_script_tag(content=source.replace("formId = ''", "formId = 'mock'") if enabled else source)
-        p.click('#feedbackOpen')
-        p.fill('textarea','Test only')
+        p.goto(origin + '/')
+        if dark:
+            p.evaluate("document.documentElement.dataset.theme = 'dark'")
+        p.add_script_tag(content=SOURCE)
+        p.get_by_role('button', name='Report a bug').click()
+        expect(p.get_by_role('dialog')).to_be_visible()
+        assert p.locator('textarea').count() == 1 and p.locator('select,input[type=email]').count() == 0
+        p.fill('textarea', 'Synthetic test only')
         submit = p.locator('[type=submit]')
-        submit.click()
         status = p.get_by_role('status')
         if enabled:
-            expect(status).to_contain_text('could not')
-            expect(p.locator('textarea')).to_have_value('Test only')
+            p.wait_for_function('Boolean(window.verificationOptions)')
+            assert p.evaluate('window.verificationOptions.size') == ('compact' if width == 320 else 'flexible')
             submit.click()
-            expect(status).to_contain_text('accepted')
-            assert len(sent)==2 and 'practicePanel' in sent[0]
+            expect(status).to_contain_text('Complete the security check')
+            assert not sent
+            p.evaluate("window.verificationOptions.callback('mock-token')")
+            submit.click()
+            expect(status).to_contain_text('could not confirm')
+            expect(p.locator('textarea')).to_have_value('Synthetic test only')
+            submit.click()
+            expect(status).to_contain_text('bug report was received')
+            expect(p.locator('textarea')).to_have_value('')
+            assert len(sent) == 2
+            assert sent[0] == {'message':'Synthetic test only','section':'practicePanel','token':'mock-token'}
+            assert sent[1]['token'] == 'mock-token-fresh'
         else:
+            submit.click()
             expect(status).to_contain_text('Nothing was sent')
             assert not sent
         p.keyboard.press('Escape')
-        expect(p.locator('#feedbackDialog')).not_to_be_visible()
+        expect(p.get_by_role('dialog')).not_to_be_visible()
         p.close()
-    print('Feedback draft, failure, retry and acceptance passed')
+    browser.close()
+print('Offline feedback UI: local draft, mobile/desktop, verification, retry and success passed')
