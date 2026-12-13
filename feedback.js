@@ -1,7 +1,8 @@
-// Leave empty until the owner approves Formspree and configures a public form ID.
+// Public configuration only. Keep blank until the owner creates and approves the free backend.
 (() => {
-  const formId = '';
-  const enabled = /^[a-zA-Z0-9]+$/.test(formId);
+  const endpoint = '';
+  const siteKey = '';
+  const enabled = location.origin === 'https://readysetcitizen.github.io' && /^https:\/\/[a-z0-9.-]+\.workers\.dev\/report$/.test(endpoint) && Boolean(siteKey);
   const style = document.createElement('style');
   style.textContent = `
     #feedbackDock{height:78px;display:flex;align-items:center;justify-content:flex-end;padding-right:16px}
@@ -23,87 +24,87 @@
   const dock = document.createElement('div');
   dock.id = 'feedbackDock';
   dock.innerHTML = `
-    <button id="feedbackOpen" aria-label="Feedback" title="Feedback" aria-haspopup="dialog">
+    <button id="feedbackOpen" aria-label="Report a bug" title="Report a bug" aria-haspopup="dialog">
       <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" aria-hidden="true">
-        <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-5a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z M7 9h10M7 13h6"/>
-      </svg><span>Feedback</span>
+        <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z M7 9h10M7 13h6"/>
+      </svg><span>Report a bug</span>
     </button>
     <dialog id="feedbackDialog" aria-labelledby="feedbackTitle">
       <form>
-        <h2 id="feedbackTitle">Share feedback</h2>
-        <p>Leave out immigration details, documents and other personal information.</p>
-        <label>Category<select name="category">
-          <option>General feedback</option><option>Bug report</option>
-          <option>Incorrect question or answer</option><option>Feature request</option>
-          <option>Speech recognition problem</option><option>Website design or usability issue</option>
-        </select></label>
-        <label>Description<textarea name="message" rows="4" required maxlength="2000"></textarea></label>
-        ${enabled ? '<label>Email for a reply (optional)<input type="email" maxlength="254" name="email"></label>' : ''}
+        <h2 id="feedbackTitle">Report a bug</h2>
+        <label>What went wrong?<textarea name="message" rows="4" required minlength="3" maxlength="2000" placeholder="For example, the microphone stops recording…"></textarea></label>
         <p id="feedbackNotice"></p>
+        <div id="bugVerification"></div>
         <p role="status"></p>
-        <footer><button type="button">Close</button>
-        <button class="primary" type="submit">${enabled ? 'Send feedback' : 'Copy draft'}</button></footer>
+        <footer><button type="button">Cancel</button><button class="primary" type="submit">${enabled?'Send report':'Copy report'}</button></footer>
       </form>
     </dialog>`;
   document.body.append(dock);
-  const open = dock.querySelector('#feedbackOpen');
-  const dialog = dock.querySelector('dialog');
-  const form = dialog.querySelector('form');
-  const status = form.querySelector('[role=status]');
-  const submit = form.querySelector('[type=submit]');
-  const description = form.elements.message;
-  let page;
-  open.onclick = () => {
-    page = document.querySelector('a[data-nav][aria-current]')?.dataset.nav || 'Website';
-    form.querySelector('#feedbackNotice').textContent = enabled
-      ? 'Formspree will process your feedback, optional email and current section (' + page + ') for private delivery.'
-      : 'Private delivery is not connected yet. You can copy a draft for later. Nothing will be sent.';
+  const open=dock.querySelector('#feedbackOpen'), dialog=dock.querySelector('dialog'), form=dialog.querySelector('form');
+  const status=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]'), description=form.elements.message;
+  const challenge=form.querySelector('#bugVerification'), close=form.querySelector('[type=button]');
+  let section='Website', token='', widget=null, loading=null;
+  const known=new Set(['homePanel','practicePanel','questionsPanel','notebook','progressPanel','settingsPanel','aboutPanel']);
+  function loadVerification(){
+    if(!enabled||widget!==null)return Promise.resolve();
+    if(loading)return loading;
+    loading=new Promise((resolve,reject)=>{
+      const render=()=>{
+        try{
+          widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:'flexible',theme:'auto',
+            callback:value=>{token=value;status.textContent='';},
+            'expired-callback':()=>{token='';},
+            'error-callback':()=>{token='';status.textContent='Verification unavailable. Please try again.';}});
+          resolve();
+        }catch(e){reject(e);}
+      };
+      if(window.turnstile){render();return;}
+      const script=document.createElement('script');
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async=true;
+      script.onload=()=>window.turnstile.ready(render);
+      script.onerror=()=>{script.remove();reject(Error('Verification unavailable'));};
+      document.head.append(script);
+    }).catch(e=>{status.textContent='Verification could not load. Reopen this window to retry.';throw e;}).finally(()=>{loading=null;});
+    return loading;
+  }
+  open.onclick=()=>{
+    const current=document.querySelector('.side-nav [data-nav][aria-current]')?.dataset.nav;
+    section=known.has(current)?current:'Website';
+    form.querySelector('#feedbackNotice').textContent=enabled
+      ? 'Your report and current website section go to our private bug inbox via Cloudflare. Do not include personal or immigration information.'
+      : 'Reporting is not connected yet. You can copy your report, but nothing will be sent.';
+    status.textContent='';
     dialog.showModal();
+    loadVerification().catch(()=>{});
   };
-  form.querySelector('[type=button]').onclick = () => dialog.close();
-  form.oninput = () => { status.textContent = ''; description.setCustomValidity(''); };
-  form.onsubmit = async event => {
+  close.onclick=()=>dialog.close();
+  dialog.addEventListener('cancel',e=>{if(submit.disabled)e.preventDefault();});
+  form.oninput=()=>description.setCustomValidity('');
+  form.onsubmit=async event=>{
     event.preventDefault();
-    if (submit.disabled) return;
-    if (!description.value.trim()) {
-      description.setCustomValidity('Describe your feedback first.');
-      description.reportValidity();
+    if(submit.disabled)return;
+    const message=description.value.trim();
+    if(message.length<3){description.setCustomValidity('Describe the bug first.');description.reportValidity();return;}
+    if(!enabled){
+      try{await navigator.clipboard.writeText(section+': '+message);status.textContent='Report copied. Nothing was sent.';}
+      catch{description.select();status.textContent='Copy your description manually. Nothing was sent.';}
       return;
     }
-    const data = new FormData(form);
-    data.set('section', page);
-    if (!enabled) {
-      try {
-        await navigator.clipboard.writeText([...data].map(([k,v]) => k + ': ' + v).join('\n'));
-        status.textContent = 'Draft copied. Nothing was sent.';
-      } catch {
-        description.select();
-        status.textContent = 'Copy the selected description manually. Nothing was sent.';
-      }
-      return;
-    }
-    submit.disabled = true;
-    form.querySelectorAll('input,textarea,select').forEach(field => field.disabled = true);
-    status.textContent = 'Sending…';
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const response = await fetch('https://formspree.io/f/' + formId, {
-        method: 'POST', body: data, headers: {Accept: 'application/json'},
-        credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal
-      });
-      if (!response.ok || (await response.json()).ok !== true) throw Error();
-      form.reset();
-      status.textContent = 'Thank you. Formspree accepted your feedback.';
-    } catch {
-      status.textContent = 'Submission could not be confirmed. Check your connection and try again.';
-    } finally {
-      clearTimeout(timer);
-      submit.disabled = false;
-      form.querySelectorAll('input,textarea,select').forEach(field => field.disabled = false);
+    if(!token){status.textContent='Complete the security check first.';loadVerification().catch(()=>{});return;}
+    submit.disabled=close.disabled=description.disabled=true;
+    status.textContent='Sending…';
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,section,token}),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+      if(!result.ok||(await result.json()).ok!==true)throw Error();
+      form.reset();status.textContent='Thanks! Your bug report was received.';
+    }catch{status.textContent='We could not confirm delivery. Your report is still here. Try again.';}
+    finally{
+      clearTimeout(timer);token='';if(widget!==null)window.turnstile.reset(widget);
+      submit.disabled=close.disabled=description.disabled=false;
     }
   };
-
   // Dock below the page whenever floating would cover an interactive control.
   let frame;
   function position() {
