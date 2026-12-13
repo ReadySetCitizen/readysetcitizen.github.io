@@ -8,3 +8,5 @@ test-results/
 *.webm
 *.wav
 *progress*.json
+
+.zip-cache/

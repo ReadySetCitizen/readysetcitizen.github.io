@@ -1,0 +1,69 @@
+"""Deterministic browser tests for ZIP lookup; no live services or learner data."""
+from pathlib import Path
+from datetime import datetime, timezone
+from playwright.sync_api import sync_playwright
+
+html = Path('index.html').read_text(encoding='utf-8').replace('<head>', '<head><meta name="static-site">')
+fixture = {'congress': 119, 'validUntil': '2027-01-03T17:00:00Z',
+           'matches': {'01001': ['MA-1', 'MA-2'], '99501': ['AK-0']}}
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page()
+    page.clock.set_fixed_time(datetime(2026, 12, 12, tzinfo=timezone.utc))
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    def serve(route):
+        url = route.request.url
+        if url == 'https://study.test/':
+            route.fulfill(body=html, content_type='text/html')
+        elif url.endswith('/zip-districts.json'):
+            route.fulfill(json=fixture)
+        elif '/officials/' in url:
+            route.fulfill(json={'checkedAt': '2026-12-12T00:00:00Z',
+                'data': {'house': {'0': 'Test Member', '1': 'Test One', '2': 'Test Two', '39': 'Test Previous'}}, 'errors': {}})
+        else:
+            route.abort()
+    page.route('**/*', serve)
+    page.goto('https://study.test/')
+    page.click('#welcomeContinue')
+    page.click('nav [data-nav=settingsPanel]')
+    page.wait_for_function('!refreshBusy')
+    assert page.is_visible('#profileZip')
+    assert page.input_value('#profileZip') == ''
+    previous = page.evaluate('civicProfile.state + civicProfile.district')
+    page.fill('#profileZip', '123')
+    page.click('#lookupZip')
+    assert 'five' in page.inner_text('#zipStatus')
+    page.fill('#profileZip', '01001')
+    page.click('#lookupZip')
+    page.wait_for_selector('#zipChoices button')
+    assert page.locator('#zipChoices button').count() == 2
+    assert page.evaluate('civicProfile.state + civicProfile.district') == previous
+    page.get_by_role('button', name='Massachusetts · District 2').click()
+    page.wait_for_function('!refreshBusy')
+    assert page.input_value('#profileState') == 'MA'
+    assert page.input_value('#profileDistrict') == '2'
+    for year in [2008, 2025]:
+        page.evaluate('year=>changeVersion(year)', year)
+        assert page.evaluate("banks.c.find(x=>currentKey(x)===23).a.includes('Test Two')")
+    page.reload()
+    page.wait_for_function('!refreshBusy')
+    assert page.input_value('#profileZip') == '01001'
+    page.fill('#profileZip', '00000')
+    page.click('#lookupZip')
+    page.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
+    assert page.input_value('#profileDistrict') == '2'
+    page.fill('#profileZip', '99501')
+    page.click('#lookupZip')
+    page.get_by_role('button', name='Alaska · At-large').wait_for()
+    assert page.input_value('#profileState') == 'MA'
+    page.get_by_role('button', name='Alaska · At-large').click()
+    page.wait_for_function('!refreshBusy')
+    assert page.input_value('#profileDistrict') == '0'
+    page.select_option('#profileState', 'CA')
+    page.select_option('#profileDistrict', '39')
+    assert page.input_value('#profileZip') == ''
+    page.wait_for_function('!refreshBusy')
+    assert not errors, errors
+    browser.close()
+print('ZIP lookup fixtures passed')

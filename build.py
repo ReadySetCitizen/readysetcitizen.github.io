@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import civics_live as live
+from zip_districts import prepare_site
 
 site = Path('_site')
 (site / 'officials').mkdir(parents=True, exist_ok=True)
@@ -23,6 +24,13 @@ if html.count(script) != 1:
     raise RuntimeError('Expected one feedback script reference')
 html = html.replace(script, f'src="{feedback_name}"')
 (site / 'index.html').write_text(html.replace('<head>', '<head><meta name="static-site">'), encoding='utf8')
+
+# ZIP lookup is optional; a Census outage must not prevent other study updates.
+try:
+    prepare_site(site / 'zip-districts.json')
+except Exception as error:
+    (site / 'zip-districts.json').unlink(missing_ok=True)
+    print('ZIP lookup unavailable; manual selection remains available:', error)
 
 def download(key):
     try:
