@@ -1,7 +1,7 @@
 name: ZIP lookup checks
 on:
   push:
-    branches: [chatgpt/zip-lookup-integration]
+    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding]
   pull_request:
     paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', '.github/workflows/zip-tests.yml']
 permissions:
@@ -19,6 +19,31 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/zip_lookup.py
+      - run: python tests/onboarding.py
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo ln -sf "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path)')" /usr/bin/chromium
+      - run: python tests/speech_baseline.py
+      - run: python tests/recordings.py
+      - run: python tests/feedback.py
+      - run: node tests/bug_worker.mjs
+      - run: python3 build.py
+      - run: |
+          python -m http.server 3000 --directory _site > /tmp/site.log 2>&1 &
+          trap 'kill $!' EXIT
+          for n in $(seq 1 20); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 1; done
+          python tests/officials.py
+          python tests/review.py
+          python tests/site.py
+          python tests/playback.py
   census-source:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -23,6 +23,14 @@ assert 'Free U.S. citizenship practice test' in read('').decode()
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium')
     p = b.new_page()
+    p.add_init_script("""
+    if(!localStorage.getItem('readysetcitizen-setup-v1')) {
+      localStorage.setItem('citizenship-exam-version','2008');
+      localStorage.setItem('citizenship-studio-civics-profile-v1',JSON.stringify({state:'CA',district:'39',zip:'92508'}));
+      localStorage.setItem('readysetcitizen-setup-v1',JSON.stringify({exam:2008,state:'CA',district:'39',zip:'92508'}));
+      localStorage.setItem('readysetcitizen-setup-exam-v1','2008');
+    }
+    """)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.set_default_timeout(6000)
@@ -39,17 +47,18 @@ with sync_playwright() as pw:
             p.click('#feedbackOpen')
             assert p.evaluate('feedbackDialog.scrollWidth<=feedbackDialog.clientWidth')
             p.keyboard.press('Escape')
-    p.click('#homePanel [href="#questionsPanel"]')
+    p.click('nav [href="#questionsPanel"]')
     assert p.is_visible('#questionsPanel')
     p.go_back()
     p.wait_for_selector('#homePanel')
     p.click('#homePanel [href="#practicePanel"]')
     assert p.is_visible('#practicePanel')
     for year,limit,needed in [(2008,10,6),(2025,20,12)]:
-        p.evaluate('year=>changeVersion(year)',year)
+        p.evaluate('year=>{changeVersion(year);saveSetup()}',year)
         for correct in [True,False]:
             p.click('nav [href="#homePanel"]')
-            p.click('#homePanel [data-mode=cexam]')
+            p.click('#homePanel [href="#practicePanel"]')
+            p.evaluate("document.querySelector('#mode').value='cexam';start()")
             assert p.evaluate('deck.length')==limit
             for attempt in range(needed if correct else limit-needed+1):
                 assert not p.evaluate('done')

@@ -1,8 +1,14 @@
 # Changes
 
-## Unreleased — ZIP lookup integration
+## Unreleased — simplified home and required onboarding
 
-- Restore the hosted ZIP field, use a same-origin Census candidate map, require explicit district selection, preserve manual fallback and existing local launcher. Add coverage validation, source checksum and Congress expiry. Draft; Actions run 49073699439 passed six converter tests, Chromium ZIP fixtures and real-source coverage validation. Production and broader regression pending. See docs/zip-lookup.md.
+- Remove duplicate home actions, repeated branding, explanatory paragraphs, sidebar quick modes and redundant header exam selector on Home. Keep one primary start action and two exam cards with filing dates, question counts and pass thresholds. Other study features remain accessible after setup, and official resources remain in About.
+
+- Choose either civics exam on Home, confirm ZIP/state/district in Settings, and save before entering study modes. New profiles no longer assume California. Returning confirmed users resume normally; legacy progress remains intact. Setup and ZIP remain local to the browser. Prior full regression passed (49074577201); rerunning after homepage simplification.
+
+## Released — ZIP lookup integration
+
+- Restore the hosted ZIP field, use a same-origin Census candidate map, require explicit district selection, preserve manual fallback and existing local launcher. Add coverage validation, source checksum and Congress expiry. Actions run 49073699439 passed six converter tests, Chromium ZIP fixtures and real-source coverage validation. Pages run 49074236779 succeeded; owner confirmed live lookup. See docs/zip-lookup.md.
 
 ## 2026-12-12
 
