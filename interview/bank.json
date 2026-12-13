@@ -192,7 +192,7 @@
       "category": "greeting",
       "mode": "conversation",
       "prompt": "Did you have any trouble getting here today?",
-      "rephrase": "Was it easy to get here?",
+      "rephrase": "Was it difficult to get here?",
       "coach": "Answer about the fictional visit; explain briefly if needed.",
       "source_topics": [
         "interview",
@@ -636,7 +636,7 @@
       "id": "travel-06",
       "category": "travel",
       "mode": "profile",
-      "prompt": "Have you taken another trip since you applied?",
+      "prompt": "Have you traveled outside the United States since you applied?",
       "rephrase": "Have you traveled abroad after filing your application?",
       "coach": "Use the fictional travel record.",
       "source_topics": [
@@ -1092,7 +1092,7 @@
       "category": "clarification",
       "mode": "conversation",
       "prompt": "Did you understand my question?",
-      "rephrase": "Would you like me to say the question another way?",
+      "rephrase": "Was my question clear?",
       "coach": "Accept a request for repetition, slower speech or rephrasing.",
       "source_topics": [
         "faq",
