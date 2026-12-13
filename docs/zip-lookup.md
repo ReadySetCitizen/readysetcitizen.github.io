@@ -8,6 +8,9 @@ The 119th map expires at noon Eastern January 3, 2027. Do not enable the 120th u
 
 ## Validation
 
+Actions run [49073699439](https://github.com/ReadySetCitizen/readysetcitizen.github.io/actions/runs/49073699439) passed all six converter tests, the Chromium fixture and actual Census download/coverage check. The generated index contains 33,585 ZIP areas, all 435 districts, and 626,047 bytes. Source SHA-256: `57fad59f65af5179ddd18dcfb8f72482dc0cf04fe26e2b9b2b34c51c04405f77`. The separate Pages workflow cache change was made after that tested commit; review its CI independently. Real address samples, mobile/theme and local launcher tests remain outstanding.
+
+
 - Run `python -m unittest discover -s tests -p test_zip_districts.py`.
 - For real data, run `python -c "from pathlib import Path; from zip_districts import prepare_site; prepare_site(Path('_site/zip-districts.json'))"` before expiry. Inspect coverage and sample candidate ZIPs against House.gov, including split ZIPs and at-large districts. Do not describe coverage as verified until this succeeds.
 - Run `python tests/zip_lookup.py` with Playwright Chromium installed. The fixture serves no private data and makes no external calls. It checks explicit confirmation, both exams, manual fallback, invalid and leading-zero ZIPs, and persistence.
