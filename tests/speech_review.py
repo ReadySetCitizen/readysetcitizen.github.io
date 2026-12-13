@@ -23,6 +23,8 @@ with sync_playwright() as pw:
           changeVersion(q.startsWith('c1')&&Number(q.slice(1))>100?2025:2008);
           saveSetup();startNotebook([q]);$('answer').value=previous;
           voiceSession={question:q,previous,committed:'',final:'',interim:'',auto:true,pause:5000,restarts:0,lastActivity:performance.now(),stopping:false,ready:false};
+          // Match startVoice: activate recording controls before opening recognition.
+          micButtons();
           openRecognition(voiceSession);
         }""",[q,previous])
         assert p.evaluate('recognizer.maxAlternatives')==3
@@ -69,7 +71,13 @@ with sync_playwright() as pw:
     p.fill('#answer','life and liberty');p.click('#check');assert p.evaluate('checked&&lastOK')
     # Cancel and late callbacks cannot write progress.
     before=attempts();begin('c7');result([[True,[['twenty seven',.95]]]])
-    p.evaluate("()=>{const r=recognizer;$('micCancel').click();r.onend();r.onresult({results:[]})}")
+    assert p.locator('#micCancel').is_enabled()
+    p.evaluate('window.canceledRecognizer=recognizer')
+    p.click('#micCancel')
+    assert not p.evaluate('checked||voiceSession') and attempts()==before
+    assert p.input_value('#answer')==''
+    assert 'Recording canceled' in p.inner_text('#micStatus')
+    p.evaluate('()=>{canceledRecognizer.onend();canceledRecognizer.onresult({results:[]})}')
     assert not p.evaluate('checked||voiceSession') and attempts()==before
     assert not errors,errors
     b.close()
