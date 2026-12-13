@@ -30,3 +30,5 @@
 
 - Shortened the report dialog warning to one sentence; show an explicit green checkmark after confirmed backend delivery, automatically continue after security verification, and preserve the draft on failure.
 - Fingerprinted published feedback scripts and fixed Turnstile initialization using its explicit onload callback; added regression coverage for the real async/ready exception. Production deployment 49072183499 succeeded and the owner confirmed live report delivery in D1 on 2026-12-13 UTC.
+
+- Prepared an additive abuse ledger, rolling per-network submission caps and duplicate detection, transactional persistence, and explicit retry messages. Production migration and live Worker verification pending.
