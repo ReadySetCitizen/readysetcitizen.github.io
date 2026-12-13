@@ -1,0 +1,76 @@
+"""Synthetic Web Speech events and review behavior, no microphone or network."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+source=Path('index.html').read_text(encoding='utf-8').replace('<head>', '<head><meta name="static-site">')
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    p=b.new_page()
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.add_init_script("""window.SpeechRecognition=class {
+      constructor(){window.recognizer=this}
+      start(){this.onstart?.()}
+      stop(){this.onend?.()}
+      abort(){}
+    };""")
+    p.route('**/*',lambda r:r.fulfill(body=source,content_type='text/html') if r.request.is_navigation_request() else r.abort())
+    p.goto('https://study.test/')
+    p.click('#welcomeContinue')
+    p.evaluate("()=>{changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);selectDistrict('39');saveSetup()}")
+    # Manual fixture sessions avoid real microphone monitoring; feed actual recognition callbacks.
+    def begin(q,previous=''):
+        p.evaluate("""([q,previous])=>{
+          changeVersion(q.startsWith('c1')&&Number(q.slice(1))>100?2025:2008);
+          saveSetup();startNotebook([q]);$('answer').value=previous;
+          voiceSession={question:q,previous,committed:'',final:'',interim:'',auto:true,pause:5000,restarts:0,lastActivity:performance.now(),stopping:false,ready:false};
+          openRecognition(voiceSession);
+        }""",[q,previous])
+        assert p.evaluate('recognizer.maxAlternatives')==3
+    def result(parts):
+        p.evaluate("""parts=>{
+          const results=parts.map(([final,variants])=>Object.assign(variants.map(([transcript,confidence])=>({transcript,confidence})),{isFinal:final}));
+          recognizer.onresult({results,resultIndex:0});
+        }""",parts)
+    def finish():
+        p.evaluate('requestVoiceStop(voiceSession,true)')
+    def reviewed():
+        assert not p.evaluate('checked')
+        assert not p.evaluate('voiceSession')
+        assert 'No grade was saved' in p.inner_text('#micStatus') or 'before checking' in p.inner_text('#micStatus')
+    def attempts():
+        return p.evaluate('Object.values(records).reduce((n,r)=>n+r.attempts,0)')
+    def verify_review(q,parts,previous=''):
+        before=attempts();begin(q,previous);result(parts);finish();reviewed();assert attempts()==before
+    for q,good,bad in [('c7','twenty seven','twenty eight'),('c107','twenty seven','twenty eight')]:
+        before=attempts();begin(q);result([[True,[[good,.91]]]]);finish()
+        assert p.evaluate('checked&&lastOK') and attempts()==before+1
+        verify_review(q,[[True,[[bad,.99]]]])
+        assert p.input_value('#answer')==bad
+        p.click('#check')
+        assert p.evaluate('checked&&!lastOK') and attempts()==before+2
+        verify_review(q,[[True,[[good,.31]]]])
+        verify_review(q,[[True,[[good,.95],[bad,.70]]]])
+        assert p.input_value('#answer')==good
+        p.click('#check');assert p.evaluate('checked&&lastOK')
+        before=attempts();begin(q);result([[True,[[good,.95],['27',.7]]]]);finish()
+        assert p.evaluate('checked&&lastOK') and attempts()==before+1
+        verify_review(q,[[True,[[bad,0]]]])
+        verify_review(q,[[False,[[good,.99]]]])
+        verify_review(q,[[True,[[good,.99]]]],previous='I think')
+        before=attempts();begin(q);p.evaluate('recognizer.onnomatch()');reviewed();assert attempts()==before
+    # Alternative changes meaning only after segments are joined.
+    before=attempts();begin('c9');result([[True,[['life',.95],['light',.7]]],[True,[['and liberty',.95]]]])
+    finish();reviewed();assert attempts()==before
+    # Retain uncertainty across recognition restarts, and preserve original transcript.
+    before=attempts();begin('c9');result([[True,[['life',.95],['light',.7]]]])
+    p.evaluate("()=>{recognizer.onend();clearTimeout(voiceSession.restartTimer);openRecognition(voiceSession)}")
+    result([[True,[['and liberty',.95]]]]);finish();reviewed()
+    assert attempts()==before and p.input_value('#answer')=='life and liberty'
+    p.fill('#answer','life and liberty');p.click('#check');assert p.evaluate('checked&&lastOK')
+    # Cancel and late callbacks cannot write progress.
+    before=attempts();begin('c7');result([[True,[['twenty seven',.95]]]])
+    p.evaluate("()=>{const r=recognizer;$('micCancel').click();r.onend();r.onresult({results:[]})}")
+    assert not p.evaluate('checked||voiceSession') and attempts()==before
+    assert not errors,errors
+    b.close()
+print('Speech review: correct auto-check, wrong/unclear confirmation, alternatives, restart, manual grading, cancel and both exams passed')

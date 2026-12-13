@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — speech review
+
+- Keep the primary transcript, request alternative hypotheses only for uncertainty detection, and ask for confirmation before saving unmatched or uncertain spoken answers. Preserve manual grading and auto-check for matching finalized speech. Reject negated 2025 branches and Congress answers; add synthetic event and transcript regressions. No new service or operating cost.
+
 ## Unreleased — clearer setup
 
 - Replace redundant first-time Start practicing action with a two-step setup. Show returning-user resume separately, and present ZIP lookup above manual confirmation with current-answer tools hidden until setup is complete.
