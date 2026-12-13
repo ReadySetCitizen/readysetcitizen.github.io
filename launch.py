@@ -86,6 +86,12 @@ async def synthesize(text, voice, rate):
         raise ValueError('No audio returned')
     return bytes(audio)
 
+INTERVIEW_CLIPS = {
+    prompt['id'] + suffix + '.mp3'
+    for prompt in json.loads((ROOT / 'interview/bank.json').read_text(encoding='utf-8'))['prompts']
+    for suffix in ('', '-alt')
+}
+
 class Handler(BaseHTTPRequestHandler):
     def send_bytes(self, data, mime, status=200, voice=None, cacheable=False):
         self.send_response(status)
@@ -105,6 +111,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404); return
         url = urlsplit(self.path)
         assets = {'/feedback.js': 'text/javascript', '/favicon.svg': 'image/svg+xml'}
+        assets.update({'/interview/bank.json': 'application/json',
+                       '/interview/session.mjs': 'text/javascript',
+                       '/interview/view.mjs': 'text/javascript'})
+        if url.path.startswith('/interview/') and url.path.endswith('.mp3'):
+            folder, _, clip = url.path[len('/interview/'):].partition('/')
+            if folder in ('jenny', 'guy', 'aria') and clip in INTERVIEW_CLIPS:
+                assets[url.path] = 'audio/mpeg'
         if url.path in assets:
             self.send_bytes((ROOT / url.path[1:]).read_bytes(), assets[url.path]); return
         if url.path == '/inter.woff2':
