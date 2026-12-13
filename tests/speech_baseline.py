@@ -47,6 +47,7 @@ def main():
         page.route("**/*", lambda route: route.fulfill(path=source, content_type="text/html")
                    if route.request.is_navigation_request() else route.abort())
         page.goto("http://localhost/")
+        page.evaluate("""()=>{changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);selectDistrict('39');saveSetup()}""")
         actual = page.evaluate("""cases => cases.map(([id,text]) => {
             if (!items[id]) throw Error('Missing question ' + id);
             return civGrade(items[id], text);
