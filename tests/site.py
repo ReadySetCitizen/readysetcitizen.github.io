@@ -47,7 +47,7 @@ with sync_playwright() as pw:
             p.click('#feedbackOpen')
             assert p.evaluate('feedbackDialog.scrollWidth<=feedbackDialog.clientWidth')
             p.keyboard.press('Escape')
-    p.click('#homePanel [href="#questionsPanel"]')
+    p.click('nav [href="#questionsPanel"]')
     assert p.is_visible('#questionsPanel')
     p.go_back()
     p.wait_for_selector('#homePanel')
@@ -57,7 +57,8 @@ with sync_playwright() as pw:
         p.evaluate('year=>{changeVersion(year);saveSetup()}',year)
         for correct in [True,False]:
             p.click('nav [href="#homePanel"]')
-            p.click('#homePanel [data-mode=cexam]')
+            p.click('#homePanel [href="#practicePanel"]')
+            p.evaluate("document.querySelector('#mode').value='cexam';start()")
             assert p.evaluate('deck.length')==limit
             for attempt in range(needed if correct else limit-needed+1):
                 assert not p.evaluate('done')

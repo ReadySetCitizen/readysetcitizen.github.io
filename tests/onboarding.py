@@ -40,9 +40,17 @@ with sync_playwright() as pw:
             p.evaluate("panel=>location.hash=panel",panel)
             p.wait_for_function("location.hash==='#homePanel'")
             assert p.is_visible('#homePanel')
-        p.click('#homePanel [data-mode=cexam]');assert p.is_visible('#homePanel')
+        assert p.locator('#homePanel .home-actions > *').count()==1
+        assert p.locator('#homePanel [data-exam]').count()==2
+        assert not p.is_visible('.side-nav .quick-modes >> nth=0')
+        assert not p.is_visible('#examVersionTrigger')
+        p.click('nav [data-nav=questionsPanel]');assert p.is_visible('#homePanel')
+        p.evaluate("document.querySelector('.side-nav [data-mode=cexam]').click()")
+        assert p.is_visible('#homePanel')
         p.click('#homePanel [href="#practicePanel"]');assert p.is_visible('#homePanel')
-        p.click(f'[data-exam="{year}"]');assert p.is_visible('#settingsPanel')
+        p.locator(f'[data-exam="{year}"]').focus()
+        p.keyboard.press('Enter')
+        assert p.is_visible('#settingsPanel')
         assert p.input_value('#examVersion')==str(year)
         p.click('#saveSetup');assert 'five-digit' in p.inner_text('#setupStatus')
         p.fill('#profileZip','01001');p.click('#lookupZip')
@@ -52,6 +60,7 @@ with sync_playwright() as pw:
         p.wait_for_function('!refreshBusy')
         p.click('#saveSetup');assert p.is_visible('#practicePanel')
         assert p.evaluate('setupReady()')
+        assert p.is_visible('#examVersionTrigger')
         assert p.evaluate('examVersion')==year
         p.evaluate("saveGrade(false,'synthetic')")
         saved=p.evaluate('JSON.stringify(records)')
