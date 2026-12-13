@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — ZIP lookup integration
+
+- Restore the hosted ZIP field, use a same-origin Census candidate map, require explicit district selection, preserve manual fallback and existing local launcher. Add coverage validation, source checksum and Congress expiry. Draft; real-source and browser verification pending. See docs/zip-lookup.md.
+
 ## 2026-12-12
 
 - Established development instructions, roadmap and release documentation.
