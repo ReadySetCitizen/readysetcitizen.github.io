@@ -1,9 +1,9 @@
 name: ZIP lookup checks
 on:
   push:
-    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review, chatgpt/grading-coverage]
+    branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review, chatgpt/grading-coverage, chatgpt/interview-content-review]
   pull_request:
-    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/grading*.py', '.github/workflows/zip-tests.yml']
+    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/grading*.py', 'tests/test_interview_bank.py', 'interview/**', '.github/workflows/zip-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
       - run: python tests/onboarding.py
       - run: python tests/speech_review.py
       - run: python tests/grading_coverage.py
+      - run: python tests/test_interview_bank.py
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 12

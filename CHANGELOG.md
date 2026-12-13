@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — interview bank source review
+
+- Extend the illustrative interview bank to 66 prompts and three fictional profiles. Review indexed N-400 form/instructions (01/20/25) and selected page images; add thematic source notes and conditional follow-ups. Full policy and video review and production integration remain pending.
+
 ## Unreleased — grading coverage
 
 - Audit all 228 questions; fix seven rejected listed-answer examples, selected semantic paraphrases, number equivalence, original-state confusion and current-person name contradictions. Add all-bank and challenge regression tests. No external grading service.
