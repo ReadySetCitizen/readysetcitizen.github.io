@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased — Update 7 guided interview
+
+- Corrected two reversed rephrasings and removed an assumption about travel from Update 6.
+- Added short and full fictional interviews, in-memory practice feedback, editable speech input and 396 Jenny, Guy and Aria clips. Preserved existing progress and study banks.
+- Added static and launcher support, conditional planning tests and browser regression coverage. Owner review, full source checks and real-device validation remain open.
+
 - Expand the Codex Update 7 handoff with the complete update-by-update history, evidence, existing contracts, detailed simulator acceptance criteria and future roadmap including 9.1 and 11.1. Documentation only; no application behavior changed.
 
 - Record owner-reported 1–5 second writing Listen delay after rapid Next as Update 11.1, with measurement and playback regression criteria. Mark interview bank merged and update Codex handoff. Documentation only; playback behavior unchanged.
