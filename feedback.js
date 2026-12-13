@@ -74,12 +74,23 @@
           resolve();
         }catch(e){reject(e);}
       };
-      if(window.turnstile){render();return;}
+      if(typeof window.turnstile?.render==='function'){render();return;}
+      // Cloudflare's explicit onload callback is compatible with asynchronous
+      // scripts; turnstile.ready() is not. Register before loading the script.
       const script=document.createElement('script');
-      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      const callbackName='readySetCitizenTurnstileLoaded';
+      let finished=false;
+      const cleanup=()=>{clearTimeout(timer);delete window[callbackName];};
+      const fail=()=>{if(finished)return;finished=true;cleanup();script.remove();reject(Error('Verification unavailable'));};
+      const timer=setTimeout(fail,20000);
+      window[callbackName]=()=>{
+        if(finished)return;
+        if(typeof window.turnstile?.render!=='function'){fail();return;}
+        finished=true;cleanup();render();
+      };
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload='+callbackName;
       script.async=true;
-      script.onload=()=>{if(window.turnstile?.ready)window.turnstile.ready(render);else reject(Error('Verification unavailable'));};
-      script.onerror=()=>{script.remove();reject(Error('Verification unavailable'));};
+      script.onerror=fail;
       document.head.append(script);
     }).catch(e=>{verificationError='Security verification could not load. Check whether your browser blocks challenges.cloudflare.com.';showStatus(verificationError,'error');throw e;}).finally(()=>{loading=null;});
     return loading;
