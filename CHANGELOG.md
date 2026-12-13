@@ -1,10 +1,15 @@
 # Changes
 
-## Unreleased — Update 7 guided interview
+## Unreleased — Update 8 conversational practice
+
+- Added four modes, confirmed-answer follow-ups, optional automatic narration, pacing and clarification requests. Guided remains the default.
+- Added local intent comparison, branch tests and browser coverage. No new provider or model download.
+
+## Released — Update 7 guided interview
 
 - Corrected two reversed rephrasings and removed an assumption about travel from Update 6.
 - Added short and full fictional interviews, in-memory practice feedback, editable speech input and 396 Jenny, Guy and Aria clips. Preserved existing progress and study banks.
-- Added static and launcher support, conditional planning tests and browser regression coverage. Owner review, full source checks and real-device validation remain open.
+- Added static and launcher support, conditional planning tests and browser regression coverage. Full source checks and real-device validation remain open.
 
 - Expand the Codex Update 7 handoff with the complete update-by-update history, evidence, existing contracts, detailed simulator acceptance criteria and future roadmap including 9.1 and 11.1. Documentation only; no application behavior changed.
 
