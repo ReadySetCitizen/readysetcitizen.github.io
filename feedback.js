@@ -14,6 +14,10 @@
     #feedbackDialog form{gap:14px}
     #feedbackDialog h2,#feedbackDialog p{margin:0}
     #feedbackDialog p{font-size:14px}
+    #feedbackDialog [role=status]:empty{display:none}
+    #feedbackDialog [role=status][data-state=success]{padding:12px;border:1px solid currentColor;border-radius:10px;color:#166534;background:#f0fdf4;font-weight:650}
+    [data-theme=dark] #feedbackDialog [role=status][data-state=success]{color:#bbf7d0;background:#143425}
+    #feedbackDialog [role=status][data-state=error]{color:var(--ink);font-weight:600}
     #feedbackDialog :is(textarea,select,input){width:100%;min-width:0;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--muted)}
     #feedbackDialog textarea{resize:vertical}
     #feedbackDialog button{min-height:44px}
@@ -43,7 +47,18 @@
   const open=dock.querySelector('#feedbackOpen'), dialog=dock.querySelector('dialog'), form=dialog.querySelector('form');
   const status=form.querySelector('[role=status]'), submit=form.querySelector('[type=submit]'), description=form.elements.message;
   const challenge=form.querySelector('#bugVerification'), close=form.querySelector('[type=button]');
-  let section='Website', token='', widget=null, loading=null;
+  let section='Website', token='', widget=null, loading=null, verificationWait=null;
+  function showStatus(message,state=''){status.textContent=message;status.dataset.state=state;}
+  function settleVerification(value){if(verificationWait)verificationWait(value);}
+  function waitForVerification(){
+    if(token)return Promise.resolve(token);
+    return new Promise(resolve=>{
+      const timer=setTimeout(()=>finish(''),25000);
+      function finish(value){clearTimeout(timer);verificationWait=null;resolve(value);}
+      verificationWait=finish;
+      loadVerification().catch(()=>finish(''));
+    });
+  }
   const known=new Set(['homePanel','practicePanel','questionsPanel','notebook','progressPanel','settingsPanel','aboutPanel']);
   function loadVerification(){
     if(!enabled||widget!==null)return Promise.resolve();
@@ -52,9 +67,9 @@
       const render=()=>{
         try{
           widget=window.turnstile.render(challenge,{sitekey:siteKey,action:'bug_report',size:challenge.clientWidth<300?'compact':'flexible',theme:document.documentElement.dataset.theme==='dark'?'dark':'light',appearance:'interaction-only',
-            callback:value=>{token=value;if(status.textContent==='Complete the security check first.'||status.textContent.startsWith('Verification'))status.textContent='';},
+            callback:value=>{token=value;settleVerification(value);},
             'expired-callback':()=>{token='';},
-            'error-callback':()=>{token='';status.textContent='Verification unavailable. Please try again.';}});
+            'error-callback':()=>{token='';settleVerification('');if(status.dataset.state!=='success')showStatus('Security verification unavailable. Please try again.','error');}});
           resolve();
         }catch(e){reject(e);}
       };
@@ -62,25 +77,25 @@
       const script=document.createElement('script');
       script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async=true;
-      script.onload=()=>window.turnstile.ready(render);
+      script.onload=()=>{if(window.turnstile?.ready)window.turnstile.ready(render);else reject(Error('Verification unavailable'));};
       script.onerror=()=>{script.remove();reject(Error('Verification unavailable'));};
       document.head.append(script);
-    }).catch(e=>{status.textContent='Verification could not load. Reopen this window to retry.';throw e;}).finally(()=>{loading=null;});
+    }).catch(e=>{showStatus('Security verification could not load. Try again or reopen this window.','error');throw e;}).finally(()=>{loading=null;});
     return loading;
   }
   open.onclick=()=>{
     const current=document.querySelector('.side-nav [data-nav][aria-current]')?.dataset.nav;
     section=known.has(current)?current:'Website';
     form.querySelector('#feedbackNotice').textContent=enabled
-      ? 'Your report and current website section go to our private bug inbox via Cloudflare. Do not include personal or immigration information.'
+      ? 'Do not include personal or immigration information.'
       : 'Reporting is not connected yet. You can copy your report, but nothing will be sent.';
-    status.textContent='';
+    showStatus('');
     dialog.showModal();
     loadVerification().catch(()=>{});
   };
   close.onclick=()=>dialog.close();
   dialog.addEventListener('cancel',e=>{if(submit.disabled)e.preventDefault();});
-  form.oninput=()=>description.setCustomValidity('');
+  description.addEventListener('input',()=>{description.setCustomValidity('');if(status.dataset.state==='success')showStatus('');});
   form.onsubmit=async event=>{
     event.preventDefault();
     if(submit.disabled)return;
@@ -91,15 +106,24 @@
       catch{description.select();status.textContent='Copy your description manually. Nothing was sent.';}
       return;
     }
-    if(!token){status.textContent='Complete the security check first.';loadVerification().catch(()=>{});return;}
     submit.disabled=close.disabled=description.disabled=true;
-    status.textContent='Sending…';
+    if(!token){
+      showStatus('Verifying…');
+      const verified=await waitForVerification();
+      if(!verified){
+        showStatus('Security verification could not be completed. Your report is still here. Try again.','error');
+        submit.disabled=close.disabled=description.disabled=false;
+        if(widget!==null){try{window.turnstile.reset(widget);}catch{widget=null;challenge.replaceChildren();}}
+        return;
+      }
+    }
+    showStatus('Sending…');
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
     try{
       const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,section,token}),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
       if(!result.ok||(await result.json()).ok!==true)throw Error();
-      form.reset();status.textContent='Thanks! Your bug report was received.';
-    }catch{status.textContent='We could not confirm delivery. Your report is still here. Try again.';}
+      form.reset();showStatus('✓ Report sent successfully. Thank you!','success');
+    }catch{showStatus('We could not confirm delivery. Your report is still here. Try again.','error');}
     finally{
       clearTimeout(timer);token='';
       submit.disabled=close.disabled=description.disabled=false;
