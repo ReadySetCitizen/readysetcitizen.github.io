@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — clearer setup
+
+- Replace redundant first-time Start practicing action with a two-step setup. Show returning-user resume separately, and present ZIP lookup above manual confirmation with current-answer tools hidden until setup is complete.
+
 ## Unreleased — simplified home and required onboarding
 
 - Remove duplicate home actions, repeated branding, explanatory paragraphs, sidebar quick modes and redundant header exam selector on Home. Keep one primary start action and two exam cards with filing dates, question counts and pass thresholds. Other study features remain accessible after setup, and official resources remain in About.

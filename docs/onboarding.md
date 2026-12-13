@@ -5,3 +5,7 @@ Home cards explicitly select either exam. Study navigation, quick modes and dire
 Run tests/onboarding.py and tests/zip_lookup.py with Playwright Chromium. Verify live on mobile and Windows before marking complete. DC/territory support is outside the existing 50-state scope. Census rollover remains tracked separately.
 
 Home is intentionally limited to the search-friendly title, one short description, Start practicing and the two exam cards. Study library, mock tests and other tools remain available through navigation/practice after setup. Hide duplicate sidebar shortcuts and header exam selector on Home only; keep About resources and independent-site disclosure.
+
+### Setup UI refinement
+
+First-time users see only step 1 and the test choices, not a redundant Start practicing link. Step 2 shows ZIP lookup, candidate selection, state/district confirmation, and the primary save button. The current-officeholder table and refresh/source tools remain in Settings after setup. Returning users see their selected exam and location with Continue practicing and a separate Change test action. Both steps use accessible labels and the existing theme variables.
