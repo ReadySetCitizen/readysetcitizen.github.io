@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   fixtures:
-    runs-on: ubuntu-latest
+    # Pin browser jobs to avoid unplanned runner OS migrations and APT breakage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +25,8 @@ jobs:
       - run: python tests/grading_coverage.py
       - run: python tests/test_interview_bank.py
   regression:
-    runs-on: ubuntu-latest
+    # Pin browser jobs to avoid unplanned runner OS migrations and APT breakage.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,7 @@
 # Changes
 
+- Pin browser fixture and regression jobs to Ubuntu 24.04 after Ubuntu 26.04 Microsoft APT repository returned HTTP 403 in run 49174045809. Preserve Playwright dependency installation and all test assertions; no signature-check bypass. Census job remains unchanged.
+
 - Track Google Search appearance as Update 9.1; document Codex-first complex engineering workflow and guided simulator handoff. Confirm listed N-400 edition via indexed official form page. No search markup or simulator UI change in this batch.
 
 ## Unreleased — interview bank source review
