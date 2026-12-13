@@ -1,30 +1,27 @@
-# Private feedback
+# Native private bug reports
 
-Current implementation: feedback.js copies a local draft with its endpoint disabled. No actual delivery has been verified.
+Owner request: no Google Forms, no redirect to an external survey, no category or email fields. Keep one native bottom-right Report a bug button, one description, and Send. The owner's personal email must never be exposed. Private inbox is sufficient; email notification is optional later.
 
-## Owner cost requirement
+## Candidate infrastructure (not enabled)
 
-No paid plan, usage-based charge, paid overage or temporary free trial. Do not select a feedback provider that requires payment to continue as usage increases. Formspree and similar capped freemium submission services are rejected for this project.
+Cloudflare Workers Free + D1 Free + Turnstile Free, with the existing website remaining on GitHub Pages. No paid plan, billing upgrade, metered overages, or card-backed paid service. Current vendor documents 100,000 Worker requests/day, 100,000 D1 rows written/day, 5 GB total storage and 10 databases on free plan; quota exhaustion stops requests/writes rather than creating free-plan overage charges. Limits reset daily; archive and delete reviewed records to manage storage. No promise of unlimited capacity. Turnstile Free supports unlimited challenges. Keep reporting separate from core study: if the endpoint is down, preserve the draft and explain that delivery failed.
 
-## Selected provider: Google Forms (owner approved; not enabled)
+Sources checked 2026-12-12:
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/d1/reference/faq/
+- https://developers.cloudflare.com/turnstile/plans/
+- https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+- https://developers.cloudflare.com/d1/get-started/
 
-Google Forms personal/free account supports a published responder form, embedding, private responses, CSV exports, Google Sheets linking and built-in email notifications.
+## Setup after owner approval
 
-Official documentation checked 2026-12-12:
-- https://support.google.com/docs/answer/2839588
-- https://support.google.com/docs/answer/139706
-- https://www.googleapps.com/forms/about/
+1. Create a free Cloudflare account (remain on Workers Free). No custom domain or migration needed.
+2. In the Cloudflare dashboard, create D1 database readysetcitizen-bugs. Run bug-report/schema.sql in its Console. Keep it private.
+3. Create a Worker readysetcitizen-bugs with bug-report/worker.mjs as its module code. Bind the D1 database under DB.
+4. Create a free Turnstile widget for readysetcitizen.github.io. Use its public site key in feedback.js; store its secret only in the Worker secret binding TURNSTILE_SECRET. Never put the secret in GitHub or chat. Keep the native dialog disabled until configured.
+5. Share the public Worker URL (ending /report) and public Turnstile site key only. Set endpoint and siteKey in feedback.js. Update About/privacy to describe Cloudflare processing and submission contents. No user name, email, ZIP, IP stored by this application, browser history, progress, transcripts or audio. Cloudflare may process network metadata.
+6. Test local mock cases, real anonymous browser submission and dashboard receipt. Check mobile, dark/light, keyboard, spam rejection, unavailable endpoint, retry, and legacy clipboard fallback. Old Formspree-focused feedback tests require updating. Do not deploy until tested.
+7. Review private reports via D1 console: SELECT id, created_at, section, message, status FROM bug_reports ORDER BY created_at DESC LIMIT 100; mark handled reports by ID; export/archive as needed. Do not add a public read endpoint.
 
-Google documents a 500,000 response and 1 GB per-form limit from September 2026. Export and delete existing responses to continue accepting new ones without buying a plan. Some dashboard functions and Sheets sync stop at lower thresholds; plan periodic exports. Google account storage and service/abuse policies still apply. This is a no-required-paid-upgrade option, not an unlimited-capacity guarantee.
-
-## Implementation plan (owner approved)
-
-1. Owner creates a free Google Form named ReadySetCitizen Feedback, with feedback category, description, optional contact email. No file upload, required login, automatic email collection or one-response-per-user restriction. Disable public results summaries. Publish with anyone-with-link responder access.
-2. Enable built-in notifications for new responses; keep form responses and linked sheet private. Share only published responder URL, not editing access.
-3. Replace the inactive delivery flow with a supported Google Forms embed or clearly labeled link inside the existing feedback interface. Lazy-load only on user action; disclose Google processing. Avoid undocumented cross-origin submission endpoints, paid add-ons and custom Apps Script unless separately reviewed.
-4. Test with anonymous private-browser submission and verify receipt in the owner dashboard/email. Ensure mobile, keyboard, dark/light theme, failure and fallback paths work.
-5. If limits are approached, export/archive responses securely and delete archived entries from the form; do not purchase storage or upgrades. Do not collect sensitive applicant information.
-
-Alternative no-per-submission-charge fallback: user-initiated email through a dedicated project address, but this exposes a public contact address, requires an email client and is subject to mailbox/provider limits. GitHub Issues is public and requires login, so is unsuitable for private anonymous feedback.
-
-Owner approved Google Forms. No provider has been activated yet; published responder URL, website integration and end-to-end testing remain pending.
+Draft branch chatgpt/native-bug-reports includes the native dialog, worker, schema. Syntax parsed for both JS files; no runtime/browser/live integration test yet. Public endpoint and key remain blank; no provider or new data flow has been activated. This branch is independent of the onboarding/ZIP branches. Reconcile current main before merging. Consider automatic non-sensitive release metadata only if needed; do not capture personal information. No Codex work required for the draft; actual browser regression checks still needed.
