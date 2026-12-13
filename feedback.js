@@ -1,7 +1,7 @@
 // Public configuration only. Keep blank until the owner creates and approves the free backend.
 (() => {
-  const endpoint = '';
-  const siteKey = '';
+  const endpoint = 'https://readysetcitizen-bugs.alexandervidev.workers.dev/report';
+  const siteKey = '0x4AAAAAAGtI1NpYSs4Po25A';
   const enabled = location.origin === 'https://readysetcitizen.github.io' && /^https:\/\/[a-z0-9.-]+\.workers\.dev\/report$/.test(endpoint) && Boolean(siteKey);
   const style = document.createElement('style');
   style.textContent = `
