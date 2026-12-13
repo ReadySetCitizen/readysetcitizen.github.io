@@ -1,7 +1,7 @@
 # Codex handoff — Update 7: Guided interview simulator
 
 ## Start here
-Work in ReadySetCitizen/readysetcitizen.github.io. Read AGENTS.md, ROADMAP.md, docs/interview-bank.md and docs/speech.md. Use a fresh feature branch `codex/guided-interview` based on the latest main after the Update 6 draft-content PR #12 is available. If PR #12 is not merged, branch from its latest head or merge its data-only changes into your worktree after checking the diff. Do not overwrite other branches, merge to main or deploy without owner approval. Keep search appearance (9.1) separate.
+Work in ReadySetCitizen/readysetcitizen.github.io. Read AGENTS.md, ROADMAP.md, docs/interview-bank.md and docs/speech.md. Update 6 draft-content PR #12 is merged. Use a fresh feature branch `codex/guided-interview` based on the latest main. Do not overwrite other branches, merge to main or deploy without owner approval. Keep search appearance (9.1) and writing playback latency (11.1) separate. Do not expand the simulator PR to fix the writing delay; investigate audio lifecycle independently and reuse verified fixes later.
 
 ## Objective
 Implement a realistic, guided first version of a naturalization interview. Reuse the 66 original prompts and 3 fictional profiles in interview/bank.json, and the established 2008/2025 civics, writing, reading, audio and grading features. The bank is a draft: review source notes and clearly mark illustrative wording. No actual eligibility assessment, user immigration documents or sensitive interview records.
