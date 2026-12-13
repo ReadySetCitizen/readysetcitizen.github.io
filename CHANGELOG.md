@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — grading coverage
+
+- Audit all 228 questions; fix seven rejected listed-answer examples, selected semantic paraphrases, number equivalence, original-state confusion and current-person name contradictions. Add all-bank and challenge regression tests. No external grading service.
+
 ## Unreleased — speech review
 
 - Keep the primary transcript, request alternative hypotheses only for uncertainty detection, and ask for confirmation before saving unmatched or uncertain spoken answers. Preserve manual grading and auto-check for matching finalized speech. Reject negated 2025 branches and Congress answers; add synthetic event and transcript regressions. No new service or operating cost.
