@@ -43,11 +43,12 @@ export function matches(value, input) {
 export function session(steps, limit, target) {
   const counts = {matched:0, reviewed:0, skipped:0, right:0, attempted:0, written:0, tries:0};
   let index = 0;
+  const opened = new Set();
   return {
     counts,
     get step(){ return steps[index]; },
     get position(){ return index + 1; },
-    advance(result) {
+    advance(result, follow = false) {
       const step = steps[index++];
       if (result === 'skip') counts.skipped++;
       else if (step.id === 'civics') {
@@ -61,6 +62,8 @@ export function session(steps, limit, target) {
         counts.reviewed++;
         if (result) counts.matched++;
       }
+      if (follow) opened.add(step.id);
+      while (steps[index]?.parent && !opened.has(steps[index].parent)) index++;
       if (counts.right >= target || counts.attempted-counts.right > limit-target)
         while (steps[index]?.id === 'civics') index++;
       if (counts.written)

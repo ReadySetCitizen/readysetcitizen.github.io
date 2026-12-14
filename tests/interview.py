@@ -11,7 +11,7 @@ MARKER = 'FictionalTranscript735'
 MOCKS = """
 window.spoken = [];
 window.SpeechRecognition = class {
-  start(){window.rec = this; this.onstart?.()}
+  start(){window.micStarts = (window.micStarts || 0)+1; window.rec = this; this.onstart?.()}
   stop(){this.onend?.()}
   abort(){this.aborted=true}
 };
@@ -108,6 +108,68 @@ def exercise_controls(p):
     p.wait_for_selector('#ivStart')
 
 
+def conversation(p):
+    def say(text):
+        p.fill('#ivAnswer', text)
+        p.click('#ivConfirm')
+
+    def skip_to(step):
+        for _ in range(30):
+            if p.get_attribute('#ivPrompt', 'data-id') == step:
+                return
+            p.click('#ivSkip')
+        raise AssertionError(step)
+
+    mic_count = p.evaluate('window.micStarts')
+    p.select_option('#ivMode','challenging')
+    p.check('#ivAuto')
+    start(p,'sample-c','short')
+    original = p.inner_text('#ivPrompt')
+    say('What do you mean?')
+    assert p.inner_text('#ivPrompt') != original
+    say('Please slow down')
+    assert p.evaluate('spoken.at(-1).rate < .85')
+    say('Good morning')
+    assert p.evaluate('spoken.at(-1).rate < .85')
+    assert p.evaluate('window.micStarts') == mic_count
+    skip_to('identity-07')
+    say(MARKER)
+    assert p.input_value('#ivAnswer') == MARKER
+    assert 'clarify' in p.inner_text('#ivClarify')
+    say('Yes, I have.')
+    assert p.get_attribute('#ivPrompt','data-id') == 'identity-08'
+    skip_to('travel-01')
+    say('No')
+    say('No')
+    assert p.get_attribute('#ivPrompt','data-id') == 'family-01'
+    skip_to('eligibility_language-05')
+    say('Following rules')
+    assert p.get_attribute('#ivPrompt','data-id') == 'clarification-02'
+    skip_to('closing-02')
+    say('Thank you')
+    assert p.is_visible('#ivSummary') and MARKER not in p.inner_text('#interviewPanel')
+    assert 'Traveled' in p.locator('#interviewPanel').text_content()
+    p.click('#ivExit')
+    for mode in ['english','application','realistic']:
+        p.select_option('#ivMode', mode)
+        start(p,'sample-b','short')
+        for width in (320,390,768,1200):
+            p.set_viewport_size({'width':width,'height':760})
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if mode != 'english':
+            skip_to('family-01')
+            say('I am married.')
+            if mode == 'application':
+                p.click('#ivNext')
+            assert p.get_attribute('#ivPrompt','data-id') == 'family-05'
+        skip_to('closing-02')
+        p.click('#ivSkip')
+        assert ('civics' in p.inner_text('#interviewPanel')) == (mode == 'realistic')
+        p.click('#ivExit')
+    assert not p.evaluate('m=>JSON.stringify([writes,localStorage,sessionStorage,spoken]).includes(m)', MARKER)
+    p.select_option('#ivMode', 'guided')
+
+
 def recordings(p):
     p.evaluate("""() => {
         const Player = window.Audio;
@@ -190,6 +252,7 @@ with sync_playwright() as pw:
         if profile['id'] == 'sample-a':
             start(page, profile['id'], 'short')
             exercise_controls(page)
+            conversation(page)
             short = complete(page, profile, 'short', year)
             page.reload()
             page.wait_for_selector('#ivStart')
@@ -200,4 +263,4 @@ with sync_playwright() as pw:
     browser.close()
     assert not errors, errors
     assert all(MARKER not in item for item in observed)
-print('Guided interview profiles, setup, both exams, privacy, simulated speech and navigation passed')
+print('Guided and conversational interview profiles, setup, both exams, privacy, simulated speech and navigation passed')

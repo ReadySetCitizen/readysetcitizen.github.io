@@ -112,6 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         assets = {'/feedback.js': 'text/javascript', '/favicon.svg': 'image/svg+xml'}
         assets.update({'/interview/bank.json': 'application/json',
+                       '/interview/conversation.mjs': 'text/javascript',
                        '/interview/session.mjs': 'text/javascript',
                        '/interview/view.mjs': 'text/javascript'})
         if url.path.startswith('/interview/') and url.path.endswith('.mp3'):
