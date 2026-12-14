@@ -30,7 +30,7 @@ class InterviewAssets(unittest.TestCase):
             Thread(target=server.serve_forever, daemon=True).start()
             try:
                 for name, mime in [('bank.json', 'application/json'), ('session.mjs', 'text/javascript'),
-                                   ('conversation.mjs', 'text/javascript'), ('view.mjs', 'text/javascript'), ('jenny/greeting-01.mp3','audio/mpeg')]:
+                                   ('coaching.mjs', 'text/javascript'), ('conversation.mjs', 'text/javascript'), ('view.mjs', 'text/javascript'), ('jenny/greeting-01.mp3','audio/mpeg')]:
                     with urlopen(base + name, timeout=5) as response:
                         self.assertEqual(response.headers.get_content_type(), mime)
                         self.assertEqual(response.read(), (launch.ROOT / 'interview' / name).read_bytes())

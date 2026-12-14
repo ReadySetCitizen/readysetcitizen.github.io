@@ -1,4 +1,4 @@
-"""Guided interview regression on a local build. Only synthetic speech and answers."""
+"""Unified interview regression on a local build. Only synthetic speech and answers."""
 import json
 import os
 from pathlib import Path
@@ -57,10 +57,12 @@ def start(p, profile, length):
     p.keyboard.press('Enter')
     p.wait_for_selector('#ivAnswer')
     assert p.get_attribute('#ivPrompt', 'data-id').startswith('greeting-')
+    assert not p.is_visible('#ivFeedback') and not p.is_visible('#ivModel')
+    assert p.locator('[id]').evaluate_all('(nodes)=>new Set(nodes.map(n=>n.id)).size===nodes.length')
 
 
 def exercise_controls(p):
-    assert p.evaluate('!window.rec && !spoken.length')
+    assert p.evaluate('!window.rec && spoken.length===1')
     for width in (320, 390, 768, 1200):
         p.set_viewport_size({'width':width,'height':760})
         for _ in range(2):
@@ -70,8 +72,8 @@ def exercise_controls(p):
     p.click('#ivListen')
     p.click('#ivListen')
     p.click('#ivSlow')
-    assert p.evaluate('''spoken.length===3 && spoken.every(u=>u.voice.name==='Ben') &&
-                         spoken[0].rate===0.85 && spoken[2].rate<spoken[0].rate''')
+    assert p.evaluate('''spoken.length===4 && spoken.every(u=>u.voice.name==='Ben') &&
+                         spoken[0].rate===0.85 && spoken[3].rate<spoken[0].rate''')
     p.click('#ivRephrase')
     assert p.inner_text('#ivPrompt') != original
     p.click('#ivMic')
@@ -87,7 +89,7 @@ def exercise_controls(p):
     }""")
     assert p.input_value('#ivAnswer') == 'I live in Madison'
     assert p.is_disabled('#ivConfirm')
-    p.click('#ivMic')
+    p.click('#ivFinish')
     assert p.is_enabled('#ivConfirm')
     p.click('#ivMic')
     p.evaluate("""text=>{
@@ -98,6 +100,11 @@ def exercise_controls(p):
     p.fill('#ivAnswer', MARKER+'Edited')
     p.click('#ivConfirm')
     p.click('#ivRetry')
+    p.fill('#ivAnswer', 'Previous edited text')
+    p.click('#ivMic')
+    p.evaluate("rec.onresult({results:[[{transcript:'Canceled words'}]]})")
+    p.click('#ivCancel')
+    assert p.input_value('#ivAnswer') == 'Previous edited text'
     p.click('#ivMic')
     p.evaluate('() => {window.late = rec.onresult.bind(rec)}')
     p.click('#ivExit')
@@ -129,60 +136,79 @@ def conversation(p):
         p.click('#ivConfirm')
 
     def skip_to(step):
-        for _ in range(30):
+        for _ in range(80):
             if p.get_attribute('#ivPrompt', 'data-id') == step:
                 return
             p.click('#ivSkip')
         raise AssertionError(step)
 
+    assert p.locator('#ivMode,#ivAuto').count() == 0
     mic_count = p.evaluate('window.micStarts')
-    p.select_option('#ivMode','challenging')
-    p.check('#ivAuto')
     start(p,'sample-c','short')
     original = p.inner_text('#ivPrompt')
     say('What do you mean?')
     assert p.inner_text('#ivPrompt') != original
     say('Please slow down')
     assert p.evaluate('spoken.at(-1).rate < .85')
-    say('Good morning')
-    assert p.evaluate('spoken.at(-1).rate < .85')
-    assert p.evaluate('window.micStarts') == mic_count
+    before = p.evaluate('spoken.length')
+    p.fill('#ivAnswer', 'Purple refrigerator')
+    assert p.evaluate('spoken.length') == before
+    say('Purple refrigerator')
+    assert 'suggested responses' in p.inner_text('#ivFeedback')
+    assert 'fine, thank you' in p.evaluate('spoken.at(-1).text')
+    p.click('#ivRetry')
+    say("I'm a little nervous")
+    assert 'Good response' in p.inner_text('#ivFeedback')
+    p.click('#ivNext')
+    skip_to('oath-01')
+    assert not p.is_visible('#ivRephrase')
+    oath = p.inner_text('#ivPrompt')
+    say('What do you mean?')
+    assert p.evaluate('spoken.at(-1).text') == oath, (p.evaluate('spoken.at(-1).text'),oath)
+    for text in ['Yes', 'No', 'Yes I do not']:
+        say(text)
+        assert p.is_disabled('#ivNext')
+        assert 'fictional practice' in p.inner_text('#ivFeedback')
+        p.click('#ivRetry')
+    say('Yes, I do.')
+    assert p.is_enabled('#ivNext')
+    p.click('#ivNext')
+    skip_to('identity-01')
+    say('My name is '+BANK['profiles'][2]['name'].split()[0])
+    assert 'Good response' in p.inner_text('#ivFeedback')
+    p.click('#ivNext')
     skip_to('identity-07')
-    say(MARKER)
-    assert p.input_value('#ivAnswer') == MARKER
-    assert 'clarify' in p.inner_text('#ivClarify')
     say('Yes, I have.')
+    p.click('#ivNext')
     assert p.get_attribute('#ivPrompt','data-id') == 'identity-08'
     skip_to('travel-01')
     say('No')
-    say('No')
+    p.click('#ivNext')
     assert p.get_attribute('#ivPrompt','data-id') == 'family-01'
     skip_to('eligibility_language-05')
-    say('Following rules')
+    say('Following the law')
+    assert 'Good response' in p.inner_text('#ivFeedback')
+    p.click('#ivNext')
     assert p.get_attribute('#ivPrompt','data-id') == 'clarification-02'
     skip_to('closing-02')
     say('Thank you')
-    assert p.is_visible('#ivSummary') and MARKER not in p.inner_text('#interviewPanel')
-    assert 'Traveled' in p.locator('#interviewPanel').text_content()
+    p.click('#ivNext')
+    assert p.is_visible('#ivSummary')
+    assert p.evaluate('window.micStarts') == mic_count
     p.click('#ivExit')
-    for mode in ['english','application','realistic']:
-        p.select_option('#ivMode', mode)
-        start(p,'sample-b','short')
-        for width in (320,390,768,1200):
-            p.set_viewport_size({'width':width,'height':760})
-            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        if mode != 'english':
-            skip_to('family-01')
-            say('I am married.')
-            if mode == 'application':
-                p.click('#ivNext')
-            assert p.get_attribute('#ivPrompt','data-id') == 'family-05'
-        skip_to('closing-02')
-        p.click('#ivSkip')
-        assert ('civics' in p.inner_text('#interviewPanel')) == (mode == 'realistic')
-        p.click('#ivExit')
     assert not p.evaluate('m=>JSON.stringify([writes,localStorage,sessionStorage,spoken]).includes(m)', MARKER)
-    p.select_option('#ivMode', 'guided')
+
+
+def fallbacks(p):
+    p.evaluate('spoken.length=0')
+    p.evaluate("""()=>{document.querySelector('#speechVoice').value='auto';window.Audio=class{pause(){} play(){return Promise.reject(Error('autoplay denied'))}}}""")
+    start(p,'sample-a','short');p.wait_for_function('spoken.length===1')
+    assert 'Good morning' in p.evaluate('spoken[0].text')
+    p.evaluate('window.SpeechSynthesisUtterance=undefined');p.click('#ivListen');assert 'Audio unavailable' in p.inner_text('#ivStatus')
+    p.fill('#ivAnswer',"I'm fine, thank you.");p.click('#ivConfirm');assert 'Good response' in p.inner_text('#ivFeedback')
+    p.click('#ivRetry');p.click('#ivMic');p.evaluate('()=>{window.oldEnd=rec.onend;window.oldResult=rec.onresult;window.oldError=rec.onerror}');p.click('#ivCancel')
+    p.click('#ivSkip');p.evaluate("oldEnd();oldError({error:'network'});oldResult({results:[[{transcript:'late'}]]})")
+    assert p.input_value('#ivAnswer')==''
 
 
 def recordings(p):
@@ -215,8 +241,8 @@ def complete(p, profile, length, year):
         assert len(order) <= 100, order
         if step in ('reading', 'writing') and length == 'short':
             if step == 'writing':
-                p.click('#ivHint >> xpath=../summary')
-                text = p.inner_text('#ivHint').split('unavailable. ')[1]
+                assert not p.is_visible('#ivHelp')
+                text = p.evaluate('spoken.at(-1).text')
             else:
                 text = p.inner_text('#ivPrompt')
             p.fill('#ivAnswer', text)
@@ -268,6 +294,9 @@ with sync_playwright() as pw:
             start(page, profile['id'], 'short')
             exercise_controls(page)
             conversation(page)
+            fallbacks(page)
+            page.reload()
+            page.wait_for_selector('#ivStart')
             short = complete(page, profile, 'short', year)
             page.reload()
             page.wait_for_selector('#ivStart')
@@ -278,4 +307,4 @@ with sync_playwright() as pw:
     browser.close()
     assert not errors, errors
     assert all(MARKER not in item for item in observed)
-print('Guided and conversational interview profiles, setup, both exams, privacy, simulated speech and navigation passed')
+print('Unified interview profiles, setup, both exams, privacy, simulated speech and navigation passed')

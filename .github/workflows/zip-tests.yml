@@ -53,6 +53,7 @@ jobs:
           python tests/site.py
           python tests/playback.py
           python tests/interview.py
+          python tests/interview_visual.py
           python tests/search_pages.py
   census-source:
     runs-on: ubuntu-latest
