@@ -62,8 +62,8 @@ def main():
             voiceSession={question:deck[i].id,previous:'',committed:'',final:'uncertain text',
                           interim:'',uncertain:uncertainResult(result)};
             settleVoice(voiceSession,true);
-            if(checked || voiceSession || Object.keys(records).length ||
-               !$('micStatus').textContent.includes('misheard')) throw Error('Unexpected grading');
+            if(!checked || lastOK || voiceSession || records[deck[i].id]?.attempts!==1 ||
+               !$('voiceCorrections').textContent.includes('misheard')) throw Error('Unexpected grading');
         }""")
         browser.close()
     mistakes = set()

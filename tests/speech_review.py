@@ -41,34 +41,56 @@ with sync_playwright() as pw:
         assert 'No grade was saved' in p.inner_text('#micStatus') or 'before checking' in p.inner_text('#micStatus')
     def attempts():
         return p.evaluate('Object.values(records).reduce((n,r)=>n+r.attempts,0)')
-    def verify_review(q,parts,previous=''):
-        before=attempts();begin(q,previous);result(parts);finish();reviewed();assert attempts()==before
+    def timed(q,parts,ok,previous=''):
+        before=attempts()
+        begin(q,previous)
+        result(parts)
+        # Exercise the real quiet countdown, without clicking Check or Finish.
+        p.evaluate("()=>{voiceSession.pause=180;runQuietClock(voiceSession)}")
+        p.wait_for_function('checked && !voiceSession',timeout=3000)
+        assert p.evaluate('lastOK') == ok and attempts()==before+1
+        p.evaluate('()=>{recognizer.onend();recognizer.onresult({results:[]})}')
+        assert attempts()==before+1
     for q,good,bad in [('c7','twenty seven','twenty eight'),('c107','twenty seven','twenty eight')]:
-        before=attempts();begin(q);result([[True,[[good,.91]]]]);finish()
-        assert p.evaluate('checked&&lastOK') and attempts()==before+1
-        verify_review(q,[[True,[[bad,.99]]]])
+        timed(q,[[True,[[good,.91]]]],True)
+        timed(q,[[True,[[bad,.99]]]],False)
         assert p.input_value('#answer')==bad
-        p.click('#check')
-        assert p.evaluate('checked&&!lastOK') and attempts()==before+2
-        verify_review(q,[[True,[[good,.31]]]])
-        verify_review(q,[[True,[[good,.95],[bad,.70]]]])
+        timed(q,[[True,[[good,.31]]]],True)
+        timed(q,[[True,[[good,.95],[bad,.70]]]],True)
         assert p.input_value('#answer')==good
-        p.click('#check');assert p.evaluate('checked&&lastOK')
-        before=attempts();begin(q);result([[True,[[good,.95],['27',.7]]]]);finish()
-        assert p.evaluate('checked&&lastOK') and attempts()==before+1
-        verify_review(q,[[True,[[bad,0]]]])
-        verify_review(q,[[False,[[good,.99]]]])
-        verify_review(q,[[True,[[good,.99]]]],previous='I think')
+        timed(q,[[True,[[good,.95],['27',.7]]]],True)
+        timed(q,[[True,[[bad,0]]]],False)
+        timed(q,[[False,[[good,.99]]]],True)
+        timed(q,[[True,[['seven',.99]]]],True,previous='twenty')
         before=attempts();begin(q);p.evaluate('recognizer.onnomatch()');reviewed();assert attempts()==before
-    # Alternative changes meaning only after segments are joined.
-    before=attempts();begin('c9');result([[True,[['life',.95],['light',.7]]],[True,[['and liberty',.95]]]])
-    finish();reviewed();assert attempts()==before
-    # Retain uncertainty across recognition restarts, and preserve original transcript.
+        begin(q,good);finish()
+        assert not p.evaluate('checked || voiceSession') and attempts()==before
+        begin(q);result([[True,[[good,.9]]]])
+        p.evaluate("recognizer.onerror({error:'network'})")
+        assert not p.evaluate('checked || voiceSession') and attempts()==before
+    timed('c9',[[True,[['life',.95],['light',.7]]],[True,[['and liberty',.95]]]],True)
+    # Retain the first segment across a recognition restart.
     before=attempts();begin('c9');result([[True,[['life',.95],['light',.7]]]])
     p.evaluate("()=>{recognizer.onend();clearTimeout(voiceSession.restartTimer);openRecognition(voiceSession)}")
-    result([[True,[['and liberty',.95]]]]);finish();reviewed()
-    assert attempts()==before and p.input_value('#answer')=='life and liberty'
-    p.fill('#answer','life and liberty');p.click('#check');assert p.evaluate('checked&&lastOK')
+    result([[True,[['and liberty',.95]]]]);finish()
+    assert attempts()==before+1 and p.input_value('#answer')=='life and liberty'
+    assert p.evaluate('checked&&lastOK')
+    # An alternative can replace a grade but cannot add an attempt.
+    timed('c7',[[True,[['twenty heaven',.88],['twenty seven',.74]]]],False)
+    before=attempts()
+    p.locator('#voiceCorrections button').first.click()
+    assert p.input_value('#answer')=='twenty seven' and p.evaluate('checked && lastOK')
+    assert attempts()==before and not p.evaluate('records.c7.pending')
+    # Some browsers end the session while the last words are still provisional.
+    begin('c7');result([[False,[['twenty seven',0]]]])
+    p.evaluate("()=>{voiceSession.pause=180;recognizer.onend()}")
+    p.wait_for_function('checked && lastOK',timeout=3000)
+    assert attempts()==before+1
+    # A reconnect gap may lower confidence, but must not leave the timer at zero.
+    before=attempts();begin('c7');result([[True,[['twenty seven',.5]]]])
+    p.evaluate("()=>{voiceSession.pause=180;voiceSession.gapSpeech=true;runQuietClock(voiceSession)}")
+    p.wait_for_function('checked && lastOK',timeout=3000)
+    assert attempts()==before+1
     # Cancel and late callbacks cannot write progress.
     before=attempts();begin('c7');result([[True,[['twenty seven',.95]]]])
     assert p.locator('#micCancel').is_enabled()
@@ -81,7 +103,8 @@ with sync_playwright() as pw:
     assert not p.evaluate('checked||voiceSession') and attempts()==before
     # Use the alternative the learner explicitly selects. Never choose based on grading.
     begin('c7');result([[True,[['twenty heaven',.88],['twenty seven',.74]]]])
-    finish();reviewed()
+    p.evaluate('requestVoiceStop(voiceSession,false)')
+    assert not p.evaluate('checked || voiceSession')
     p.locator('#heardChoices button').first.click()
     assert p.input_value('#answer')=='twenty seven' and not p.evaluate('checked')
     assert p.is_hidden('#heardChoices')
@@ -91,7 +114,8 @@ with sync_playwright() as pw:
     result([[False,[['twenty',0]]]])
     assert p.evaluate('voiceSession.lastActivity>1')
     result([[True,[['twenty heaven',.8]]]])
-    finish();reviewed()
+    p.evaluate('requestVoiceStop(voiceSession,false)')
+    assert not p.evaluate('checked || voiceSession')
     p.evaluate("""()=>{
       window.inputs=[];
       selectedTrackSupported=()=>true;
@@ -117,4 +141,4 @@ with sync_playwright() as pw:
     assert p.evaluate('testTrack.stopped && !checked')
     assert not errors,errors
     b.close()
-print('Speech review: correct auto-check, wrong/unclear confirmation, alternatives, restart, manual grading, cancel and both exams passed')
+print('Speech review: timed auto-check, low confidence, corrections, alternatives, restart, manual grading, cancel and both exams passed')

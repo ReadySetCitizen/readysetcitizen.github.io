@@ -23,7 +23,7 @@ No acoustic comparison or model selection has been completed.
 
 The updated suite requires every clear example to pass, including added duplicate and denial controls. The 2008 grader recognizes “freedom to speak” and “right to speak freely”. The 2025 grader counts shared-prefix lists once per right. Reported final confidence between zero and 0.6 now triggers review before automatic grading. This provisional threshold is uncalibrated across browsers. Zero or missing confidence retains prior behavior. Ambiguous text alone still produces false in the binary grader, so missing confidence can still lead to mistakes. Keep manual correction available.
 
-## Update 4 — conservative voice review (December 2026)
+## Update 4 — original voice review policy (superseded for Practice)
 
 Research decision: retain the existing Web Speech recognizer for default use. MDN documents on-device processing via processLocally, available() and install(), but support varies across browsers and language-pack installations; do not silently switch to a remote service if a future local option fails. Transformers.js documents a Whisper tiny.en WebGPU example and warns of device/browser differences. A quantized local Whisper experiment remains optional and must measure actual recognition accuracy, download size, memory and latency before inclusion. References: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition ; https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API ; https://huggingface.co/docs/transformers.js/guides/webgpu . No acoustic benchmarks have been completed.
 
@@ -44,6 +44,12 @@ When answering writing questions quickly, pressing Next, and immediately listeni
 
 Practice and Interview use a single microphone track for recognition on supported desktop Chromium 135+ with the existing input preference. The track requests echo cancellation, noise suppression and automatic gain control. Practice shares it with its silence meter. Other browsers use native recognition with system default input. Choose **Practice → Microphone settings** to test a headset. A change in the transcript now extends the Practice quiet timer even when the meter missed a quieter phrase.
 
-Practice can show alternatives supplied by the browser after recognition finishes. Choosing one only edits the field. Continue speaking appends words, while Speak again replaces the answer and Cancel restores the prior text. No alternative is selected based on a known correct answer. Interview now accepts multiple recognition segments, shows partial text and offers Finish speaking before confirmation. It uses the Practice quiet pause and caps each microphone turn at one minute.
+Practice can show alternatives supplied by the browser after recognition finishes. With Auto-check off, choosing one edits the field. Continue speaking appends words, while Speak again replaces the answer and Cancel restores the prior text. No alternative is selected based on a known correct answer. Interview now accepts multiple recognition segments, shows partial text and offers Finish speaking before confirmation. It uses the Practice quiet pause and caps each microphone turn at one minute.
 
 No speech engine or grading thresholds changed. Browser speech processing may be remote. No recordings are added to the site. Run the speech review and interview tests for synthetic recognition events. A separate Chromium check with a simulated input playing a bundled study clip verified one shared live track, all three processing flags, sound detection, and release on finish and cancel. The recognizer was mocked. Real device and word error rate comparisons remain open.
+
+## Hands-free Practice checking
+
+With Auto-check enabled, a quiet pause or Finish & check grades the primary transcript once, using the same civics grader as the button. A mismatch, low confidence, an alternate transcription or continued dictation no longer requires confirmation. If the service ends with provisional words, the displayed text can be graded. Misrecognition can therefore put an answer in the mistake notebook. Use Change to correct or select a supplied alternative to replace the attempt. Turn Auto-check off for editable review before grading.
+
+No new speech, cancellation and recognition errors do not score. Interview retains its separate confirmation step. Run `python3 tests/speech_review.py` to exercise the timer on both exams with simulated recognition events.
