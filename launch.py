@@ -119,6 +119,7 @@ class Handler(BaseHTTPRequestHandler):
         assets.update({'/interview/bank.json': 'application/json',
                        '/interview/conversation.mjs': 'text/javascript',
                        '/interview/session.mjs': 'text/javascript',
+                       '/interview/coaching.mjs': 'text/javascript',
                        '/interview/view.mjs': 'text/javascript'})
         if url.path.startswith('/interview/') and url.path.endswith('.mp3'):
             folder, _, clip = url.path[len('/interview/'):].partition('/')

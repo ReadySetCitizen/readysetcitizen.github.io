@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased — Update 8.1 interview redesign
+
+- Replace five setup modes with one interview, fictional applicant and Short/Full lengths. Reuse Practice speech controls, themes and answer navigation.
+- Integrate offline coaching, strict fictional promise and flexible name/greeting responses. Reveal and narrate model answers only after confirmation. Keep both exam graders, conditional follow-ups and reading self-review.
+- Narrate questions automatically; retain repeat, slow, stop and text fallback. Add separate Finish/Cancel controls, restore canceled text and guard late speech events. No new providers, charges or retained transcripts.
+- Add browser coverage for coaching, narration, privacy and audio failures, launcher asset coverage and reproducible visual comparisons. Device microphone and cross-browser acceptance remain pending; no deployment.
+
 - Prepare Update 8.1 interview polish: curated language coaching examples and bounded matching for all non-profile prompts, exact simulated oath phrase, flexible fictional name feedback, and Codex visual/voice integration handoff. No visible interview UI or narration changes yet. Correct 9/9.1 merged status.
 
 ## Unreleased — Simpler spoken answers

@@ -26,3 +26,15 @@ The owner has completed Codex Updates 7 and 8. PR #15 (9/9.1) merged and its thr
 | Writing | Dictation | Read sentence as question; correction only after attempt |
 
 Keep 9/9.1 recrawl, 10 accessibility, 11 performance, 11.1 writing audio latency and 12 final audit on roadmap. The most complicated work remains assigned to Codex.
+
+## Implementation evidence (pending owner review)
+
+PR #19 was already merged as b321aaa when implementation began. The implementation branch starts there and preserves the microphone changes from #18. It uses the realistic planner with immediate feedback and keeps independent tests for all previous planner modes. No merge or deployment is authorized.
+
+- Node: coaching coverage for all 29 prompts, fixed promise and flexible name/greeting/meaning/personal response rules; 144 planner paths and both stopping rules.
+- Chromium: all three profiles, both exam versions, Short/Full, conditional follow-ups, self-reviewed reading, writing/civics grading, transcript isolation, denied microphone, cancel/restore, late callbacks, automatic question/model narration and synthesis/autoplay fallback.
+- Practice: site/navigation/threshold tests, playback regression, speech review and all-bank grading (228 questions, 716 accepted and 721 rejected fixtures) passed. Speech review and grading were run with the installed system Chromium because the Playwright-managed browser is absent.
+- Visual: 16 actual Practice/Interview captures at 320, 390, 768 and 1200 px in light/dark, no horizontal overflow, shared button color/min-height/radius assertions. Reproduce with `python3 tests/interview_visual.py`; images default to `/tmp/interview-8.1`.
+- Static build succeeded. Public federal directory refresh reported unavailable; existing fallback behavior remains. Launcher tests include coaching.mjs. Ubuntu 24.04 workflow pin and six-hour Pages schedule are unchanged.
+
+Browser speech/recognition was simulated for repeatability. Physical microphone quality, mobile hardware, Windows, Safari/Firefox/Edge, assistive technology and the bank's outstanding official-source review remain unverified. Dynamic model narration requires an available browser voice; otherwise the visible coaching remains available. No paid service, model download, transcript storage or new data recipient was added.
