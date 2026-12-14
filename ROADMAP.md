@@ -28,3 +28,5 @@ Playback comparison · Four Kokoro samples at /voices/ for selection. Keep activ
 Narration (10) · Original 9.3 selected as the web default after comparison. All 509 MP3s matched the uploaded archive. Chromium verified automatic selection, speed retention, mock and regular practice, playlist audio and matching current-answer guards. Unmatched dynamic answers depend on device speech.
 
 Natural narration · Jenny is preferred over the original standard recordings. Static packs use the 9.3 launcher's Microsoft voice IDs with 509 clips per pack. Check availability of Davis before offering any future recording pack. Device-only Davis and dynamic speech still need real-device testing.
+
+Pages reliability follow-up · Unique artifact names per run attempt and a bounded artifact-visibility check are prepared on codex/pages-artifact-retries. Mocked API tests cover delayed visibility, old duplicate uploads, expiration and timeout; workflow YAML and matching upload/deploy names validated. No deployment was started.
