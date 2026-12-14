@@ -10,6 +10,9 @@ BANK = json.loads(Path('interview/bank.json').read_text(encoding='utf8'))
 MARKER = 'FictionalTranscript735'
 MOCKS = """
 window.spoken = [];
+navigator.mediaDevices.getUserMedia=async ()=>({getAudioTracks:()=>[{
+  stop(){window.trackStopped=true},addEventListener(){}
+}]});
 window.SpeechRecognition = class {
   start(){window.micStarts = (window.micStarts || 0)+1; window.rec = this; this.onstart?.()}
   stop(){this.onend?.()}
@@ -74,6 +77,18 @@ def exercise_controls(p):
     p.click('#ivMic')
     p.evaluate("rec.onerror({error:'not-allowed'});rec.onend?.()")
     assert p.is_editable('#ivAnswer')
+    p.click('#ivMic')
+    p.evaluate("""()=>{
+      if (!rec.interimResults || !rec.continuous) throw Error('Expected continuous capture');
+      const part=(transcript,isFinal)=>Object.assign([{transcript}],{isFinal});
+      rec.onresult({results:[part('I live',true)]});
+      rec.onresult({results:[part('I live',true),part('in',false)]});
+      rec.onresult({results:[part('I live',true),part('in Madison',true)]});
+    }""")
+    assert p.input_value('#ivAnswer') == 'I live in Madison'
+    assert p.is_disabled('#ivConfirm')
+    p.click('#ivMic')
+    assert p.is_enabled('#ivConfirm')
     p.click('#ivMic')
     p.evaluate("""text=>{
       rec.onresult({resultIndex:0,results:[Object.assign([{transcript:text,confidence:.2}],{isFinal:true})]});

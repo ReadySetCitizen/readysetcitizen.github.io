@@ -79,6 +79,42 @@ with sync_playwright() as pw:
     assert 'Recording canceled' in p.inner_text('#micStatus')
     p.evaluate('()=>{canceledRecognizer.onend();canceledRecognizer.onresult({results:[]})}')
     assert not p.evaluate('checked||voiceSession') and attempts()==before
+    # Use the alternative the learner explicitly selects. Never choose based on grading.
+    begin('c7');result([[True,[['twenty heaven',.88],['twenty seven',.74]]]])
+    finish();reviewed()
+    p.locator('#heardChoices button').first.click()
+    assert p.input_value('#answer')=='twenty seven' and not p.evaluate('checked')
+    assert p.is_hidden('#heardChoices')
+    # Quiet speech can still be transcribed after the meter stops seeing loud samples.
+    begin('c7')
+    p.evaluate("Object.assign(voiceSession,{monitor:true,heardSound:true,lastActivity:1})")
+    result([[False,[['twenty',0]]]])
+    assert p.evaluate('voiceSession.lastActivity>1')
+    result([[True,[['twenty heaven',.8]]]])
+    finish();reviewed()
+    p.evaluate("""()=>{
+      window.inputs=[];
+      selectedTrackSupported=()=>true;
+      navigator.mediaDevices.getUserMedia=async constraints=>{
+        inputs.push(constraints.audio);
+        const track=window.testTrack={stop(){this.stopped=true},addEventListener(){}};
+        return {getAudioTracks:()=>[track]};
+      };
+      Recognition.prototype.start=function(track){this.input=track; this.onstart()};
+      preferredMic='headset';
+      $('autoVoiceCheck').checked=false;
+    }""")
+    p.locator('#heardChoices button').last.click()
+    assert p.evaluate("recognizer.input===testTrack && inputs.length===1 && inputs[0].autoGainControl && inputs[0].deviceId.exact==='headset'")
+    result([[True,[['twenty seven',.94]]]])
+    assert p.input_value('#answer')=='twenty seven'
+    p.click('#micCancel')
+    assert p.input_value('#answer')=='twenty heaven' and p.evaluate('testTrack.stopped')
+    p.click('#micStart')
+    result([[True,[['and liberty',.98]]]])
+    p.click('#micStop')
+    assert p.input_value('#answer')=='twenty heaven and liberty'
+    assert p.evaluate('testTrack.stopped && !checked')
     assert not errors,errors
     b.close()
 print('Speech review: correct auto-check, wrong/unclear confirmation, alternatives, restart, manual grading, cancel and both exams passed')

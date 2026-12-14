@@ -11,18 +11,27 @@ export function mount(root, bank, app) {
   let run, profile, result, alternate, total, short;
   let mode, automatic, slowerTurns, clarified, notes;
   const examMode = () => mode === 'realistic' || mode === 'challenging';
-  let recording, player, token = 0, timer;
+  let recording, inputTrack, player, token = 0, timer, quiet;
 
   function stop() {
     token++;
     clearTimeout(timer);
+    clearTimeout(quiet);
     const previous = recording;
     recording = null;
-    previous?.abort();
+    inputTrack?.stop();
+    inputTrack = null;
+    if (previous) {
+      try { previous.abort(); } catch {}
+    }
     player?.pause();
     player = null;
     app.stopPlayback();
-    if (get('Mic')) get('Mic').textContent = 'Use microphone';
+    if (get('Mic')) {
+      get('Mic').textContent = 'Use microphone';
+      get('Mic').onclick = microphone;
+      get('Confirm').disabled = false;
+    }
     if (get('Status')) status('');
   }
 
@@ -58,34 +67,76 @@ export function mount(root, bank, app) {
     player.play().catch(speak);
   }
 
-  function microphone() {
-    const cancel = !!recording;
+  async function microphone() {
+    if (recording) return;
     stop();
-    if (cancel) return;
     const active = token;
-    const unavailable = () => {
+    let rec, finishing = false, started = false;
+    const done = message => {
       if (active !== token) return;
       stop();
-      status('Could not hear an answer. Check microphone permission or type below.');
+      status(message || 'Review the text before confirming.');
+      get('Answer').focus();
     };
+    function finish() {
+      if (active !== token || finishing) return;
+      if (!started) return done('Microphone request canceled.');
+      finishing = true;
+      clearTimeout(timer);
+      clearTimeout(quiet);
+      status('Finishing transcription…');
+      timer = setTimeout(() => done('Check the text. The browser did not finish transcribing.'), 4000);
+      try { rec.stop(); } catch { done('Review the text or try again.'); }
+    }
     try {
-      const rec = recording = new app.Recognition();
+      rec = recording = new app.Recognition();
       rec.lang = 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+      let heard = '';
+      rec.onstart = () => {
+        if (active !== token || finishing) return;
+        status('Listening…');
+        get('Mic').textContent = 'Finish speaking';
+      };
+      rec.onspeechstart = () => {
+        if (active === token && !finishing) clearTimeout(quiet);
+      };
       rec.onresult = event => {
         if (active !== token) return;
-        const text = event.results[event.resultIndex ?? 0]?.[0]?.transcript;
-        if (!text) return unavailable();
-        stop();
+        // Each update contains all final segments and the current interim hypothesis.
+        const text = Array.from(event.results, r => r[0]?.transcript.trim()).filter(Boolean).join(' ');
+        if (!text) return;
+        heard = text;
         get('Answer').value = text;
-        status('Check what you said. Edit the text before confirming.');
-        get('Answer').focus();
+        if (!finishing) {
+          clearTimeout(quiet);
+          quiet = setTimeout(finish, app.pause());
+        }
       };
-      rec.onend = rec.onerror = unavailable;
-      status('Listening…');
+      rec.onend = () => done(heard ? '' : 'No speech detected. Try again or type below.');
+      rec.onerror = e => done(({
+        'not-allowed':'Allow microphone access or type below.',
+        'network':'Speech recognition could not connect. Check the text or type below.',
+        'audio-capture':'Check your microphone in Practice or type below.'
+      })[e.error] || 'Speech interrupted. Review the text or try again.');
+      status('Starting microphone…');
       get('Mic').textContent = 'Cancel microphone';
-      timer = setTimeout(unavailable,30000);
-      rec.start();
-    } catch { unavailable(); }
+      get('Mic').onclick = finish;
+      get('Confirm').disabled = true;
+      const track = await app.captureInput();
+      if (active !== token) { track?.stop(); return; }
+      inputTrack = track;
+      track?.addEventListener('ended', () => done('Microphone disconnected. Check your answer.'));
+      started = true;
+      timer = setTimeout(finish, 60000);
+      if (track) rec.start(track);
+      else rec.start();
+    } catch (e) {
+      done(e.name === 'NotAllowedError' ? 'Allow microphone access or type below.' :
+        'Check the microphone selected in Practice or type below.');
+    }
   }
 
   function setup() {
@@ -248,6 +299,7 @@ export function mount(root, bank, app) {
   }
 
   function confirm() {
+    if (recording) { get('Mic').click(); return; }
     stop();
     const step = run.step;
     const input = get('Answer').value.trim();
