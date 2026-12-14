@@ -1,5 +1,7 @@
 # Changes
 
+- Prepare Update 8.1 interview polish: curated language coaching examples and bounded matching for all non-profile prompts, exact simulated oath phrase, flexible fictional name feedback, and Codex visual/voice integration handoff. No visible interview UI or narration changes yet. Correct 9/9.1 merged status.
+
 ## Unreleased — Simpler spoken answers
 
 - Practice requests one transcript. Removed alternative answer suggestions and the extra correction prompt. Kept automatic grading and the existing grade override.
