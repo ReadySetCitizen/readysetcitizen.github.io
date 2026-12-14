@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — search guides and branding (9 / 9.1)
+
+- Add eight standalone study/FAQ/privacy pages with crawlable navigation, unique metadata, shared responsive styling, and app links without changing onboarding. Publish nine canonical sitemap URLs. Add a 96px PNG from the existing favicon SVG, preferred site-name alternate and factual homepage description. Preserve free hosting and Google verification. Add built-site, local-launcher and responsive guide tests. Google recrawl and search appearance verification remain pending.
+
 ## Unreleased — Update 8 conversational practice
 
 - Added four modes, confirmed-answer follow-ups, optional automatic narration, pacing and clarification requests. Guided remains the default.
