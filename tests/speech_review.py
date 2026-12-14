@@ -27,7 +27,7 @@ with sync_playwright() as pw:
           micButtons();
           openRecognition(voiceSession);
         }""",[q,previous])
-        assert p.evaluate('recognizer.maxAlternatives')==3
+        assert p.evaluate('recognizer.maxAlternatives')==1
     def result(parts):
         p.evaluate("""parts=>{
           const results=parts.map(([final,variants])=>Object.assign(variants.map(([transcript,confidence])=>({transcript,confidence})),{isFinal:final}));
@@ -69,26 +69,30 @@ with sync_playwright() as pw:
         p.evaluate("recognizer.onerror({error:'network'})")
         assert not p.evaluate('checked || voiceSession') and attempts()==before
     timed('c9',[[True,[['life',.95],['light',.7]]],[True,[['and liberty',.95]]]],True)
+    timed('c106',[[True,[['What does the Bill of Rights protect?',.98]]]],False)
+    timed('c106',[[True,[['The Bill of Rights protects basic rights',.98]]]],True)
     # Retain the first segment across a recognition restart.
     before=attempts();begin('c9');result([[True,[['life',.95],['light',.7]]]])
     p.evaluate("()=>{recognizer.onend();clearTimeout(voiceSession.restartTimer);openRecognition(voiceSession)}")
     result([[True,[['and liberty',.95]]]]);finish()
     assert attempts()==before+1 and p.input_value('#answer')=='life and liberty'
     assert p.evaluate('checked&&lastOK')
-    # An alternative can replace a grade but cannot add an attempt.
+    # Even if a browser returns a correct alternative, only the first transcript counts.
     timed('c7',[[True,[['twenty heaven',.88],['twenty seven',.74]]]],False)
     before=attempts()
-    p.locator('#voiceCorrections button').first.click()
-    assert p.input_value('#answer')=='twenty seven' and p.evaluate('checked && lastOK')
-    assert attempts()==before and not p.evaluate('records.c7.pending')
+    assert p.input_value('#answer')=='twenty heaven' and p.evaluate('records.c7.pending')
+    assert not p.locator('#voiceCorrections, #heardChoices').count()
+    assert not p.get_by_text('Misheard?',exact=False).count()
+    p.click('#override')
+    assert p.evaluate('lastOK && !records.c7.pending') and attempts()==before
     # Some browsers end the session while the last words are still provisional.
     begin('c7');result([[False,[['twenty seven',0]]]])
     p.evaluate("()=>{voiceSession.pause=180;recognizer.onend()}")
     p.wait_for_function('checked && lastOK',timeout=3000)
     assert attempts()==before+1
-    # A reconnect gap may lower confidence, but must not leave the timer at zero.
+    # A quiet, low-confidence answer must not leave the timer at zero.
     before=attempts();begin('c7');result([[True,[['twenty seven',.5]]]])
-    p.evaluate("()=>{voiceSession.pause=180;voiceSession.gapSpeech=true;runQuietClock(voiceSession)}")
+    p.evaluate("()=>{voiceSession.pause=180;runQuietClock(voiceSession)}")
     p.wait_for_function('checked && lastOK',timeout=3000)
     assert attempts()==before+1
     # Cancel and late callbacks cannot write progress.
@@ -101,13 +105,13 @@ with sync_playwright() as pw:
     assert 'Recording canceled' in p.inner_text('#micStatus')
     p.evaluate('()=>{canceledRecognizer.onend();canceledRecognizer.onresult({results:[]})}')
     assert not p.evaluate('checked||voiceSession') and attempts()==before
-    # Use the alternative the learner explicitly selects. Never choose based on grading.
+    # Manual mode keeps the transcript editable without offering alternative guesses.
     begin('c7');result([[True,[['twenty heaven',.88],['twenty seven',.74]]]])
     p.evaluate('requestVoiceStop(voiceSession,false)')
     assert not p.evaluate('checked || voiceSession')
-    p.locator('#heardChoices button').first.click()
-    assert p.input_value('#answer')=='twenty seven' and not p.evaluate('checked')
-    assert p.is_hidden('#heardChoices')
+    assert p.input_value('#answer')=='twenty heaven' and p.is_visible('#retrySpeech')
+    p.fill('#answer','twenty seven')
+    assert p.is_hidden('#retrySpeech')
     # Quiet speech can still be transcribed after the meter stops seeing loud samples.
     begin('c7')
     p.evaluate("Object.assign(voiceSession,{monitor:true,heardSound:true,lastActivity:1})")
@@ -128,7 +132,7 @@ with sync_playwright() as pw:
       preferredMic='headset';
       $('autoVoiceCheck').checked=false;
     }""")
-    p.locator('#heardChoices button').last.click()
+    p.click('#retrySpeech')
     assert p.evaluate("recognizer.input===testTrack && inputs.length===1 && inputs[0].autoGainControl && inputs[0].deviceId.exact==='headset'")
     result([[True,[['twenty seven',.94]]]])
     assert p.input_value('#answer')=='twenty seven'
@@ -141,4 +145,4 @@ with sync_playwright() as pw:
     assert p.evaluate('testTrack.stopped && !checked')
     assert not errors,errors
     b.close()
-print('Speech review: timed auto-check, low confidence, corrections, alternatives, restart, manual grading, cancel and both exams passed')
+print('Speech review: timed auto-check, low confidence, override, primary transcript, restart, manual grading, cancel and both exams passed')
