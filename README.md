@@ -34,7 +34,7 @@ Learn. Practice. Prepare with confidence.
 
 ## Public study guides
 
-The [study guides](https://readysetcitizen.github.io/guides/) provide standalone, crawlable reference pages for both exams, English reading/writing, interview practice, FAQ and privacy. They do not require setup to read; links into practice still respect the normal setup gate. The guide pages use device light/dark preference. See [search audit](docs/search.md).
+The [study guides](https://readysetcitizen.github.io/guides/) provide standalone, crawlable reference pages for both exams, English reading/writing, FAQ and privacy. They do not require setup to read; links into practice still respect the normal setup gate. The guide pages use device light/dark preference. See [search audit](docs/search.md).
 
 ## Project layout
 
@@ -56,10 +56,5 @@ Run `python3 tests/recordings.py` to check the neural packs. Run `python3 tests/
 
 [Compare practice voices](https://readysetcitizen.github.io/voices/). The four Kokoro previews use the existing preview text in prompts.json with Kokoro ONNX v1.0 int8 at 0.94 speed, en-us, af_heart, af_bella, am_michael and am_adam. See the [Apache-2.0 model card](https://huggingface.co/hexgrad/Kokoro-82M) and [ONNX release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). The site serves static recordings without a synthesis API or model downloads.
 
-## Interview practice
 
-After confirming your exam and location, open **Interview**. Choose a fictional applicant and a short or full session. Use the profile card for facts and **Hint** for help. Listen, rephrase, type or use the optional microphone. Review the text before confirming. Edit or retry before choosing Next.
-
-Only use fictional information. Browser speech recognition may send audio to a remote service. Typed responses need no speech service. Leaving the interview clears the session. No interview answers are added to saved progress or backups. This is independent practice with illustrative wording and cannot predict an immigration decision.
-
-See [interview notes and checks](docs/interview-bank.md#update-7-draft) for scope and limitations. Guided is the default. The [Update 8 draft](docs/conversation.md) adds Realistic, Challenging, N-400 practice and English conversation. Check **Read each question aloud** for narration. Try “Please repeat” or “Slower” during dialogue. In Realistic and Challenging, edit before confirming because most answers advance immediately.
+Interview simulation has been retired. Focus on civics, reading, writing and spoken Practice.

@@ -13,7 +13,9 @@ for asset in ('inter.woff2', 'Inter-LICENSE.txt', 'robots.txt', 'sitemap.xml', '
     shutil.copy(asset, site)
 shutil.copy('googleb26fcfab3acff630.html', site / 'googleb26fcfab3acff630.html')
 shutil.copytree('audio', site / 'audio', dirs_exist_ok=True)
-shutil.copytree('interview', site / 'interview', dirs_exist_ok=True)
+# Remove retired assets even when rebuilding an existing output directory.
+shutil.rmtree(site / 'interview', ignore_errors=True)
+(site / 'guides' / 'interview.html').unlink(missing_ok=True)
 shutil.copytree('voices', site / 'voices', dirs_exist_ok=True)
 shutil.copytree('guides', site / 'guides', dirs_exist_ok=True)
 html = Path('index.html').read_text(encoding='utf8')

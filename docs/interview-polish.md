@@ -1,3 +1,5 @@
+> Historical reference only. The owner retired Interview simulation on 2026-12-14. Do not implement or restore these plans. The code, recordings, guide and tests have been removed; Git history preserves the earlier work.
+
 # Interview polish — Update 8.1 (owner feedback)
 
 ## Baseline and scope

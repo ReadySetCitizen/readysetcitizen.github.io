@@ -1,3 +1,5 @@
+> Historical reference only. The owner retired Interview simulation on 2026-12-14. Do not implement or restore these plans. The code, recordings, guide and tests have been removed; Git history preserves the earlier work.
+
 # Update 8 · Conversational practice
 
 [Desktop](conversation-setup.png) · [Mobile](conversation-mobile.png)
