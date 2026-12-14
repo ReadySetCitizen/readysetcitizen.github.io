@@ -1,6 +1,10 @@
 # Changes
 
-## Unreleased — Microphone capture and corrections
+## Unreleased — Hands-free Practice checking
+
+- Auto-check grades spoken answers after the quiet pause, including incorrect and low-confidence transcriptions. Alternative corrections update the same attempt. Manual mode remains available.
+
+## Released — Microphone capture and corrections
 
 - Practice shares one processed microphone input on supported desktop Chromium, respects quiet speech updates and offers editable recognition alternatives and a replacement retry.
 - Interview uses the selected microphone and gathers multi-part responses before confirmation. No grading or narration changes.
