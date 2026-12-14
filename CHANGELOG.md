@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased — Microphone capture and corrections
+
+- Practice shares one processed microphone input on supported desktop Chromium, respects quiet speech updates and offers editable recognition alternatives and a replacement retry.
+- Interview uses the selected microphone and gathers multi-part responses before confirmation. No grading or narration changes.
+
 ## Unreleased — search guides and branding (9 / 9.1)
 
 - Add eight standalone study/FAQ/privacy pages with crawlable navigation, unique metadata, shared responsive styling, and app links without changing onboarding. Publish nine canonical sitemap URLs. Add a 96px PNG from the existing favicon SVG, preferred site-name alternate and factual homepage description. Preserve free hosting and Google verification. Add built-site, local-launcher and responsive guide tests. Google recrawl and search appearance verification remain pending.
