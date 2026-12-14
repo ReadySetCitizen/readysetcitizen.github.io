@@ -32,6 +32,10 @@ Your journey to U.S. citizenship starts here.
 
 Learn. Practice. Prepare with confidence.
 
+## Public study guides
+
+The [study guides](https://readysetcitizen.github.io/guides/) provide standalone, crawlable reference pages for both exams, English reading/writing, interview practice, FAQ and privacy. They do not require setup to read; links into practice still respect the normal setup gate. The guide pages use device light/dark preference. See [search audit](docs/search.md).
+
 ## Project layout
 
 Start with [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). See [changes](CHANGELOG.md) and the [architecture audit](docs/architecture.md). The app lives in index.html with recordings in audio/. build.py and civics_live.py generate _site/ for .github/workflows/pages.yml. launch.py supports the Windows edition. Keep generated files and personal backups outside commits.

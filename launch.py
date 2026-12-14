@@ -110,7 +110,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host') != f'{HOST}:{PORT}':
             self.send_error(404); return
         url = urlsplit(self.path)
-        assets = {'/feedback.js': 'text/javascript', '/favicon.svg': 'image/svg+xml'}
+        assets = {'/feedback.js': 'text/javascript', '/favicon.svg': 'image/svg+xml', '/favicon.png': 'image/png',
+                  '/guides/style.css': 'text/css'}
+        for name in ('index.html', '2008-civics.html', '2025-civics.html', 'reading.html', 'writing.html', 'interview.html', 'faq.html', 'privacy.html'):
+            assets['/guides/' + name] = 'text/html; charset=utf-8'
+        if url.path == '/guides/':
+            self.send_bytes((ROOT / 'guides/index.html').read_bytes(), 'text/html; charset=utf-8'); return
         assets.update({'/interview/bank.json': 'application/json',
                        '/interview/conversation.mjs': 'text/javascript',
                        '/interview/session.mjs': 'text/javascript',

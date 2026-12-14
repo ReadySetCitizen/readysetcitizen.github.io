@@ -9,12 +9,13 @@ from zip_districts import prepare_site
 
 site = Path('_site')
 (site / 'officials').mkdir(parents=True, exist_ok=True)
-for asset in ('inter.woff2', 'Inter-LICENSE.txt', 'robots.txt', 'sitemap.xml', 'social.png', 'favicon.svg', 'feedback.js'):
+for asset in ('inter.woff2', 'Inter-LICENSE.txt', 'robots.txt', 'sitemap.xml', 'social.png', 'favicon.svg', 'favicon.png', 'feedback.js'):
     shutil.copy(asset, site)
 shutil.copy('googleb26fcfab3acff630.html', site / 'googleb26fcfab3acff630.html')
 shutil.copytree('audio', site / 'audio', dirs_exist_ok=True)
 shutil.copytree('interview', site / 'interview', dirs_exist_ok=True)
 shutil.copytree('voices', site / 'voices', dirs_exist_ok=True)
+shutil.copytree('guides', site / 'guides', dirs_exist_ok=True)
 html = Path('index.html').read_text(encoding='utf8')
 # Version the actual script filename so old cached scripts cannot override updates.
 feedback = Path('feedback.js').read_bytes()
