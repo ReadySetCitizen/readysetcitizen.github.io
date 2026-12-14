@@ -1,3 +1,5 @@
+> Historical reference only. The owner retired Interview simulation on 2026-12-14. Do not implement or restore these plans. The code, recordings, guide and tests have been removed; Git history preserves the earlier work.
+
 # Interview bank — Update 6 (draft)
  
 Review date: 2026-12-13 UTC. 66 original prompts and 66 rephrasings; 3 fictional profiles; 11 categories. The Update 7 draft adds a guided practice UI below.

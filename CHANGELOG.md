@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased — Retire Interview simulation
+
+- Remove Interview navigation, UI, runtime modules, fictional profiles, recordings, public guide and feature-specific tests at the owner’s request.
+- Remove build and launcher integration, stale guide links and sitemap entry. Rebuilds clear retired output assets. Keep civics, reading, writing, voice Practice, progress and both exam versions.
+- Updates 6–8.1 are retired; prior implementation docs are historical only.
+
+
 ## Unreleased — Update 8.1 interview redesign
 
 - Replace five setup modes with one interview, fictional applicant and Short/Full lengths. Reuse Practice speech controls, themes and answer navigation.

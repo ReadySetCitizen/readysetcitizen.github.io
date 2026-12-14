@@ -15,7 +15,7 @@ import launch
 
 ROOT='https://readysetcitizen.github.io/'
 URL=os.environ.get('TEST_URL','http://localhost:3000/')
-PAGES=["guides/","guides/2008-civics.html","guides/2025-civics.html","guides/reading.html","guides/writing.html","guides/interview.html","guides/faq.html","guides/privacy.html"]
+PAGES=["guides/","guides/2008-civics.html","guides/2025-civics.html","guides/reading.html","guides/writing.html","guides/faq.html","guides/privacy.html"]
 def get(base,path):
     with urlopen(base+path,timeout=15) as r:
         return r.read(),r.headers.get_content_type()
@@ -79,4 +79,4 @@ with sync_playwright() as pw:
         assert p.locator('.related a').count()==len(PAGES)-1
     assert len(titles)==len(descriptions)==len(PAGES)
     b.close()
-print('Search guides: eight static pages, nine sitemap URLs, PNG icon, launcher, metadata and responsive themes passed')
+print('Search guides: seven static pages, eight sitemap URLs, PNG icon, launcher, metadata and responsive themes passed')
