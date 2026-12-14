@@ -57,13 +57,11 @@ def main():
             return civGrade(items[id], text);
         })""", CASES)
         page.evaluate("""()=>{
-            const result=[{confidence:0.35}];
-            result.isFinal=true;
             voiceSession={question:deck[i].id,previous:'',committed:'',final:'uncertain text',
-                          interim:'',uncertain:uncertainResult(result)};
+                          interim:''};
             settleVoice(voiceSession,true);
             if(!checked || lastOK || voiceSession || records[deck[i].id]?.attempts!==1 ||
-               !$('voiceCorrections').textContent.includes('misheard')) throw Error('Unexpected grading');
+               $('voiceCorrections') || $('heardChoices')) throw Error('Unexpected grading');
         }""")
         browser.close()
     mistakes = set()

@@ -1,6 +1,11 @@
 # Changes
 
-## Unreleased — Hands-free Practice checking
+## Unreleased — Simpler spoken answers
+
+- Practice requests one transcript. Removed alternative answer suggestions and the extra correction prompt. Kept automatic grading and the existing grade override.
+- Fixed the 2025 Bill of Rights question accepting its own title as an answer. All 228 question echoes are now tested.
+
+## Released — Hands-free Practice checking
 
 - Auto-check grades spoken answers after the quiet pause, including incorrect and low-confidence transcriptions. Alternative corrections update the same attempt. Manual mode remains available.
 

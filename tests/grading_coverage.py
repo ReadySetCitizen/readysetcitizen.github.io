@@ -28,10 +28,13 @@ with sync_playwright() as pw:
         const n=x.version===2025?x.need:required[x.n]||1;
         const variants=n>1?a.map((v,j)=>Array.from({length:n},(_,i)=>a[(j+i)%a.length]).join(', ')):a;
         for(const v of variants)verify(x,v,true,'listed answer');
+        verify(x,x.q,false,'spoken question echo')
         verify(x,'I have no idea',false,'unrelated');
         verify(x,'',false,'empty');
         if(n>1&&a.length>=n)verify(x,Array(n).fill(a[0]).join(', '),false,'duplicate');
       }
+      verify(items.c106,'the Bill of Rights',false,'title alone');
+      verify(items.c106,'The Bill of Rights protects the basic rights of Americans',true,'answer with title');
       for(const [id,v,ok] of cases)verify(items[id],v,ok,'challenge');
       return {questions:all.length,accepted,rejected,failures};
     }""",{"profile":PROFILE,"cases":CASES})
