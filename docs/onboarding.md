@@ -9,3 +9,18 @@ Home is intentionally limited to the search-friendly title, one short descriptio
 ### Setup UI refinement
 
 First-time users see only step 1 and the test choices, not a redundant Start practicing link. Step 2 shows ZIP lookup, candidate selection, state/district confirmation, and the primary save button. The current-officeholder table and refresh/source tools remain in Settings after setup. Returning users see their selected exam and location with Continue practicing and a separate Change test action. Both steps use accessible labels and the existing theme variables.
+
+
+## Update 3.3 — interactive first-time setup guide (planned)
+
+Owner request: make the existing required setup feel like a game tutorial that shows exactly where to click next. If the user tries to go elsewhere before setup is complete, bring attention back to the next required control with a gentle pulse.
+
+Proposed implementation (visual guidance, not a replacement onboarding flow):
+- When no exam is selected, highlight both exam cards equally, with a brief instruction to choose the exam based on the filing date. Never recommend an exam by default.
+- After selecting an exam, point to the ZIP field. Once a valid five-digit ZIP is entered, highlight the existing lookup button. When candidates appear, highlight the candidate choices and ask the user to confirm the correct district.
+- If lookup is unavailable or the user chooses manual setup, guide them through state and district fields instead. Do not force a network lookup or guess a district.
+- Once the location is confirmed, highlight Save and start practicing. Remove all tutorial effects when setupReady() is true. Returning configured learners should not see the first-run guide.
+- An unrelated click or blocked study navigation can retrigger a short outline/glow on the current required target and a concise instruction. Do not hijack focus on every click, block About/help/feedback/theme controls, or introduce a full-screen modal. Do not flash or strobe. Respect prefers-reduced-motion with a static outline and accessible text; keep keyboard navigation and screen reader instructions. Avoid infinite animation.
+- Allow dismissing visual coaching and reopening it without skipping mandatory validation. Derive steps from current setup state so reload, back navigation, invalid input, manual selection and location edits remain consistent. Preserve existing progress, local-only preferences and session-only fallback if storage fails.
+
+Acceptance: both exam choices, single/multiple ZIP candidates, no match and manual fallback, invalid ZIP, attempted navigation, returning users, keyboard/focus, reduced motion, light/dark themes and 320/390/768/1200 px layouts. Run onboarding/ZIP and full regression tests. Use native CSS/JS and existing theme tokens, no paid dependencies. Keep scope limited to setup. ChatGPT can handle a small visual-only change; reserve a substantial state/routing refactor or independent compatibility review for Codex. No implementation or UI testing has occurred for this task yet.

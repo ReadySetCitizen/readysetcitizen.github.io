@@ -1,5 +1,7 @@
 # Changes
 
+- Add planned Update 3.3: accessible game-style setup guidance, next-control highlighting and brief attention pulse on off-path clicks, preserving required onboarding and manual fallback. Documentation only. Record the retired Interview scope and successful Pages recovery in the roadmap.
+
 ## Unreleased — Pages artifact retries
 
 - Give each Pages run attempt its own artifact name and use that exact name for deployment, so reruns cannot collide with earlier uploads.
