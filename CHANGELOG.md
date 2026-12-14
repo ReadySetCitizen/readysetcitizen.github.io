@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased — Pages artifact retries
+
+- Give each Pages run attempt its own artifact name and use that exact name for deployment, so reruns cannot collide with earlier uploads.
+- Wait up to ten checks for the uploaded artifact to become visible through the Actions API. Keep the six-hour schedule and existing site build unchanged.
+
 ## Unreleased — Retire Interview simulation
 
 - Remove Interview navigation, UI, runtime modules, fictional profiles, recordings, public guide and feature-specific tests at the owner’s request.
