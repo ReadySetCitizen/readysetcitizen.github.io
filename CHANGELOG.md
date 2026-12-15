@@ -1,5 +1,7 @@
 # Changes
 
+- Record owner-requested 3.4 ZIP Enter lookup, 4.1 accent-inclusive recognition, 5.1 speech-aware grading, 10.1 collapsible accuracy-sorted notebook, and 11.2 automatic next-question narration with opt-out. Preserve 22 reported transcript cases and acceptance/test criteria in docs/practice-followups.md. Documentation only; no behavior changes.
+
 - Add planned Update 3.3: accessible game-style setup guidance, next-control highlighting and brief attention pulse on off-path clicks, preserving required onboarding and manual fallback. Documentation only. Record the retired Interview scope and successful Pages recovery in the roadmap.
 
 ## Unreleased — Pages artifact retries
