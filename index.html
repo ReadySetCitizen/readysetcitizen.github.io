@@ -385,6 +385,7 @@ function grade2025(x,raw){let s=civNorm(raw),n=x.n;if(!s)return false;if(hasCurr
 const nums={7:['27','twenty seven'],21:['100','one hundred','a hundred'],22:['6','six'],24:['435','four hundred thirty five','four hundred and thirty five'],25:['2','two'],27:['2','two'],36:['4','four'],53:['9','nine'],54:['5','five']};if(nums[n])return gradeNumber(s,nums[n]);
 // The title itself can be picked up from the spoken prompt. It is not an answer.
 if(n===6)s=s.replace(/\b(?:the )?bill of rights\b/g,' ').replace(/\s+/g,' ').trim();
+if(n===121)return civGrade(items.c96,raw);
 if(n===81)s=s.replace(/\bwest virginia\b/g,'');
 if(n===65)s=s.replace(/\b(?:freedom|right) to speak(?: freely)?\b/g,'freedom of speech').replace(/\b(?:freedom|right) to practice (?:a |any )?religion\b/g,'freedom of religion');
 if(n===67)s=s.replace(/\b(?:follow|respect) (the )?(us |united states )?laws\b/g,'obey the laws').replace(/\b(?:support|protect) (the )?(us )?constitution\b/g,'defend the constitution');if(![13,15,37,60,63,77,113].includes(n)&&/\b(no|not|never|isnt|arent|wasnt|dont|doesnt|didnt|cannot|cant|wont|without)\b/.test(s))return false;
@@ -427,6 +428,7 @@ if([15,32,33,34].includes(n)&&/\b(vice president|speaker|congress|senate|supreme
 if(n===80&&/\b(theodore|teddy)\b/.test(s))return false;
 if(n===57&&(!/\b(18|eighteen)\b/.test(s)||/\b(?!18\b|26\b)\d+\b/.test(s)))return false;
 if([89,90].includes(n)&&/\b(pacific|atlantic)\b/.test(s)&&s.includes(n===89?'atlantic':'pacific'))return false;
+if(n===96 && /\b(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|hundred)\b/.test(s.replace(/\b13\b/g,'')))return false;
 if(n===94&&/\b(state|seattle|olympia)\b/.test(s))return false;
 if(n===17&&/\b(white house|supreme court)\b/.test(s))return false;
 if(n===76&&/\babolished slavery\b/.test(s))return false;
@@ -687,7 +689,7 @@ async function listMics(ask=false){const sel=$('micDevice');if(!navigator.mediaD
 $('micDevice').onchange=()=>{preferredMic=$('micDevice').value;try{localStorage.setItem(micDeviceKey,preferredMic)}catch(e){}$('micTestStatus').textContent=preferredMic&&!selectedTrackSupported()?'Use this device as your Chrome default for voice answers.':'Input selected. Test mic to verify.'};$('refreshMics').onclick=()=>listMics(true);$('microphoneSettings').addEventListener('toggle',()=>{if($('microphoneSettings').open&&!voiceSession&&!micProbe)listMics()});navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(!voiceSession&&!micProbe&&$('microphoneSettings').open)listMics()});
 const autoVoiceKey='citizenship-auto-voice-v1';
 try{const v=JSON.parse(localStorage.getItem(autoVoiceKey)||'null');if(v){$('autoVoiceCheck').checked=v.auto!==false;if(['1','2','4','5','8'].includes(String(v.pause)))$('voicePause').value=String(v.pause);else if(String(v.pause)==='12')$('voicePause').value='8'}}catch(e){}
-function voiceSettings(){const auto=$('autoVoiceCheck').checked;$('voicePause').disabled=!auto||!!voiceSession;$('autoVoiceCheck').disabled=!!voiceSession;$('micStopLabel').textContent=auto?'Finish & check':'Finish speaking';$('voiceInstruction').textContent=auto?'Your spoken answer is checked automatically after the quiet pause.':'Finish, then check.';}
+function voiceSettings(){const auto=$('autoVoiceCheck').checked;$('voicePause').disabled=!auto||!!voiceSession;$('autoVoiceCheck').disabled=!!voiceSession;$('micStopLabel').textContent=auto?'Finish & check':'Finish speaking';$('voiceInstruction').textContent=auto?'Clear matching answers are checked after the quiet pause. Other transcripts stay editable for review.':'Finish, then check.';}
 for(const id of ['autoVoiceCheck','voicePause'])$(id).onchange=()=>{try{localStorage.setItem(autoVoiceKey,JSON.stringify({auto:$('autoVoiceCheck').checked,pause:$('voicePause').value}))}catch(e){}voiceSettings()};
 function micButtons(){const busy=!!voiceSession;$('audioDock').dataset.recording=String(busy);const usable=kind()==='c'&&!checked&&!done&&!!Recognition&&!!deck[i]&&readyItem(deck[i]);$('micStart').disabled=busy||!usable||!!micProbe;$('micTest').disabled=busy||!!micProbe;$('micDevice').disabled=busy||!!micProbe;$('refreshMics').disabled=busy||!!micProbe;$('stopMicTest').disabled=!micProbe;$('osDictation').disabled=busy||!!micProbe;$('micStop').disabled=!busy||!!voiceSession?.stopping;$('micCancel').disabled=!busy;$('micStart').classList.toggle('recording',busy);$('micStartLabel').textContent=busy?'Recording…':$('answer').value.trim()?'Continue speaking':'Speak your answer';$('listen').disabled=busy;$('slow').disabled=busy;$('check').disabled=busy;$('skip').disabled=busy;$('answer').readOnly=busy;voiceSettings()}
 $('retrySpeech').onclick=()=>startVoice(true);
@@ -699,6 +701,7 @@ function releaseVoiceMeter(s){clearTimeout(s.meterTimer);clearInterval(s.meterLo
 function clearVoiceTimers(s){clearTimeout(s.timer);clearTimeout(s.restartTimer);clearVoiceWait(s);releaseVoiceMeter(s)}
 function cancelVoice(){$('retrySpeech').hidden=true;stopProbe();if(voiceSession){const old=voiceSession;voiceSession=null;clearVoiceTimers(old);try{old.rec?.abort()}catch(e){}}micButtons()}
 function commitVoiceSegment(s){
+ s.committedLowConfidence=!!s.lowConfidence;
  s.committed=[s.committed,s.final].filter(Boolean).join(' ').trim();
  s.final='';
 }
@@ -707,12 +710,14 @@ function settleVoice(s,grade,message){
  const text=transcript(s);
  // Grade only the browser's primary transcript, never a previous answer alone.
  const fresh=[s.committed,s.final,s.interim].some(part=>part?.trim());
- const automatic=grade && fresh;
+ // A recognizer mismatch is not yet evidence of a knowledge mistake.
+ const automatic=grade && fresh && !message && !s.interim && !s.lowConfidence &&
+   !s.previous.trim() && civGrade(deck[i],text);
  voiceSession=null;clearVoiceTimers(s);try{s.rec?.abort()}catch(e){}
  $('answer').value=text || s.restore || '';micButtons();
  if(automatic){check();return}
  $('retrySpeech').hidden=!$('answer').value.trim();
- $('micStatus').textContent=message||(!fresh?'No new speech was recognized. Try again.':'Recording finished. Review or continue speaking, then check your answer.');
+ $('micStatus').textContent=message||(!fresh?'No new speech was recognized. Try again.':'Review what the microphone heard. Edit, speak again, or check your answer. No grade was saved.');
 }
 function activity(s,now=performance.now()){s.lastActivity=now}
 // Require sustained sound, with an adaptive background floor and hysteresis.
@@ -748,10 +753,15 @@ function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{re
  rec.onresult=e=>{
   if(!active())return;
   const final=[],interim=[];
+  let lowConfidence=false;
   for(const result of Array.from(e.results)){
    const words=result[0]?.transcript.trim();
-   if(words)(result.isFinal?final:interim).push(words);
+   if(words){(result.isFinal?final:interim).push(words);
+    const confidence=result[0]?.confidence;
+    if(result.isFinal && confidence>0 && confidence<.6)lowConfidence=true;
+   }
   }
+  s.lowConfidence=!!s.committedLowConfidence || lowConfidence;
   noteTranscript(s,final.join(' '),interim.join(' '));
   $('answer').value=transcript(s);
   if(!s.stopping)$('micStatus').textContent=s.auto?'Listening… pause to check or keep speaking.':'Listening… click Finish speaking when ready.';
