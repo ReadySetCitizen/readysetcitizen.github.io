@@ -3,7 +3,7 @@
 ## Unreleased — stricter bug-report spam protection
 
 - Limit accepted reports to one per rolling two minutes per Cloudflare-observed IP, retaining the 20-per-day cap and ten-minute normalized duplicate protection. Preserve the transactional hashed ledger and existing private inbox; no new migration or secret needed.
-- Clarify the retry message while preserving unsent drafts. Cover the cooldown boundary, different messages, duplicate expiry, independent IPs, rollback, daily cap and admin deletion. Production deployment and live acceptance still require verification.
+- Clarify the retry message while preserving unsent drafts. Cover the cooldown boundary, different messages, duplicate expiry, independent IPs, rollback, daily cap and admin deletion. PR #29 passed Worker and Chromium checks (run 50225722890), Pages deployed (50225875577), and Worker e2da8f6d handled 100% of traffic. Live accepted report, immediate rejection and matching D1 ledger were confirmed; elapsed cooldown, duplicate and daily boundaries were verified offline.
 
 ## Unreleased — grouped mistake notebook and quiet pause
 
