@@ -45,15 +45,25 @@ assert.equal((await call({data:{...valid,message:'  SYNTHETIC   TEST ONLY  '}}))
 assert.equal(count('bug_reports'),1);
 assert.equal((await call({ip:'192.0.2.2'})).status,201);
 const send=(message,ip='192.0.2.1')=>call({ip,data:{...valid,message}});
+// Different messages from the same IP must also respect the two-minute cooldown.
+const limited=await send('Second report');
+assert.equal(limited.status,429);
+assert.equal(limited.headers.get('Retry-After'),'120');
+assert.equal(count('bug_reports'),2);
+assert.equal(count('bug_report_limits'),2);
+now+=119999;
+assert.equal((await send('Second report')).status,429);
+now+=1;
 assert.equal((await send('Second report')).status,201);
-assert.equal((await send('Third report')).status,201);
-assert.equal((await send('Fourth report')).status,429);
-now+=60001;
-assert.equal((await send('Fourth report')).status,201);
-now+=600001;
+// The duplicate window is longer than the cooldown and normalizes case/whitespace.
+now+=120000;
+assert.equal((await send('  SYNTHETIC   TEST ONLY  ')).status,429);
+now+=359999;
+assert.equal((await send(valid.message)).status,429);
+now+=1;
 assert.equal((await send(valid.message)).status,201);
-for(let i=0;i<15;i++){now+=60001;assert.equal((await send('Daily test '+i)).status,201);}
-now+=60001;
+for(let i=0;i<17;i++){now+=120000;assert.equal((await send('Daily test '+i)).status,201);}
+now+=120000;
 assert.equal((await send('Over daily limit')).status,429);
 assert.equal(count('bug_report_limits'),21);
 const ledger=db.prepare('SELECT * FROM bug_report_limits').all();
@@ -69,5 +79,6 @@ assert.equal(count('bug_reports'),22);
 // Deleting a report in the admin UI does not bypass the quota ledger.
 db.exec("DELETE FROM bug_reports WHERE message='After expiry'");
 assert.equal((await send('After expiry')).status,429);
+assert.equal((await send('Different report after admin deletion')).status,429);
 Date.now=realNow;db.close();
 console.log('Worker validation, transactional SQLite quotas, duplicates, expiry, rollback, privacy and migration passed.');

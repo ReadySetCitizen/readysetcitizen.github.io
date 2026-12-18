@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased — stricter bug-report spam protection
+
+- Limit accepted reports to one per rolling two minutes per Cloudflare-observed IP, retaining the 20-per-day cap and ten-minute normalized duplicate protection. Preserve the transactional hashed ledger and existing private inbox; no new migration or secret needed.
+- Clarify the retry message while preserving unsent drafts. Cover the cooldown boundary, different messages, duplicate expiry, independent IPs, rollback, daily cap and admin deletion. Production deployment and live acceptance still require verification.
+
 ## Unreleased — grouped mistake notebook and quiet pause
 
 - Default microphone Auto-check Quiet pause to 2 seconds; retain 1, 4, 5 and 8 seconds, remove 12 seconds, and map legacy saved 12-second settings to 8 seconds while retaining supported explicit preferences.
