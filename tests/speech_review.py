@@ -17,6 +17,18 @@ with sync_playwright() as pw:
     p.goto('https://study.test/')
     p.click('#welcomeContinue')
     p.evaluate("()=>{changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);selectDistrict('39');saveSetup()}")
+    assert p.input_value('#voicePause')=='2'
+    assert p.locator('#voicePause option').evaluate_all("els=>els.map(e=>e.value)")==['1','2','4','5','8']
+    # Preserve supported explicit preferences, including disabled auto-check;
+    # migrate a removed twelve-second selection to the nearest supported pause.
+    for old,expected in [('5','5'),('8','8'),('12','8')]:
+        p.evaluate("pause=>localStorage.setItem('citizenship-auto-voice-v1',JSON.stringify({auto:false,pause}))",old)
+        p.reload()
+        assert p.input_value('#voicePause')==expected and p.is_disabled('#voicePause')
+        assert not p.is_checked('#autoVoiceCheck')
+    p.evaluate("localStorage.removeItem('citizenship-auto-voice-v1')")
+    p.reload()
+    assert p.input_value('#voicePause')=='2' and p.is_checked('#autoVoiceCheck')
     # Manual fixture sessions avoid real microphone monitoring; feed actual recognition callbacks.
     def begin(q,previous=''):
         p.evaluate("""([q,previous])=>{
@@ -139,6 +151,7 @@ with sync_playwright() as pw:
     p.click('#micCancel')
     assert p.input_value('#answer')=='twenty heaven' and p.evaluate('testTrack.stopped')
     p.click('#micStart')
+    assert p.evaluate('voiceSession.pause===2000')
     result([[True,[['and liberty',.98]]]])
     p.click('#micStop')
     assert p.input_value('#answer')=='twenty heaven and liberty'
