@@ -222,7 +222,8 @@ body button:is(.primary,.listen-btn):enabled:hover{filter:brightness(1.2)}
 .home-actions :is(a,button){display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:650;font-size:14px;color:var(--ink);border:1px solid var(--line);background:var(--paper)}
 .home-actions a:first-child{color:white;background:var(--navy)}
 .home-actions :is(a,button):hover{border-color:var(--blue)}
-.exam-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:0}
+/* Reserve space for two 7px pulse offsets plus up to 3px outlines, with a visible gap. */
+.exam-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:26px;margin-bottom:0}
 .exam-guide>button{display:block;text-align:left;background:var(--soft);color:var(--ink);padding:20px;border:1px solid var(--line);border-radius:13px;font-size:14px;min-width:0;white-space:normal;line-height:1.5}
 .exam-guide>button:hover,.exam-guide>button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}.exam-guide>button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.exam-guide .choose-label{display:block;margin-top:12px;color:var(--blue);font-weight:700}.setup-box{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;background:var(--paper)}.setup-box p{margin:5px 0 12px}.setup-actions{margin:14px 0}.setup-actions button{white-space:normal}.setup-error{color:var(--ink);font-weight:600}.setup-box [role=status]{min-height:1.2em}
 .exam-guide strong{display:block;font-size:20px;margin-bottom:5px}.exam-date,.exam-facts{display:block}.exam-facts{margin-top:8px;color:var(--muted);font-size:13px}.exam-guide .choose-label{margin-top:14px}
