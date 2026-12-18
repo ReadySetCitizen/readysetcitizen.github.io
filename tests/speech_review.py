@@ -59,7 +59,12 @@ with sync_playwright() as pw:
         result(parts)
         # Exercise the real quiet countdown, without clicking Check or Finish.
         p.evaluate("()=>{voiceSession.pause=180;runQuietClock(voiceSession)}")
-        p.wait_for_function('checked && !voiceSession',timeout=3000)
+        p.wait_for_function('!voiceSession',timeout=3000)
+        uncertain=not ok or bool(previous) or any(not final or (variants[0][1]>0 and variants[0][1]<.6) for final,variants in parts)
+        if uncertain:
+            assert not p.evaluate('checked') and attempts()==before
+            assert 'No grade was saved' in p.inner_text('#micStatus')
+            p.click('#check')
         assert p.evaluate('lastOK') == ok and attempts()==before+1
         p.evaluate('()=>{recognizer.onend();recognizer.onresult({results:[]})}')
         assert attempts()==before+1
@@ -100,13 +105,38 @@ with sync_playwright() as pw:
     # Some browsers end the session while the last words are still provisional.
     begin('c7');result([[False,[['twenty seven',0]]]])
     p.evaluate("()=>{voiceSession.pause=180;recognizer.onend()}")
-    p.wait_for_function('checked && lastOK',timeout=3000)
+    p.wait_for_function('!voiceSession',timeout=3000)
+    assert not p.evaluate('checked') and attempts()==before
+    p.click('#check')
+    assert p.evaluate('checked && lastOK')
     assert attempts()==before+1
     # A quiet, low-confidence answer must not leave the timer at zero.
     before=attempts();begin('c7');result([[True,[['twenty seven',.5]]]])
     p.evaluate("()=>{voiceSession.pause=180;runQuietClock(voiceSession)}")
-    p.wait_for_function('checked && lastOK',timeout=3000)
+    p.wait_for_function('!voiceSession',timeout=3000)
+    assert not p.evaluate('checked') and attempts()==before
+    p.click('#check')
+    assert p.evaluate('checked && lastOK')
     assert attempts()==before+1
+    # A low-confidence finalized segment stays uncertain across browser restarts.
+    before=attempts();begin('c9');result([[True,[['life',.3]]]])
+    p.evaluate("()=>{recognizer.onend();clearTimeout(voiceSession.restartTimer);openRecognition(voiceSession)}")
+    result([[True,[['and liberty',.95]]]]);finish()
+    assert not p.evaluate('checked || voiceSession') and attempts()==before
+    assert p.input_value('#answer')=='life and liberty'
+    # Web Speech sends cumulative result arrays; repeated callbacks must replace,
+    # rather than append, finalized words. Genuine repeated numbers stay visible.
+    for text in ['two two','9 9','6 6','four four','to to','99','445']:
+        before=attempts();begin('c7')
+        result([[True,[[text,.99]]]]);result([[True,[[text,.99]]]])
+        assert p.input_value('#answer')==text
+        finish()
+        assert not p.evaluate('checked || voiceSession') and attempts()==before
+    # Revisions of a provisional transcript replace it, never duplicate it.
+    begin('c7');result([[False,[['twenty',0]]]])
+    result([[True,[['twenty seven',.95]]]])
+    finish()
+    assert p.evaluate('checked && lastOK')
     # Cancel and late callbacks cannot write progress.
     before=attempts();begin('c7');result([[True,[['twenty seven',.95]]]])
     assert p.locator('#micCancel').is_enabled()

@@ -1,11 +1,17 @@
 # Changes
 
+## Unreleased — speech grading safety
+
+- Keep mismatched, provisional, low-confidence and continued speech editable without saving a knowledge mistake. Clear finalized primary matches still auto-check; explicit Check and manual overrides remain available. Retain uncertainty across recognizer restarts and preserve transcripts without answer-based substitutions.
+- Reject contradictory colony counts in both exams. Add candidate-question fixtures for all 22 owner reports and regression checks for cumulative events, repeated numbers, confidence, restarts and progress. Real acoustic/engine benchmarks remain open.
+
+
 ## Unreleased — stricter bug-report spam protection
 
 - Limit accepted reports to one per rolling two minutes per Cloudflare-observed IP, retaining the 20-per-day cap and ten-minute normalized duplicate protection. Preserve the transactional hashed ledger and existing private inbox; no new migration or secret needed.
 - Clarify the retry message while preserving unsent drafts. Cover the cooldown boundary, different messages, duplicate expiry, independent IPs, rollback, daily cap and admin deletion. PR #29 passed Worker and Chromium checks (run 50225722890), Pages deployed (50225875577), and Worker e2da8f6d handled 100% of traffic. Live accepted report, immediate rejection and matching D1 ledger were confirmed; elapsed cooldown, duplicate and daily boundaries were verified offline.
 
-## Unreleased — grouped mistake notebook and quiet pause
+## Merged in PR #28 — grouped mistake notebook and quiet pause
 
 - Default microphone Auto-check Quiet pause to 2 seconds; retain 1, 4, 5 and 8 seconds, remove 12 seconds, and map legacy saved 12-second settings to 8 seconds while retaining supported explicit preferences.
 - Replace the mistake notebook summary, status and sort controls with independently expandable Needs review and Corrected groups. Keep category/search, sort each group by historical accuracy then mistakes and stable ID, color accuracy red/amber/green, and show compact expandable question rows with attempt history, practice, selection and removal.

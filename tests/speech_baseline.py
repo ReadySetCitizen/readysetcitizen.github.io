@@ -16,6 +16,12 @@ CASES = [
     ("c6", "Not freedom of speech.", False),
     ("c6", "Freedom of peach.", None),
     ("c6", "It is a freedom.", None),
+    ("c96", "40 Freddy original colonies", False),
+    ("c221", "40 Freddy original colonies", False),
+    ("c96", "There were 13 original colonies", True),
+    ("c221", "There were thirteen original colonies", True),
+    ("c82", "Broadway to", False),
+    ("c82", "World War II", True),
     ("c7", "Twenty-seven", True),
     ("c7", "Twenty-eight", False),
     ("c9", "Life and liberty", True),
@@ -60,7 +66,7 @@ def main():
             voiceSession={question:deck[i].id,previous:'',committed:'',final:'uncertain text',
                           interim:''};
             settleVoice(voiceSession,true);
-            if(!checked || lastOK || voiceSession || records[deck[i].id]?.attempts!==1 ||
+            if(checked || voiceSession || records[deck[i].id]?.attempts ||
                $('voiceCorrections') || $('heardChoices')) throw Error('Unexpected grading');
         }""")
         browser.close()

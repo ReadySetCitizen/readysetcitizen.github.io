@@ -6,6 +6,23 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 PROFILE = json.loads('''{"20":["Alex Padilla","Adam Schiff"],"23":["Mark Takano"],"28":["Donald Trump"],"29":["JD Vance"],"39":["9"],"40":["John Roberts"],"43":["Gavin Newsom"],"44":["Sacramento"],"46":["Republican Party"],"47":["Mike Johnson"]}''')
 CASES = json.loads('''[["c24","the people of the state",true],["c131","the people of the state",true],["c131","everyone in their state",true],["c133","everyone in their district",true],["c131","people of another state",false],["c133","people of the entire country",false],["c49","vote for federal election",true],["c50","voting for a federal election",true],["c50","vote in a local election",false],["c50","do not vote in a federal election",false],["c7","I think there are twenty seven amendments",true],["c7","twenty seven (28)",false],["c107","27 amendments",true],["c107","twenty seven or twenty eight",false],["c107","twenty-seven (27)",true],["c19","six year term",true],["c122","a term of six years",true],["c122","five years",false],["c53","do important work for the nation",true],["c51","freedom of speech and freedom of religion are illegal",false],["c165","right to speak freely, right to practice any religion, freedom of assembly",true],["c165","free speech and freedom of speech and religion",false],["c167","follow the laws and support the Constitution",true],["c167","follow the laws and obey the laws",false],["c64","West Virginia, New York, Massachusetts",false],["c181","West Virginia, New York, Massachusetts, Maryland, Delaware",false],["c64","Virginia, New York, Massachusetts",true],["c181","Virginia, New York, Massachusetts, Maryland, Delaware",true],["c36","secretary of defense and secretary of defence",false],["c148","Secretary of War and Secretary of Defense",false],["c148","Secretary of Defense and Attorney General",true],["c20","Senator Padilla",true],["c123","I think it is Alex Padilla",true],["c123","Wrong Padilla",false],["c23","Mark Takano",true],["c129","Representative Takano",true],["c129","John Takano",false],["c28","President Donald Trump",true],["c138","wrong Trump",false],["c139","J. D. Vance",true],["c139","John Vance",false],["c40","Chief Justice John Roberts",true],["c157","Jane Roberts",false],["c45","Democratic and Republican",true],["c45","Democratic, Democratic",false],["c81","Japan, Germany, Japan",false],["c116","legislative, executive, legislative",false],["c119","senate, senate",false],["c165","freedom of speech, religion and assembly",true]]''')
+# Owner reports are transcript-only. Question IDs below are candidate mappings,
+# exercised in both banks where an equivalent question exists, never acoustic labels.
+REPORTS = [
+ ('Broadway to', ['c82']), ('Mexicano', ['c23','c129']),
+ ('two two', ['c22','c125','c127']), ('chicken balances', ['c14','c115']),
+ ('9 9', ['c39','c153']), ('just diploma', ['c68','c185']),
+ ('definition', ['c43','c159']), ('Gavin Nissan', ['c43','c159']),
+ ('6 6', ['c19','c122']), ('to send it in the house', ['c17','c119']),
+ ('Freda slaves', ['c75','c194']), ('Katie Vance', ['c29','c139']),
+ ('to to', ['c22','c125']), ('445', ['c21','c124']),
+ ('I changed to the Constitution', ['c4']), ('99', ['c39','c153']),
+ ('40 Freddy original colonies', ['c96','c221']),
+ ('chicken balances', ['c14','c115']), ('four four', ['c26','c136']),
+ ('Americano', ['c23','c129']), ('review loss', ['c37','c150']),
+ ('547 rights', ['c85','c213']),
+]
+CASES += [[qid,text,False] for text,ids in REPORTS for qid in ids]
 source=Path('index.html').read_text(encoding='utf-8').replace('<head>', '<head><meta name="static-site">')
 with sync_playwright() as pw:
     b=pw.chromium.launch()
