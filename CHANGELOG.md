@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased — simpler setup spotlight
+
+- Remove the setup tip bar, coaching text and hide/show toggle; keep the filing date as ordinary page copy.
+- Gently dim the surrounding screen outside the active setup control or choices; the spotlight does not intercept clicks or keyboard input, updates on scrolling and resize, respects the existing reduced-motion pulse, and disappears once setup completes.
+- Add Chromium checks for spotlight geometry, pointer transparency, both themes, mobile widths, and manual dropdown selection. Live-device verification remains pending.
+
 - Record the owner's standing approval to merge tested ReadySetCitizen changes into main without separate confirmation, with the existing cost, privacy and destructive-change safeguards. Documentation only.
 
 ## Merged — setup guidance and ZIP Enter

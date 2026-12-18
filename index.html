@@ -275,12 +275,10 @@ body[data-page=homePanel] .side-nav>:not(nav),body[data-page=homePanel] .header-
 </style>
 <style>
 #retrySpeech{margin:10px 0;min-height:44px}
-/* Setup coaching remains in the normal page flow and never blocks controls. */
-.setup-guide{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
-.setup-guide p{flex:1;min-width:min(100%,180px);margin:0;font-size:14px;line-height:1.5}
-#settingsPanel .setup-guide p{margin:0}
-.setup-guide button{min-height:44px;padding:7px 11px;font-size:13px}
-.setup-guide[hidden],.setup-guide p[hidden]{display:none!important}
+/* A non-interactive spotlight dims the surrounding page, not the next control. */
+.setup-spotlight{position:fixed;z-index:900;pointer-events:none;border-radius:10px;box-shadow:0 0 0 200vmax rgba(15,23,42,.11)}
+:root[data-theme=dark] .setup-spotlight{box-shadow:0 0 0 200vmax rgba(0,0,0,.17)}
+.setup-spotlight[hidden]{display:none!important}
 .setup-target{outline:2px solid var(--blue);outline-offset:3px}
 .setup-target:focus-visible{outline-width:3px;outline-offset:4px}
 .setup-pulse{animation:setupAttention .75s ease-out}
@@ -310,8 +308,7 @@ body[data-page=homePanel] .side-nav>:not(nav),body[data-page=homePanel] .header-
 <div id="homeSetup">
 <ol class="setup-steps" aria-label="Setup progress"><li aria-current="step"><span>1</span> Choose test</li><li><span>2</span> Confirm location</li></ol>
 <h2 id="examChooser" tabindex="-1">Choose your civics test</h2>
-<p>When did you file Form N-400?</p>
-<div id="homeGuide" class="setup-guide" hidden><p id="homeGuideMessage" role="status" aria-live="polite"></p><button id="homeGuideToggle" type="button">Hide tips</button></div>
+<p>Choose the test that matches when you filed Form N-400.</p>
 <div class="exam-guide">
 <button type="button" data-exam="2008" aria-pressed="false"><strong>2008 test</strong><span class="exam-date">Before October 20, 2025</span><span class="exam-facts">100 questions · Pass 6 of 10</span><span class="choose-label">Choose 2008 <span aria-hidden="true">→</span></span></button>
 <button type="button" data-exam="2025" aria-pressed="false"><strong>2025 test</strong><span class="exam-date">On or after October 20, 2025</span><span class="exam-facts">128 questions · Pass 12 of 20</span><span class="choose-label">Choose 2025 <span aria-hidden="true">→</span></span></button>
@@ -893,56 +890,82 @@ function setupReady(){
  const p=civicProfile, z=$('profileZip').value.trim();
  return explicitExam&&setupRecord?.exam===examVersion&&/^[0-9]{5}$/.test(z)&&p.zip===z&&setupRecord.zip===z&&setupRecord.state===p.state&&setupRecord.district===p.district&&validDistrict(p.state,p.district);
 }
-let changingExam=false, setupTipsHidden=false, setupGuideNodes=[];
-try{setupTipsHidden=localStorage.getItem('readysetcitizen-setup-tips-v1')==='off'}catch(e){}
-function syncSetupGuide(){
- if(!$('settingsGuide'))return;
- const page=document.body.dataset.page, ready=setupReady();
- const onHome=!ready&&page==='homePanel', onSettings=!ready&&page==='settingsPanel';
- $('homeGuide').hidden=!onHome;$('settingsGuide').hidden=!onSettings;
- let nodes=[], message='', prefix=onHome?'home':'settings';
- if(onHome){nodes=[...document.querySelectorAll('#homeSetup [data-exam]')];message='Choose the test that matches your N-400 filing date.'}
- if(onSettings){
-  const z=$('profileZip').value.trim();
-  if(!explicitExam){nodes=[$('setupChangeTest')];message='Choose your civics test first.'}
-  else if(!/^[0-9]{5}$/.test(z)){nodes=[$('profileZip')];message='Enter your five-digit home ZIP code.'}
-  else if($('lookupZip').disabled){message='Finding possible districts… You can also choose your location manually.'}
-  else if(zipMatches.length&&!$('zipChoices').hidden){nodes=[$('zipChoices')];message='Select your correct district. Check House.gov if you are unsure.'}
-  else if(!setupManual){nodes=[$('lookupZip')];message='Find your district (or press Enter). You can also select your location manually.'}
-  else if(!stateData[civicProfile.state]){nodes=[$('profileStateTrigger')||$('profileState')];message='Select your state.'}
-  else if(!validDistrict(civicProfile.state,civicProfile.district)){nodes=[$('profileDistrictTrigger')||$('profileDistrict')];message='Select your congressional district.'}
-  else{nodes=[$('saveSetup')];message='Confirm your location, then save and start practicing.'}
- }
- if(setupTipsHidden||(!onHome&&!onSettings))nodes=[];
- for(const node of setupGuideNodes)if(!nodes.includes(node))node.classList.remove('setup-target','setup-pulse');
- setupGuideNodes=nodes.filter(Boolean);
- for(const node of setupGuideNodes)node.classList.add('setup-target');
- if(onHome||onSettings){
-  const label=$(prefix+'GuideMessage'),toggle=$(prefix+'GuideToggle');
-  label.hidden=setupTipsHidden;
-  if(label.textContent!==message)label.textContent=message;
-  toggle.textContent=setupTipsHidden?'Show setup tips':'Hide tips';
-  toggle.setAttribute('aria-expanded',String(!setupTipsHidden));
-  toggle.setAttribute('aria-controls',label.id);
- }
+let changingExam=false, setupGuideNodes=[], setupSpotlightFrame=0, setupSpotlightObserver=null;
+function renderSetupSpotlight(){
+ setupSpotlightFrame=0;
+ const shade=$('setupSpotlight');
+ if(!shade)return;
+ const w=innerWidth,h=innerHeight,pad=10;
+ // Filter off-screen targets instead of dimming the whole viewport with no visible opening.
+ const rects=setupGuideNodes.map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.right>0&&r.bottom>0&&r.left<w&&r.top<h);
+ if(!rects.length){shade.hidden=true;return}
+ const left=Math.max(0,Math.min(...rects.map(r=>r.left))-pad);
+ const top=Math.max(0,Math.min(...rects.map(r=>r.top))-pad);
+ const right=Math.min(w,Math.max(...rects.map(r=>r.right))+pad);
+ const bottom=Math.min(h,Math.max(...rects.map(r=>r.bottom))+pad);
+ Object.assign(shade.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+ shade.hidden=false;
 }
-function pulseSetupGuide(){
+function scheduleSetupSpotlight(){
+ if(!setupSpotlightFrame)setupSpotlightFrame=requestAnimationFrame(renderSetupSpotlight);
+}
+function syncSetupGuide(){
+ const shade=$('setupSpotlight');
+ if(!shade)return;
+ const page=document.body.dataset.page, ready=setupReady();
+ let nodes=[];
+ if(!ready&&page==='homePanel')nodes=[...document.querySelectorAll('#homeSetup [data-exam]')];
+ if(!ready&&page==='settingsPanel'){
+  const z=$('profileZip').value.trim();
+  if(!explicitExam)nodes=[$('setupChangeTest')];
+  else if(!/^[0-9]{5}$/.test(z))nodes=[$('profileZip')];
+  else if($('lookupZip').disabled)nodes=[];
+  else if(zipMatches.length&&!$('zipChoices').hidden)nodes=[$('zipChoices')];
+  else if(!setupManual)nodes=[$('lookupZip')];
+  else if(!stateData[civicProfile.state])nodes=[$('profileStateTrigger')||$('profileState')];
+  else if(!validDistrict(civicProfile.state,civicProfile.district))nodes=[$('profileDistrictTrigger')||$('profileDistrict')];
+  else nodes=[$('saveSetup')];
+ }
+ nodes=nodes.filter(Boolean);
+ for(const node of setupGuideNodes)if(!nodes.includes(node)){
+  node.classList.remove('setup-target','setup-pulse');
+  setupSpotlightObserver?.unobserve(node);
+ }
+ for(const node of nodes){
+  node.classList.add('setup-target');
+  if(!setupGuideNodes.includes(node))setupSpotlightObserver?.observe(node);
+ }
+ setupGuideNodes=nodes;
+ if(!nodes.length)shade.hidden=true;
+ scheduleSetupSpotlight();
+}
+function pulseSetupGuide(reveal=false){
  syncSetupGuide();
+ if(reveal&&setupGuideNodes.length){
+  const target=setupGuideNodes[0],r=target.getBoundingClientRect();
+  if(r.bottom<=0||r.top>=innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
+ }
  for(const node of setupGuideNodes){
   node.classList.remove('setup-pulse');
   void node.offsetWidth;
   node.classList.add('setup-pulse');
  }
+ scheduleSetupSpotlight();
 }
 function initSetupGuide(){
- for(const prefix of ['home','settings'])$(prefix+'GuideToggle').onclick=()=>{
-  setupTipsHidden=!setupTipsHidden;
-  try{localStorage.setItem('readysetcitizen-setup-tips-v1',setupTipsHidden?'off':'on')}catch(e){}
-  syncSetupGuide();
- };
+ const shade=el('div','setup-spotlight');shade.id='setupSpotlight';shade.hidden=true;
+ shade.setAttribute('aria-hidden','true');document.body.append(shade);
+ if('ResizeObserver' in window){
+  setupSpotlightObserver=new ResizeObserver(scheduleSetupSpotlight);
+  setupSpotlightObserver.observe(document.body);
+ }
+ window.addEventListener('resize',scheduleSetupSpotlight,{passive:true});
+ document.addEventListener('scroll',scheduleSetupSpotlight,{capture:true,passive:true});
+ window.visualViewport?.addEventListener('resize',scheduleSetupSpotlight,{passive:true});
+ window.visualViewport?.addEventListener('scroll',scheduleSetupSpotlight,{passive:true});
  document.addEventListener('click',e=>{
-  if(setupReady()||setupTipsHidden||!e.target.closest('#homePanel,#settingsPanel'))return;
-  if(e.target.closest('a,button,input,select,textarea,label,summary,.setup-guide'))return;
+  if(setupReady()||!e.target.closest('#homePanel,#settingsPanel'))return;
+  if(e.target.closest('a,button,input,select,textarea,label,summary'))return;
   pulseSetupGuide();
  });
  syncSetupGuide();
@@ -994,12 +1017,12 @@ function saveSetup(){
  if(!saved){$('saveStatus').textContent='Setup could not be saved. You may need to configure again after closing this page.';const msg=el('p','muted','Setup is valid for this session only; browser storage is unavailable.');msg.setAttribute('role','status');$('practicePanel').prepend(msg);}
 }
 let currentPage='practicePanel';
-function showPage(page){if(!['homePanel','settingsPanel','aboutPanel'].includes(page)&&!setupReady()){const target=explicitExam?'settingsPanel':'homePanel';if(location.hash!=='#'+target)history.replaceState(null,'','#'+target);showPage(target);const focus=explicitExam?$('setupIntro'):$('examChooser');focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});pulseSetupGuide();return target}if(currentPage!==page){
+function showPage(page){if(!['homePanel','settingsPanel','aboutPanel'].includes(page)&&!setupReady()){const target=explicitExam?'settingsPanel':'homePanel';if(location.hash!=='#'+target)history.replaceState(null,'','#'+target);showPage(target);const focus=explicitExam?$('setupIntro'):$('examChooser');focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});pulseSetupGuide(true);return target}if(currentPage!==page){
   stopPlayback();cancelVoice();
   if((location.hash.slice(1)||'homePanel')!==page)history.pushState(null,'','#'+page)}currentPage=page;document.body.dataset.page=page;syncSetup();if(page==='practicePanel'&&!done&&!checked&&deck[i]&&kind()==='c'&&$('unavailableAnswer').hidden!==readyItem(deck[i]))render();document.querySelector('.study-layout').hidden=page!=='practicePanel';for(const id of ['homePanel','progressPanel','questionsPanel','notebook','aboutPanel','settingsPanel'])$(id).hidden=id!==page;document.querySelectorAll('.side-nav [data-nav]').forEach(a=>{if(a.dataset.nav===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'instant'});return page;}
 function updateVersionLabels(){const n=banks.c.length;const modeSelect=$('mode');for(const [v,t] of Object.entries({civics:`Civics · all ${n} questions`,cexam:`Civics · mock exam (${examLimit()} max)`,cm:'Civics · missed only',all:'Writing · all 40',exam:'Writing · mock exam',wm:'Writing · missed only',read:'Reading · all 20',rm:'Reading · missed only'}))modeSelect.querySelector(`option[value="${v}"]`).textContent=t;$('examVersion').value=explicitExam?String(examVersion):'';$('examRule').textContent=`${passLimit()} of ${examLimit()} to pass`;$('libraryTabs').querySelector('[data-library="c"] span').textContent=n;document.querySelector('[data-nav="questionsPanel"] .nav-count').textContent=n+60;document.querySelector('#questionsPanel .practice-tag').textContent=`${n+60} items`;renderProfile();setLibraryKind(libraryKind);dashboard()}
 function changeVersion(v){const n=Number(v);if(n!==2008&&n!==2025)return;const changed=n!==examVersion||!explicitExam;if(!changed){syncSetup();return}stopPlayback();cancelVoice();invalidateSetup();explicitExam=true;examVersion=n;try{localStorage.setItem(setupExamKey,String(n))}catch(e){}banks.c=examVersion===2025?civics2025:oldCivics;try{localStorage.setItem('citizenship-exam-version',String(examVersion))}catch(e){}nbSelection.clear();nbOpen.clear();nbPage=0;applyCivicProfile();updateVersionLabels();syncSetup();if(currentPage!=='homePanel'&&currentPage!=='settingsPanel'&&currentPage!=='aboutPanel')guideSetup()}
-function simplifyWorkspace(){const workspace=document.querySelector('.workspace');workspace.append($('progressPanel'));const settings=el('section');settings.id='settingsPanel';const intro=el('div','setup-box');intro.innerHTML='<ol id="locationSteps" class="setup-steps" aria-label="Setup progress"><li id="locationStepOne"><span>✓</span> Choose test</li><li aria-current="step"><span>2</span> Confirm location</li></ol><div class="setup-title-row"><h2 id="locationTitle" class="view-title">Confirm your location</h2><a href="#homePanel" data-nav="homePanel" id="setupBack">← Back</a></div><p id="setupIntro" tabindex="-1">Enter your location for state-specific civics answers.</p><div id="settingsGuide" class="setup-guide" hidden><p id="settingsGuideMessage" role="status" aria-live="polite"></p><button id="settingsGuideToggle" type="button">Hide tips</button></div><div class="selected-test"><span id="selectedTestText"></span><a href="#homePanel" data-nav="homePanel" id="setupChangeTest">Change</a></div>';settings.append(intro,$('libraryProfile'));workspace.append(settings);const nav=document.querySelector('.side-nav nav'),a=el('a');a.href='#settingsPanel';a.dataset.nav='settingsPanel';a.append(el('span','nav-icon','⚙'),document.createTextNode('Settings'));nav.insertBefore(a,nav.lastElementChild);const sel=el('select');sel.id='examVersion';sel.setAttribute('aria-label','Civics test version');const choose=new Option('Choose civics test','');choose.disabled=true;sel.append(choose,new Option('2008 · 100 questions','2008'),new Option('2025 · 128 questions','2025'));const switcher=el('div','exam-switch');switcher.append(sel);document.querySelector('.header-tools').prepend(switcher);const meta=el('div','exam-meta');meta.id='examRule';document.querySelector('.practice-top>div').append(meta);document.querySelector('.workspace-heading').textContent='Practice';$('restart').textContent='New session';$('answerLabel').textContent='Your answer';$('libraryIntro').textContent='';document.querySelector('#questionsPanel > p.muted')?.remove();document.querySelector('#notebook > p.muted')?.remove();document.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+function simplifyWorkspace(){const workspace=document.querySelector('.workspace');workspace.append($('progressPanel'));const settings=el('section');settings.id='settingsPanel';const intro=el('div','setup-box');intro.innerHTML='<ol id="locationSteps" class="setup-steps" aria-label="Setup progress"><li id="locationStepOne"><span>✓</span> Choose test</li><li aria-current="step"><span>2</span> Confirm location</li></ol><div class="setup-title-row"><h2 id="locationTitle" class="view-title">Confirm your location</h2><a href="#homePanel" data-nav="homePanel" id="setupBack">← Back</a></div><p id="setupIntro" tabindex="-1">Enter your location for state-specific civics answers.</p><div class="selected-test"><span id="selectedTestText"></span><a href="#homePanel" data-nav="homePanel" id="setupChangeTest">Change</a></div>';settings.append(intro,$('libraryProfile'));workspace.append(settings);const nav=document.querySelector('.side-nav nav'),a=el('a');a.href='#settingsPanel';a.dataset.nav='settingsPanel';a.append(el('span','nav-icon','⚙'),document.createTextNode('Settings'));nav.insertBefore(a,nav.lastElementChild);const sel=el('select');sel.id='examVersion';sel.setAttribute('aria-label','Civics test version');const choose=new Option('Choose civics test','');choose.disabled=true;sel.append(choose,new Option('2008 · 100 questions','2008'),new Option('2025 · 128 questions','2025'));const switcher=el('div','exam-switch');switcher.append(sel);document.querySelector('.header-tools').prepend(switcher);const meta=el('div','exam-meta');meta.id='examRule';document.querySelector('.practice-top>div').append(meta);document.querySelector('.workspace-heading').textContent='Practice';$('restart').textContent='New session';$('answerLabel').textContent='Your answer';$('libraryIntro').textContent='';document.querySelector('#questionsPanel > p.muted')?.remove();document.querySelector('#notebook > p.muted')?.remove();document.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
 e.preventDefault();
 if(location.hash!=='#'+a.dataset.nav)history.pushState(null,'',a.getAttribute('href'));
 const shown=showPage(a.dataset.nav);
