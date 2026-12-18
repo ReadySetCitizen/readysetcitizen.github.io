@@ -109,5 +109,96 @@ with sync_playwright() as pw:
         assert p.is_visible('#practicePanel') and p.evaluate('setupReady()')
         if deny:assert 'session only' in p.inner_text('#practicePanel')
         p.close()
+    # Visual coaching and ZIP form keyboard equivalence (both hosted/local paths).
+    for year,local in [(2008,False),(2025,True)]:
+        p=prepare(b,local=local); errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+        p.emulate_media(reduced_motion='reduce')
+        p.goto(origin);p.click('#welcomeContinue')
+        assert p.locator('#homeSetup [data-exam].setup-target').count()==2
+        p.click('nav [data-nav=practicePanel]')
+        assert p.locator('#homeSetup [data-exam].setup-pulse').count()==2
+        assert p.locator('[data-exam="2008"]').evaluate("e=>getComputedStyle(e).animationName")=='none'
+        p.click('#homeGuideToggle');assert p.locator('.setup-target').count()==0
+        p.reload();assert p.locator('.setup-target').count()==0
+        p.click('#homeGuideToggle');assert p.locator('#homeSetup [data-exam].setup-target').count()==2
+        p.click(f'[data-exam="{year}"]')
+        assert p.locator('#profileZip.setup-target').count()==1
+        p.click('nav [data-nav=aboutPanel]');assert p.is_visible('#aboutPanel')
+        p.click('nav [data-nav=settingsPanel]');assert p.is_visible('#settingsPanel')
+        p.fill('#profileZip','123');p.locator('#profileZip').press('Enter')
+        assert 'five' in p.inner_text('#zipStatus')
+        p.fill('#profileZip','99501' if local else '01001')
+        assert p.locator('#lookupZip.setup-target').count()==1
+        # A held Enter during delayed lookup or composing text must not launch another request.
+        p.evaluate("""() => {
+            window.lookupCalls=0;
+            const original=zipCandidates;
+            zipCandidates=async (z,signal)=>{
+                window.lookupCalls++;
+                await new Promise(resolve=>window.finishLookup=resolve);
+                return original(z,signal);
+            };
+        }""")
+        p.locator('#profileZip').dispatch_event('keydown',{'key':'Enter','isComposing':True,'cancelable':True})
+        assert p.evaluate('window.lookupCalls')==0
+        p.locator('#profileZip').press('Enter')
+        assert p.evaluate('window.lookupCalls')==1
+        p.locator('#profileZip').dispatch_event('keydown',{'key':'Enter','repeat':True,'cancelable':True})
+        p.locator('#profileZip').press('Enter')
+        assert p.evaluate('window.lookupCalls')==1
+        assert p.is_disabled('#lookupZip') and 'Looking up' in p.inner_text('#zipStatus')
+        p.evaluate('window.finishLookup()')
+        p.wait_for_selector('#zipChoices button')
+        assert p.locator('#zipChoices.setup-target').count()==1
+        assert p.input_value('#profileState')=='' and not p.evaluate('setupReady()')
+        p.locator('#zipChoices button').first.click()
+        assert p.locator('#saveSetup.setup-target').count()==1
+        for width in [320,390,768,1200]:
+            p.set_viewport_size({'width':width,'height':760})
+            for _ in range(2):
+                p.click('#themeToggle')
+                assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.click('#saveSetup')
+        assert p.evaluate('setupReady()') and p.locator('.setup-target').count()==0
+        assert not p.is_visible('#settingsGuide')
+        p.reload();assert p.evaluate('setupReady()') and p.locator('.setup-target').count()==0
+        assert not errors,errors
+        p.close()
+    # Button and keyboard action, cancellation, failed lookup and manual fallback.
+    p=prepare(b);p.goto(origin);p.click('#welcomeContinue');p.click('[data-exam="2008"]')
+    p.fill('#profileZip','01001');p.click('#lookupZip')
+    p.wait_for_selector('#zipChoices button')
+    assert p.locator('#zipChoices button').count()==2
+    p.evaluate("""() => {
+        window.originalZipCandidates=zipCandidates;
+        zipCandidates=(z,signal)=>z==='01001'
+            ?new Promise(resolve=>window.releaseStale=()=>resolve([{state:'MA',district:'1'}]))
+            :window.originalZipCandidates(z,signal);
+    }""")
+    p.click('#lookupZip');assert p.is_disabled('#lookupZip')
+    p.fill('#profileZip','99501');p.locator('#profileZip').press('Enter')
+    p.get_by_role('button',name='Alaska · At-large').wait_for()
+    p.evaluate("async()=>{window.releaseStale();await Promise.resolve();await Promise.resolve()}")
+    assert p.locator('#zipChoices button').count()==1
+    assert p.get_by_role('button',name='Alaska · At-large').is_visible()
+    p.evaluate("""() => {
+        zipCandidates=(z,signal)=>new Promise((resolve,reject)=>{
+            signal.addEventListener('abort',()=>reject(new Error('aborted')),{once:true});
+        });
+        window.originalTimeout=window.setTimeout;
+        window.setTimeout=(fn,delay,...args)=>window.originalTimeout(fn,delay===12000?20:delay,...args);
+    }""")
+    p.fill('#profileZip','01001');p.locator('#profileZip').press('Enter')
+    p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('Request timed out')")
+    assert not p.is_disabled('#lookupZip')
+    p.evaluate("()=>{zipCandidates=window.originalZipCandidates;window.setTimeout=window.originalTimeout}")
+    p.fill('#profileZip','00000');p.locator('#profileZip').press('Enter')
+    p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
+    assert p.locator('#profileStateTrigger.setup-target').count()==1
+    p.select_option('#profileState','CA')
+    assert p.locator('#profileDistrictTrigger.setup-target').count()==1
+    p.select_option('#profileDistrict','39')
+    assert p.locator('#saveSetup.setup-target').count()==1
+    p.click('#saveSetup');assert p.evaluate('setupReady()');p.close()
     b.close()
-print('Onboarding: fresh, legacy, both exams, protected routes, progress, storage failure, local ZIP and mobile fixtures passed')
+print('Onboarding: fresh, legacy, both exams, protected routes, progress, storage failure, local ZIP, setup coaching, keyboard/form and mobile fixtures passed')

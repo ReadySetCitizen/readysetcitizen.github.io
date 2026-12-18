@@ -62,4 +62,4 @@ Owner reports having to click Find district manually after entering ZIP and pres
 2. Codex: 4.1 + 5.1 speech recognition and grading investigation as highest reliability priority, and 11.1 + 11.2 playback latency and automatic narration on separate branch(es). Can run independently from setup/notebook work, but avoid concurrent conflicting edits in index.html; rebase/reconcile and run full regression before release.
 3. Complete 10/11/12 accessibility, performance and final audit. Maintain 2.1 and 9.1 verification work. Do not resurrect Interview.
 
-No application code changed, no microphone recordings collected, and no fixes or new tests executed in this planning commit.
+Implementation follow-up: Updates 3.3 and 3.4 have been prepared for review; see docs/onboarding.md for current status. Other items remain backlog. No microphone recordings collected.
