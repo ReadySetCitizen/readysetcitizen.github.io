@@ -133,7 +133,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
     try{
       const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,section,token}),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
-      if(result.status===429){showStatus('Too many or repeated reports. Your report is still here. Please try later.','error');return;}
+      if(result.status===429){showStatus('Too many or repeated reports. Your report is still here. Wait at least 2 minutes before trying again.','error');return;}
       if(!result.ok||(await result.json()).ok!==true)throw Error();
       form.reset();showStatus('✓ Report sent successfully. Thank you!','success');
     }catch{showStatus('We could not confirm delivery. Your report is still here. Try again.','error');}

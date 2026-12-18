@@ -72,6 +72,7 @@ with sync_playwright() as pw:
             expect(p.locator('textarea')).to_have_value('Synthetic test only')
             submit.click()
             expect(status).to_contain_text('Too many or repeated reports')
+            expect(status).to_contain_text('2 minutes')
             expect(p.locator('textarea')).to_have_value('Synthetic test only')
             submit.click()
             expect(status).to_contain_text('✓ Report sent successfully. Thank you!')
