@@ -29,6 +29,24 @@ def prepare(browser, legacy=False, local=False, deny=False):
         else:r.abort()
     page.route('**/*',serve)
     return page
+def assert_spotlight(page, selector):
+    # Ensure the next control is in view and that the transparent opening follows it.
+    page.locator(selector).first.scroll_into_view_if_needed()
+    page.wait_for_function("""selector=>{
+        const shade=document.getElementById('setupSpotlight');
+        if(!shade||shade.hidden||getComputedStyle(shade).pointerEvents!=='none')return false;
+        const opening=shade.getBoundingClientRect();
+        const visible=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect())
+          .filter(r=>r.width&&r.height&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight);
+        return visible.length>0&&visible.every(r=>
+            opening.left<=Math.max(0,r.left)+1&&opening.top<=Math.max(0,r.top)+1
+            &&opening.right>=Math.min(innerWidth,r.right)-1&&opening.bottom>=Math.min(innerHeight,r.bottom)-1
+        )&&document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,opening.left+2)),
+                                      Math.max(0,Math.min(innerHeight-1,opening.top+2)))!==shade;
+    }""",arg=selector)
+    assert page.locator('#setupSpotlight').get_attribute('aria-hidden')=='true'
+    assert page.locator('#setupSpotlight').evaluate("e=>getComputedStyle(e).boxShadow")!='none'
+
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     for year in [2008,2025]:
@@ -115,20 +133,27 @@ with sync_playwright() as pw:
         p.emulate_media(reduced_motion='reduce')
         p.goto(origin);p.click('#welcomeContinue')
         assert p.locator('#homeSetup [data-exam].setup-target').count()==2
+        assert_spotlight(p,'#homeSetup [data-exam]')
+        assert p.locator('#homeGuide,#settingsGuide,.setup-guide').count()==0
         p.click('nav [data-nav=practicePanel]')
         assert p.locator('#homeSetup [data-exam].setup-pulse').count()==2
         assert p.locator('[data-exam="2008"]').evaluate("e=>getComputedStyle(e).animationName")=='none'
-        p.click('#homeGuideToggle');assert p.locator('.setup-target').count()==0
-        p.reload();assert p.locator('.setup-target').count()==0
-        p.click('#homeGuideToggle');assert p.locator('#homeSetup [data-exam].setup-target').count()==2
+        # The removed tip preference no longer suppresses the visual spotlight.
+        p.evaluate("localStorage.setItem('readysetcitizen-setup-tips-v1','off')")
+        p.reload();assert p.locator('#homeSetup [data-exam].setup-target').count()==2
+        assert_spotlight(p,'#homeSetup [data-exam]')
         p.click(f'[data-exam="{year}"]')
         assert p.locator('#profileZip.setup-target').count()==1
+        assert_spotlight(p,'#profileZip')
         p.click('nav [data-nav=aboutPanel]');assert p.is_visible('#aboutPanel')
+        assert not p.is_visible('#setupSpotlight')
         p.click('nav [data-nav=settingsPanel]');assert p.is_visible('#settingsPanel')
+        assert_spotlight(p,'#profileZip')
         p.fill('#profileZip','123');p.locator('#profileZip').press('Enter')
         assert 'five' in p.inner_text('#zipStatus')
         p.fill('#profileZip','99501' if local else '01001')
         assert p.locator('#lookupZip.setup-target').count()==1
+        assert_spotlight(p,'#lookupZip')
         # A held Enter during delayed lookup or composing text must not launch another request.
         p.evaluate("""() => {
             window.lookupCalls=0;
@@ -147,21 +172,29 @@ with sync_playwright() as pw:
         p.locator('#profileZip').press('Enter')
         assert p.evaluate('window.lookupCalls')==1
         assert p.is_disabled('#lookupZip') and 'Looking up' in p.inner_text('#zipStatus')
+        assert not p.is_visible('#setupSpotlight')
         p.evaluate('window.finishLookup()')
         p.wait_for_selector('#zipChoices button')
         assert p.locator('#zipChoices.setup-target').count()==1
+        assert_spotlight(p,'#zipChoices')
         assert p.input_value('#profileState')=='' and not p.evaluate('setupReady()')
         p.locator('#zipChoices button').first.click()
         assert p.locator('#saveSetup.setup-target').count()==1
+        assert_spotlight(p,'#saveSetup')
         for width in [320,390,768,1200]:
             p.set_viewport_size({'width':width,'height':760})
+            shadows=[]
             for _ in range(2):
                 p.click('#themeToggle')
+                assert_spotlight(p,'#saveSetup')
+                shadows.append(p.locator('#setupSpotlight').evaluate("e=>getComputedStyle(e).boxShadow"))
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert shadows[0]!=shadows[1]
         p.click('#saveSetup')
         assert p.evaluate('setupReady()') and p.locator('.setup-target').count()==0
-        assert not p.is_visible('#settingsGuide')
+        assert not p.is_visible('#setupSpotlight')
         p.reload();assert p.evaluate('setupReady()') and p.locator('.setup-target').count()==0
+        assert not p.is_visible('#setupSpotlight')
         assert not errors,errors
         p.close()
     # Button and keyboard action, cancellation, failed lookup and manual fallback.
@@ -195,8 +228,13 @@ with sync_playwright() as pw:
     p.fill('#profileZip','00000');p.locator('#profileZip').press('Enter')
     p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
     assert p.locator('#profileStateTrigger.setup-target').count()==1
-    p.select_option('#profileState','CA')
+    assert_spotlight(p,'#profileStateTrigger')
+    # The dropdown and keyboard remain usable despite the dimmed background.
+    p.click('#profileStateTrigger')
+    p.locator('#profileStateMenu .select-search').fill('California')
+    p.locator('#profileStateMenu .select-option').first.click()
     assert p.locator('#profileDistrictTrigger.setup-target').count()==1
+    assert_spotlight(p,'#profileDistrictTrigger')
     p.select_option('#profileDistrict','39')
     assert p.locator('#saveSetup.setup-target').count()==1
     p.click('#saveSetup');assert p.evaluate('setupReady()');p.close()
