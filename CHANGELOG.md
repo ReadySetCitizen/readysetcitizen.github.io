@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased — separate setup exam outlines
+
+- Increase the gap between the 2008 and 2025 test cards to 26px on Home and Settings, keeping both expanding outlines separate at their maximum extent without reducing the pulse or changing card content.
+- Test peak animated outline clearance at 320, 390, 768 and 1200px, in both themes and with keyboard focus, including stacked cards.
+
 ## Unreleased — ZIP-first lookup and About exam information
 
 - Keep manual State and Congressional district selectors hidden until a submitted ZIP lookup finds no match, fails, or the learner indicates their district is missing. Require a confirmed district for the current ZIP before revealing Save; show the selected location without exposing unnecessary selectors.

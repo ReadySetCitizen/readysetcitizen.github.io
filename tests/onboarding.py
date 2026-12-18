@@ -37,8 +37,46 @@ def assert_target(page, selector):
         assert control.evaluate("e=>e.classList.contains('setup-target') && getComputedStyle(e).outlineStyle==='solid' && parseFloat(getComputedStyle(e).outlineWidth)>=2")
     assert page.locator('#setupSpotlight,.setup-spotlight,.setup-guide,#homeGuide,#settingsGuide').count()==0
 
+def assert_exam_card_clearance(page, selector):
+    # Freeze the real outline animation at its widest point, including keyboard focus.
+    result=page.evaluate("""selector=>{
+        const cards=[...document.querySelectorAll(selector)];
+        const expanded=cards.map(card=>{
+            const animation=card.getAnimations().find(a=>a.animationName==='setupAttention');
+            if(!animation)throw Error('Setup pulse missing');
+            animation.pause();
+            animation.currentTime=animation.effect.getTiming().duration*0.45;
+            const rect=card.getBoundingClientRect(),style=getComputedStyle(card);
+            const extent=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
+            return {left:rect.left-extent,right:rect.right+extent,
+                    top:rect.top-extent,bottom:rect.bottom+extent};
+        });
+        const [a,b]=expanded;
+        const clearance=Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom,a.top-b.bottom);
+        return {clearance,expanded};
+    }""",selector)
+    assert result['clearance']>=5,result
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
 with sync_playwright() as pw:
     b=pw.chromium.launch()
+    # The simultaneous 2008 and 2025 outlines must remain separate at peak pulse.
+    p=prepare(b)
+    p.goto(origin);p.click('#welcomeContinue')
+    for panel,selector in [('homePanel','#homeSetup [data-exam]'),('settingsPanel','#settingsExamChooser [data-settings-exam]')]:
+        p.click(f'nav [data-nav={panel}]')
+        for width in [320,390,768,1200]:
+            p.set_viewport_size({'width':width,'height':760})
+            for _ in range(2):
+                p.click('#themeToggle')
+                p.click('nav [data-nav=practicePanel]')
+                assert p.is_visible(f'#{panel}')
+                assert_exam_card_clearance(p,selector)
+                p.locator(selector).first.focus()
+                p.keyboard.press('Shift')
+                p.evaluate('pulseSetupGuide()')
+                assert_exam_card_clearance(p,selector)
+    p.close()
     for year in [2008,2025]:
         p=prepare(b); errors=[]; p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto(origin+'#practicePanel');p.click('#welcomeContinue')
