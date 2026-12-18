@@ -37,9 +37,12 @@ with sync_playwright() as pw:
     page.click('#lookupZip')
     assert 'five' in page.inner_text('#zipStatus')
     page.fill('#profileZip', '01001')
+    assert not page.is_visible('#stateField') and not page.is_visible('#districtField') and not page.is_visible('#saveSetup')
     page.click('#lookupZip')
     page.wait_for_selector('#zipChoices button')
     assert page.locator('#zipChoices button').count() == 2
+    assert not page.is_visible('#stateField') and not page.is_visible('#districtField')
+    assert page.is_visible('#manualDistrictFallback')
     assert page.evaluate('civicProfile.state + civicProfile.district') == previous
     page.get_by_role('button', name='Massachusetts · District 2').click()
     page.wait_for_function('!refreshBusy')
@@ -56,17 +59,29 @@ with sync_playwright() as pw:
     page.fill('#profileZip', '00000')
     page.click('#lookupZip')
     page.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
-    assert page.input_value('#profileDistrict') == '2'
+    assert page.evaluate('civicProfile.district') == '2'
+    assert page.input_value('#profileState') == '' and not page.is_visible('#districtField')
+    assert not page.is_visible('#saveSetup')
     page.fill('#profileZip', '99501')
     page.click('#lookupZip')
     page.get_by_role('button', name='Alaska · At-large').wait_for()
-    assert page.input_value('#profileState') == 'MA'
+    assert page.evaluate('civicProfile.state') == 'MA'
+    assert not page.is_visible('#stateField') and not page.is_visible('#districtField')
     page.get_by_role('button', name='Alaska · At-large').click()
     page.wait_for_function('!refreshBusy')
     assert page.input_value('#profileDistrict') == '0'
+    assert page.is_visible('#selectedLocation') and not page.is_visible('#stateField')
+    page.click('#lookupZip')
+    page.get_by_role('button', name='Alaska · At-large').wait_for()
+    page.click('#manualDistrictFallback')
+    assert page.is_visible('#stateField') and not page.is_visible('#districtField')
+    assert page.input_value('#profileState') == '' and not page.is_visible('#saveSetup')
     page.select_option('#profileState', 'CA')
+    assert page.is_visible('#districtField') and not page.is_visible('#saveSetup')
     page.select_option('#profileDistrict', '39')
-    assert page.input_value('#profileZip') == '99501'
+    assert page.input_value('#profileZip') == '99501' and page.is_visible('#saveSetup')
+    page.click('#saveSetup')
+    assert page.evaluate('setupReady()')
     page.wait_for_function('!refreshBusy')
     assert not errors, errors
     browser.close()

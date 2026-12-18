@@ -67,13 +67,17 @@ with sync_playwright() as pw:
         assert p.input_value('#examVersion')==str(year)
         assert not p.is_visible('#saveSetup') and not p.is_visible('#stateField') and not p.is_visible('#districtField')
         p.evaluate('saveSetup()');assert 'five-digit' in p.inner_text('#setupStatus')
-        p.fill('#profileZip','01001');assert p.is_visible('#stateField') and not p.is_visible('#districtField')
+        p.fill('#profileZip','01001');assert not p.is_visible('#stateField') and not p.is_visible('#districtField')
+        assert not p.is_visible('#saveSetup') and not p.is_visible('#manualDistrictFallback')
         p.click('#lookupZip')
         p.wait_for_selector('#zipChoices button');assert p.locator('#zipChoices button').count()==2
-        assert not p.is_visible('#saveSetup')
-        p.evaluate('saveSetup()');assert 'state' in p.inner_text('#setupStatus')
+        assert not p.is_visible('#saveSetup') and not p.is_visible('#stateField') and not p.is_visible('#districtField')
+        assert p.is_visible('#manualDistrictFallback')
+        p.evaluate('saveSetup()');assert 'district' in p.inner_text('#setupStatus')
         p.get_by_role('button',name='Massachusetts · District 2').click()
         p.wait_for_function('!refreshBusy')
+        assert not p.is_visible('#stateField') and not p.is_visible('#districtField')
+        assert p.inner_text('#selectedLocation')=='Massachusetts · District 2 selected'
         p.click('#saveSetup');assert p.is_visible('#practicePanel')
         assert p.evaluate('setupReady()')
         p.click('nav [data-nav=settingsPanel]')
@@ -96,9 +100,14 @@ with sync_playwright() as pw:
         p.reload();p.wait_for_selector('#practicePanel')
         assert p.evaluate('setupReady()') and p.evaluate('JSON.stringify(records)')==saved
         p.click('nav [data-nav=settingsPanel]');p.fill('#profileZip','00000')
+        assert not p.is_visible('#saveSetup') and not p.is_visible('#stateField')
+        p.evaluate('saveSetup()');assert not p.evaluate('setupReady()')
         p.click('#lookupZip');p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
         p.click('nav [data-nav=practicePanel]');assert p.is_visible('#settingsPanel')
-        p.select_option('#profileState','CA');p.select_option('#profileDistrict','39')
+        assert p.is_visible('#stateField') and not p.is_visible('#districtField') and p.input_value('#profileState')==''
+        assert not p.is_visible('#saveSetup')
+        p.select_option('#profileState','CA');assert p.is_visible('#districtField') and not p.is_visible('#saveSetup')
+        p.select_option('#profileDistrict','39')
         assert p.input_value('#profileZip')=='00000'
         p.click('#saveSetup');assert p.is_visible('#practicePanel')
         assert p.evaluate('JSON.stringify(records)')==saved
@@ -117,7 +126,12 @@ with sync_playwright() as pw:
     p=prepare(b,legacy=True);p.goto(origin);p.click('#welcomeContinue')
     assert not p.evaluate('setupReady()')
     p.click('[data-exam="2008"]');assert p.input_value('#profileState')=='CA'
-    p.fill('#profileZip','92508');p.click('#saveSetup');assert p.is_visible('#practicePanel');p.close()
+    p.fill('#profileZip','92508');assert not p.is_visible('#saveSetup') and not p.is_visible('#stateField')
+    p.click('#lookupZip');p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
+    assert p.input_value('#profileState')=='' and not p.is_visible('#districtField')
+    p.select_option('#profileState','CA');assert p.input_value('#profileDistrict')==''
+    assert not p.is_visible('#saveSetup');p.select_option('#profileDistrict','39')
+    p.click('#saveSetup');assert p.is_visible('#practicePanel');p.close()
     for local,deny in [(True,False),(False,True)]:
         p=prepare(b,local=local,deny=deny);p.goto(origin);p.click('#welcomeContinue')
         p.click('[data-exam="2025"]');p.fill('#profileZip','99501');p.click('#lookupZip')
@@ -158,10 +172,15 @@ with sync_playwright() as pw:
         assert p.locator('.setup-target').count()==0
         assert p.locator('footer a[href="guides/"]').count()==0
         assert p.locator('#aboutPanel a[href="guides/"]').is_visible()
-        assert p.locator('#aboutPanel .about-exams').count()==0
-        assert not p.locator('#aboutPanel .about-privacy').get_attribute('open')
-        p.click('#aboutPanel .about-privacy summary')
-        assert p.locator('#aboutPanel .about-privacy').get_attribute('open') is not None
+        assert p.locator('#aboutPanel .about-exams > div').count()==2
+        about=p.inner_text('#aboutPanel')
+        for phrase in ['100 study questions','128 study questions','6 correct answers out of 10','12 correct answers out of 20','not affiliated with USCIS','Sources']:
+            assert phrase in about,phrase
+        assert 'Cloudflare' not in about and p.locator('#aboutPanel .about-privacy').count()==0
+        assert p.locator('#aboutPanel a[href="guides/privacy.html"]').is_visible()
+        for width in [320,390,768,1200]:
+            p.set_viewport_size({'width':width,'height':760})
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.click('nav [data-nav=settingsPanel]');assert p.is_visible('#settingsPanel')
         assert_target(p,'#profileZip')
         p.fill('#profileZip','123');p.locator('#profileZip').press('Enter')
@@ -193,9 +212,11 @@ with sync_playwright() as pw:
         assert p.locator('#zipChoices.setup-target').count()==1
         assert_target(p,'#zipChoices')
         assert p.input_value('#profileState')=='' and not p.evaluate('setupReady()')
+        assert not p.is_visible('#stateField') and not p.is_visible('#districtField') and not p.is_visible('#saveSetup')
         p.locator('#zipChoices button').first.click()
         assert p.locator('#saveSetup.setup-target').count()==1
         assert_target(p,'#saveSetup')
+        assert p.is_visible('#selectedLocation') and not p.is_visible('#stateField') and not p.is_visible('#districtField')
         for width in [320,390,768,1200]:
             p.set_viewport_size({'width':width,'height':760})
             outlines=[]
@@ -238,7 +259,7 @@ with sync_playwright() as pw:
     }""")
     p.fill('#profileZip','01001');p.locator('#profileZip').press('Enter')
     p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('Request timed out')")
-    assert not p.is_disabled('#lookupZip')
+    assert not p.is_disabled('#lookupZip') and p.is_visible('#stateField') and not p.is_visible('#districtField')
     p.evaluate("()=>{zipCandidates=window.originalZipCandidates;window.setTimeout=window.originalTimeout}")
     p.fill('#profileZip','00000');p.locator('#profileZip').press('Enter')
     p.wait_for_function("document.querySelector('#zipStatus').textContent.includes('No matching')")
