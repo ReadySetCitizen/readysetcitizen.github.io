@@ -1,10 +1,12 @@
 # Changes
 
-## Unreleased — setup guidance and ZIP Enter
+- Record the owner's standing approval to merge tested ReadySetCitizen changes into main without separate confirmation, with the existing cost, privacy and destructive-change safeguards. Documentation only.
+
+## Merged — setup guidance and ZIP Enter
 
 - Add accessible, dismissible setup tips and next-control highlighting with a brief reduced-motion-safe attention cue on blocked study navigation. Preserve both exams, explicit location confirmation, manual setup and saved progress.
 - Use one native ZIP form submission for Find district and Enter; guard repeated/composing keys and in-flight requests. Abort stale lookups on edit and provide a 12-second timeout with manual fallback.
-- Add hosted/local onboarding and ZIP keyboard, cancellation, timeout, mobile-width, theme, and reduced-motion browser fixtures. Review and live acceptance pending.
+- Add hosted/local onboarding and ZIP keyboard, cancellation, timeout, mobile-width, theme, and reduced-motion browser fixtures. PR #23 merged after Actions 50194891934 passed; live acceptance pending.
 
 - Record owner-requested 3.4 ZIP Enter lookup, 4.1 accent-inclusive recognition, 5.1 speech-aware grading, 10.1 collapsible accuracy-sorted notebook, and 11.2 automatic next-question narration with opt-out. Preserve 22 reported transcript cases and acceptance/test criteria in docs/practice-followups.md. Documentation only; no behavior changes.
 

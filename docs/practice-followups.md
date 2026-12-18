@@ -1,6 +1,6 @@
 # Practice and setup follow-ups — owner feedback, 2026-12-14
 
-This is an active implementation backlog, not a report of completed fixes. The Interview simulator remains retired. Read AGENTS.md and ROADMAP.md. Keep the site free, preserve both exam banks, all current local progress and backups, hosted/static and Windows editions, manual corrections, audio controls and privacy. Use separate branches, regression tests and owner review. Reserve the difficult acoustic, grading and playback work for Codex.
+This is an active implementation backlog, not a report of completed fixes. The Interview simulator remains retired. Read AGENTS.md and ROADMAP.md. Keep the site free, preserve both exam banks, all current local progress and backups, hosted/static and Windows editions, manual corrections, audio controls and privacy. Use separate branches and regression tests; the owner has standing authorization for merging tested changes (see AGENTS.md). Reserve the difficult acoustic, grading and playback work for Codex.
 
 ## 4.1 / 5.1 — Accent-inclusive speech recognition and grading
 
@@ -62,4 +62,4 @@ Owner reports having to click Find district manually after entering ZIP and pres
 2. Codex: 4.1 + 5.1 speech recognition and grading investigation as highest reliability priority, and 11.1 + 11.2 playback latency and automatic narration on separate branch(es). Can run independently from setup/notebook work, but avoid concurrent conflicting edits in index.html; rebase/reconcile and run full regression before release.
 3. Complete 10/11/12 accessibility, performance and final audit. Maintain 2.1 and 9.1 verification work. Do not resurrect Interview.
 
-Implementation follow-up: Updates 3.3 and 3.4 have been prepared for review; see docs/onboarding.md for current status. Other items remain backlog. No microphone recordings collected.
+Implementation follow-up: Updates 3.3 and 3.4 merged in PR #23 after Actions 50194891934 passed; see docs/onboarding.md for current status. Other items remain backlog. No microphone recordings collected.
