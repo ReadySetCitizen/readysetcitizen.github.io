@@ -1,6 +1,11 @@
 # Changes
 
-## Unreleased — speech grading safety
+## Local speech engine research — Updates 4/4.1
+
+- Add an opt-in local benchmark of Whisper tiny.en/base.en and Vosk small English using 42 bundled synthetic clips in clean and deterministic-noise conditions. Record script-relative word error rates, inference timing, memory and model sizes/hashes; publish measured results and limits. No default engine change, model download, new provider or website/launcher dependency.
+- Add standard-library checks for scoring, number/name safety, deterministic noise and aggregation, with a small separate CI job that never downloads models. Real speakers, accents, browser/device comparison and grading impact remain open.
+
+## Merged in PR #30 — speech grading safety
 
 - Keep mismatched, provisional, low-confidence and continued speech editable without saving a knowledge mistake. Clear finalized primary matches still auto-check; explicit Check and manual overrides remain available. Retain uncertainty across recognizer restarts and preserve transcripts without answer-based substitutions.
 - Reject contradictory colony counts in both exams. Add candidate-question fixtures for all 22 owner reports and regression checks for cumulative events, repeated numbers, confidence, restarts and progress. Real acoustic/engine benchmarks remain open.
