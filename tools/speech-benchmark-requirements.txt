@@ -1,0 +1,6 @@
+# Optional research environment only. Never install into the site or launcher.
+faster-whisper==1.2.1
+vosk==0.3.45
+ctranslate2==4.9.3
+numpy==2.5.5
+onnxruntime==1.32.0

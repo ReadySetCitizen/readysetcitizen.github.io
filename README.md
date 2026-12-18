@@ -58,3 +58,5 @@ Run `python3 tests/recordings.py` to check the neural packs. Run `python3 tests/
 
 
 Interview simulation has been retired. Focus on civics, reading, writing and spoken Practice.
+
+Optional engineering research: [local speech engine screening](docs/local-speech-benchmark.md). Its model packages are separate from the site and Windows launcher; normal study never downloads them.
