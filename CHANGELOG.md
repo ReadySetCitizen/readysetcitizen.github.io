@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased — grouped mistake notebook and quiet pause
+
+- Default microphone Auto-check Quiet pause to 2 seconds; retain 1, 4, 5 and 8 seconds, remove 12 seconds, and map legacy saved 12-second settings to 8 seconds while retaining supported explicit preferences.
+- Replace the mistake notebook summary, status and sort controls with independently expandable Needs review and Corrected groups. Keep category/search, sort each group by historical accuracy then mistakes and stable ID, color accuracy red/amber/green, and show compact expandable question rows with attempt history, practice, selection and removal.
+- Keep pagination independent per group and preserve all scoring records, local storage, backup format and exclusions. Add both-exam browser fixtures for grouping, ordering, correction/relapse, filtering, selected practice, exclusion, responsive themes and backup roundtrip.
+
 ## Unreleased — separate setup exam outlines
 
 - Increase the gap between the 2008 and 2025 test cards to 26px on Home and Settings, keeping both expanding outlines separate at their maximum extent without reducing the pulse or changing card content.

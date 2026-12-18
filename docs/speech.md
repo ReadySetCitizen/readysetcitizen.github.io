@@ -56,3 +56,7 @@ No new speech, cancellation and recognition errors do not score. Interview retai
 
 ## New owner-reported Practice issues (4.1, 5.1, 11.2)
 See [Practice and setup follow-ups](practice-followups.md) for the 22 transcript observations, accent-inclusive benchmark requirements, grading safety controls, and opt-out automatic narration on Next. The reports are text-only; acoustic evidence and diagnosis are pending. The most difficult recognition and playback work is assigned to Codex. Interview is retired; historical Interview references above are not active assignments.
+
+
+### Quiet pause preference refinement
+Owner requested a two-second default for Auto-check, with the 12-second option removed and 8 seconds retained. New settings offer 1, 2, 4, 5 and 8 seconds. Previously saved supported preferences (including disabling Auto-check) are preserved; a saved 12-second value falls back to 8 seconds. This changes only the quiet-pause preference, not the transcription, silence detector, grading or error timeouts. Synthetic speech tests verify the default, saved preferences, legacy fallback and captured session pause; real-device accent and silence benchmarking remain pending.
