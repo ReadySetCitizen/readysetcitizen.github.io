@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased — ZIP-first lookup and About exam information
+
+- Keep manual State and Congressional district selectors hidden until a submitted ZIP lookup finds no match, fails, or the learner indicates their district is missing. Require a confirmed district for the current ZIP before revealing Save; show the selected location without exposing unnecessary selectors.
+- Restore the 2008 and 2025 civics test information, purpose, independent-site notice and official sources in About. Keep technical privacy disclosures on the linked privacy page.
+- Expand onboarding/ZIP fixtures for hidden fields, missing candidate fallback, unchanged prior profile, obsolete location rejection, and About content/responsiveness.
+
 ## Unreleased — ordered setup and simpler About
 
 - Remove full-screen shading after owner comparison, retaining the local outline and short reduced-motion-safe pulse on each new or blocked step.
