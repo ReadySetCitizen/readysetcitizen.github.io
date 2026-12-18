@@ -27,6 +27,8 @@ with sync_playwright() as pw:
     page.goto('https://study.test/')
     page.click('#welcomeContinue')
     page.click('nav [data-nav=settingsPanel]')
+    assert not page.is_visible('#profileZip')
+    page.click('[data-settings-exam="2008"]')
     page.wait_for_function('!refreshBusy')
     assert page.is_visible('#profileZip')
     assert page.input_value('#profileZip') == ''

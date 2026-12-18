@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased — ordered setup and simpler About
+
+- Remove full-screen shading after owner comparison, retaining the local outline and short reduced-motion-safe pulse on each new or blocked step.
+- Show the two exam choices directly in Settings until an exam is selected. Show the selected test and an in-place change/cancel action. Reveal ZIP, state, district and Save in order while preserving manual location selection, existing profiles and keyboard entry.
+- Simplify About, retaining concise independent-site and speech/privacy disclosures; place detailed privacy text in an expandable section. Move the study-guides link from the footer to About without retiring the crawlable guides or sitemap.
+- Add regression fixtures for ordered setup, both entry points, manual fallback, returning test changes, no overlay, both themes, reduced motion and responsive widths.
+
 ## Unreleased — simpler setup spotlight
 
 - Remove the setup tip bar, coaching text and hide/show toggle; keep the filing date as ordinary page copy.
