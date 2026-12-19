@@ -1,5 +1,9 @@
 # Changes
 
+## Simplify the page footer
+
+- Remove the extra bottom attribution line and move the citizenship FAQ link into About → More information. Keep the existing independence disclosure in About.
+
 ## Performance and final engineering audit — Updates 11 / 12
 
 - Prepare practice audio only in Practice, render the library when opened, and defer notebook attempt details until expanded. Preserve complete saved histories, search, backups and study behavior. Publish controlled loading, DOM, heap and Lighthouse measurements.
