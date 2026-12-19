@@ -57,6 +57,11 @@ with sync_playwright() as pw:
     assert p.locator('a[href="guides/"]').count()==1
     assert p.locator('link[rel="icon"][sizes="96x96"]').get_attribute('href')=='favicon.png'
     assert json.loads(p.locator('script[type="application/ld+json"]').text_content())['name']=='ReadySetCitizen'
+    site=json.loads(p.locator('script[type="application/ld+json"]').text_content())
+    assert site['alternateName']=='Ready Set Citizen' and site['url']==ROOT
+    assert p.locator('meta[property="og:site_name"]').get_attribute('content')==site['name']
+    assert p.locator('meta[property="og:image"]').get_attribute('content')==ROOT+'social.png'
+    assert p.locator('link[rel=canonical]').get_attribute('href')==ROOT
     titles=set();descriptions=set()
     for path in PAGES:
         response=p.goto(URL+path)
