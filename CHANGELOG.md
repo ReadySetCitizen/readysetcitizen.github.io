@@ -1,5 +1,11 @@
 # Changes
 
+## Performance and final engineering audit — Updates 11 / 12
+
+- Prepare practice audio only in Practice, render the library when opened, and defer notebook attempt details until expanded. Preserve complete saved histories, search, backups and study behavior. Publish controlled loading, DOM, heap and Lighthouse measurements.
+- Validate stored progress and backups consistently; retain readable history when storage writes fail, preserve original values during load, and reject malformed/inherited profile fields safely. Clarify transcript/export and hosting privacy disclosures.
+- Add data-recovery, local-link, launcher-boundary, stress and cross-engine workflow checks. Feature development is frozen. Fresh official USCIS content verification remains blocked by HTTP 403; physical-device speech/audio/accessibility acceptance and the January 2027 Google/map maintenance gates remain open.
+
 ## Keyboard navigation
 
 - Skip repeated navigation to the active study section. Name the navigation and panels for screen readers, hide decorative symbols and highlight keyboard focus on the sample answer.

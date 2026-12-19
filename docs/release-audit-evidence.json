@@ -1,0 +1,1166 @@
+{
+  "date_utc": "2026-12-19T03:16:32.358812+00:00",
+  "baseline_commit": "d52cdeff8e1608074625b4131accf39df225f546",
+  "performance_script_sha256": "a0dea9d057b2ebe9289fa920795abbe7ac91c755e45ac38fc4c28532242aec6b",
+  "lab_notes": [
+    "Local static HTTP server, no gzip/cache headers: Lighthouse transfer/cache warnings do not describe GitHub Pages configuration.",
+    "Returning-home runs use three fresh Chromium contexts at CPU rates 1 and 4; not physical mobile devices.",
+    "Stress fixture: 100 questions with 100 attempts each, then 200 additional grades of one question; forced GC at checkpoints.",
+    "Heap values are renderer JavaScript heap, not whole-process/native audio memory. Growth in stored history is intentional.",
+    "Lighthouse 13.9.1: three isolated mobile-simulation runs before and after; first-visit page includes the welcome dialog. Accessibility scores are not a full-site WCAG conformance claim.",
+    "Measurements precede the final valid-record serialization compatibility fix. Final-source resource/DOM budgets are checked in CI; Lighthouse was not repeated for that fix."
+  ],
+  "performance": {
+    "before": {
+      "startup": {
+        "desktop": {
+          "runs": [
+            {
+              "dom_ready_ms": 564.6000000014901,
+              "fcp_ms": 596,
+              "lcp_ms": 596,
+              "long_tasks": [
+                315,
+                69
+              ],
+              "transferred_bytes": 103931,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c27.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c70.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1287200,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 332,
+              "fcp_ms": 360,
+              "lcp_ms": 360,
+              "long_tasks": [
+                201
+              ],
+              "transferred_bytes": 114875,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c40.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c50.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1287064,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 356.30000000074506,
+              "fcp_ms": 288,
+              "lcp_ms": 288,
+              "long_tasks": [
+                56
+              ],
+              "transferred_bytes": 117179,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c12.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c31.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1286652,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            }
+          ],
+          "median_dom_ready_ms": 356.30000000074506
+        },
+        "mobile_cpu4": {
+          "runs": [
+            {
+              "dom_ready_ms": 1049.9000000022352,
+              "fcp_ms": 600,
+              "lcp_ms": 600,
+              "long_tasks": [
+                69,
+                311,
+                117
+              ],
+              "transferred_bytes": 117899,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c89.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c51.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1286804,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 1011.8000000007451,
+              "fcp_ms": 544,
+              "lcp_ms": 544,
+              "long_tasks": [
+                270,
+                101
+              ],
+              "transferred_bytes": 120203,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c51.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c14.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1286788,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 646.1000000014901,
+              "fcp_ms": 644,
+              "lcp_ms": 644,
+              "long_tasks": [
+                360,
+                58,
+                101
+              ],
+              "transferred_bytes": 98891,
+              "bank_rows": 100,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/audio/jenny/c12.mp3",
+                "/officials/CA.json",
+                "/audio/jenny/c16.mp3",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1287224,
+                "nodes": 5131,
+                "listeners": 348,
+                "documents": 1,
+                "dom_nodes": 2076,
+                "prepared_bundled": 1,
+                "prepared_neural": 0
+              }
+            }
+          ],
+          "median_dom_ready_ms": 1011.8000000007451
+        }
+      },
+      "extended": {
+        "initial": {
+          "heap_bytes": 1722564,
+          "nodes": 20226,
+          "listeners": 492,
+          "documents": 1,
+          "dom_nodes": 10662,
+          "prepared_bundled": 1,
+          "prepared_neural": 0
+        },
+        "checkpoints": [
+          {
+            "attempt": 50,
+            "heap_bytes": 2804416,
+            "nodes": 20576,
+            "listeners": 505,
+            "documents": 1,
+            "dom_nodes": 10862,
+            "prepared_bundled": 1,
+            "prepared_neural": 0
+          },
+          {
+            "attempt": 100,
+            "heap_bytes": 2832280,
+            "nodes": 20926,
+            "listeners": 505,
+            "documents": 1,
+            "dom_nodes": 11062,
+            "prepared_bundled": 1,
+            "prepared_neural": 0
+          },
+          {
+            "attempt": 200,
+            "heap_bytes": 2928028,
+            "nodes": 21626,
+            "listeners": 505,
+            "documents": 1,
+            "dom_nodes": 11462,
+            "prepared_bundled": 1,
+            "prepared_neural": 0
+          }
+        ],
+        "grade_render_median_ms": 20.699999999254942,
+        "grade_render_p95_ms": 31.5,
+        "after_exit": {
+          "heap_bytes": 3080412,
+          "nodes": 21621,
+          "listeners": 505,
+          "documents": 1,
+          "dom_nodes": 11462,
+          "prepared_bundled": 1,
+          "prepared_neural": 0
+        }
+      },
+      "browser": "156.0.8078.79"
+    },
+    "after": {
+      "startup": {
+        "desktop": {
+          "runs": [
+            {
+              "dom_ready_ms": 624,
+              "fcp_ms": 664,
+              "lcp_ms": 664,
+              "long_tasks": [
+                406
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1248188,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 308.19999999925494,
+              "fcp_ms": 376,
+              "lcp_ms": 376,
+              "long_tasks": [
+                165,
+                50
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1248316,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 467.19999999925494,
+              "fcp_ms": 400,
+              "lcp_ms": 400,
+              "long_tasks": [
+                88
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1247760,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            }
+          ],
+          "median_dom_ready_ms": 467.19999999925494
+        },
+        "mobile_cpu4": {
+          "runs": [
+            {
+              "dom_ready_ms": 802.2999999970198,
+              "fcp_ms": 560,
+              "lcp_ms": 560,
+              "long_tasks": [
+                54,
+                195,
+                81
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1247912,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 743,
+              "fcp_ms": 504,
+              "lcp_ms": 504,
+              "long_tasks": [
+                68,
+                194,
+                68
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1247932,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            },
+            {
+              "dom_ready_ms": 787.3999999985099,
+              "fcp_ms": 504,
+              "lcp_ms": 504,
+              "long_tasks": [
+                194,
+                82
+              ],
+              "transferred_bytes": 71651,
+              "bank_rows": 0,
+              "requests": [
+                "/",
+                "/feedback.js",
+                "/inter.woff2",
+                "/officials/CA.json",
+                "/favicon.svg"
+              ],
+              "memory": {
+                "heap_bytes": 1247892,
+                "nodes": 2349,
+                "listeners": 148,
+                "documents": 1,
+                "dom_nodes": 785,
+                "prepared_bundled": 0,
+                "prepared_neural": 0
+              }
+            }
+          ],
+          "median_dom_ready_ms": 787.3999999985099
+        }
+      },
+      "extended": {
+        "initial": {
+          "heap_bytes": 1668080,
+          "nodes": 2744,
+          "listeners": 172,
+          "documents": 1,
+          "dom_nodes": 951,
+          "prepared_bundled": 0,
+          "prepared_neural": 0
+        },
+        "checkpoints": [
+          {
+            "attempt": 50,
+            "heap_bytes": 2587552,
+            "nodes": 2744,
+            "listeners": 185,
+            "documents": 1,
+            "dom_nodes": 951,
+            "prepared_bundled": 0,
+            "prepared_neural": 0
+          },
+          {
+            "attempt": 100,
+            "heap_bytes": 2608144,
+            "nodes": 2744,
+            "listeners": 185,
+            "documents": 1,
+            "dom_nodes": 951,
+            "prepared_bundled": 0,
+            "prepared_neural": 0
+          },
+          {
+            "attempt": 200,
+            "heap_bytes": 2697660,
+            "nodes": 2744,
+            "listeners": 185,
+            "documents": 1,
+            "dom_nodes": 951,
+            "prepared_bundled": 0,
+            "prepared_neural": 0
+          }
+        ],
+        "grade_render_median_ms": 7.399999998509884,
+        "grade_render_p95_ms": 12,
+        "after_exit": {
+          "heap_bytes": 2703340,
+          "nodes": 2739,
+          "listeners": 185,
+          "documents": 1,
+          "dom_nodes": 951,
+          "prepared_bundled": 0,
+          "prepared_neural": 0
+        }
+      },
+      "browser": "156.0.8078.79"
+    }
+  },
+  "lighthouse": {
+    "before": [
+      {
+        "scores": {
+          "performance": 0.93,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2152.65485,
+          "largest-contentful-paint": 2152.65485,
+          "total-blocking-time": 210.5,
+          "cumulative-layout-shift": 0.0008793763235615934,
+          "total-byte-weight": 382203
+        }
+      },
+      {
+        "scores": {
+          "performance": 0.91,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2154.65985,
+          "largest-contentful-paint": 2154.65985,
+          "total-blocking-time": 258,
+          "cumulative-layout-shift": 0.0008793763235615934,
+          "total-byte-weight": 382203
+        }
+      },
+      {
+        "scores": {
+          "performance": 0.95,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2144.5955249999997,
+          "largest-contentful-paint": 2144.5955249999997,
+          "total-blocking-time": 168.5,
+          "cumulative-layout-shift": 0.0008793763235615934,
+          "total-byte-weight": 382203
+        }
+      }
+    ],
+    "after": [
+      {
+        "scores": {
+          "performance": 0.96,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2148.339307214915,
+          "largest-contentful-paint": 2148.339307214915,
+          "total-blocking-time": 92.5,
+          "cumulative-layout-shift": 0.0008793763235615934,
+          "total-byte-weight": 384271
+        }
+      },
+      {
+        "scores": {
+          "performance": 0.87,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2147.20255,
+          "largest-contentful-paint": 2798.4051,
+          "total-blocking-time": 308,
+          "cumulative-layout-shift": 0.0006704070917508975,
+          "total-byte-weight": 384271
+        }
+      },
+      {
+        "scores": {
+          "performance": 0.93,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 2147.88375,
+          "largest-contentful-paint": 2147.88375,
+          "total-blocking-time": 206,
+          "cumulative-layout-shift": 0.0008793763235615934,
+          "total-byte-weight": 384271
+        }
+      }
+    ]
+  },
+  "officials": [
+    {
+      "state": "AL",
+      "checkedAt": "2026-12-19T02:20:12.223412+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "AK",
+      "checkedAt": "2026-12-19T02:20:12.308011+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "AZ",
+      "checkedAt": "2026-12-19T02:20:12.383761+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "AR",
+      "checkedAt": "2026-12-19T02:20:12.460499+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "CA",
+      "checkedAt": "2026-12-19T02:20:12.537041+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "CO",
+      "checkedAt": "2026-12-19T02:20:12.612500+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "CT",
+      "checkedAt": "2026-12-19T02:20:12.687824+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "DE",
+      "checkedAt": "2026-12-19T02:20:12.762291+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "FL",
+      "checkedAt": "2026-12-19T02:20:12.838128+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "GA",
+      "checkedAt": "2026-12-19T02:20:12.912747+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "HI",
+      "checkedAt": "2026-12-19T02:20:12.986889+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "ID",
+      "checkedAt": "2026-12-19T02:20:13.061671+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "IL",
+      "checkedAt": "2026-12-19T02:20:13.135552+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "IN",
+      "checkedAt": "2026-12-19T02:20:13.210905+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "IA",
+      "checkedAt": "2026-12-19T02:20:13.286739+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "KS",
+      "checkedAt": "2026-12-19T02:20:13.361792+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "KY",
+      "checkedAt": "2026-12-19T02:20:13.436044+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "LA",
+      "checkedAt": "2026-12-19T02:20:13.510419+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "ME",
+      "checkedAt": "2026-12-19T02:20:13.584918+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MD",
+      "checkedAt": "2026-12-19T02:20:13.658286+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MA",
+      "checkedAt": "2026-12-19T02:20:13.731563+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MI",
+      "checkedAt": "2026-12-19T02:20:13.804828+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MN",
+      "checkedAt": "2026-12-19T02:20:13.878191+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MS",
+      "checkedAt": "2026-12-19T02:20:13.952559+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MO",
+      "checkedAt": "2026-12-19T02:20:14.027420+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "MT",
+      "checkedAt": "2026-12-19T02:20:14.101703+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NE",
+      "checkedAt": "2026-12-19T02:20:14.176534+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NV",
+      "checkedAt": "2026-12-19T02:20:14.251982+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NH",
+      "checkedAt": "2026-12-19T02:20:14.327654+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NJ",
+      "checkedAt": "2026-12-19T02:20:14.403071+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NM",
+      "checkedAt": "2026-12-19T02:20:14.478497+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NY",
+      "checkedAt": "2026-12-19T02:20:14.554834+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "NC",
+      "checkedAt": "2026-12-19T02:20:14.630347+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "ND",
+      "checkedAt": "2026-12-19T02:20:14.706361+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "OH",
+      "checkedAt": "2026-12-19T02:20:14.781355+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "OK",
+      "checkedAt": "2026-12-19T02:20:14.855665+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "OR",
+      "checkedAt": "2026-12-19T02:20:14.930930+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "PA",
+      "checkedAt": "2026-12-19T02:20:15.005333+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "RI",
+      "checkedAt": "2026-12-19T02:20:15.080089+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "SC",
+      "checkedAt": "2026-12-19T02:20:15.154785+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "SD",
+      "checkedAt": "2026-12-19T02:20:15.230564+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "TN",
+      "checkedAt": "2026-12-19T02:20:15.305534+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "TX",
+      "checkedAt": "2026-12-19T02:20:15.380979+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "UT",
+      "checkedAt": "2026-12-19T02:20:15.456313+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "VT",
+      "checkedAt": "2026-12-19T02:20:15.532845+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "VA",
+      "checkedAt": "2026-12-19T02:20:15.607494+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "WA",
+      "checkedAt": "2026-12-19T02:20:15.683962+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "WV",
+      "checkedAt": "2026-12-19T02:20:15.765472+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "WI",
+      "checkedAt": "2026-12-19T02:20:15.855436+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    },
+    {
+      "state": "WY",
+      "checkedAt": "2026-12-19T02:20:15.934016+00:00",
+      "errors": {},
+      "comparison": {
+        "house": "match",
+        "senate": "match",
+        "governor": "match"
+      }
+    }
+  ],
+  "external_links": [
+    {
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "status": 200,
+      "final_url": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "url": "https://www.house.gov/representatives",
+      "status": 200,
+      "final_url": "https://www.house.gov/representatives"
+    },
+    {
+      "url": "https://www.house.gov/representatives/find-your-representative",
+      "status": 200,
+      "final_url": "https://www.house.gov/representatives/find-your-representative"
+    },
+    {
+      "url": "https://www.nga.org/governors/",
+      "status": 200,
+      "final_url": "https://www.nga.org/governors/"
+    },
+    {
+      "url": "https://www.senate.gov/senators/",
+      "status": 200,
+      "final_url": "https://www.senate.gov/senators/"
+    },
+    {
+      "url": "https://www.uscis.gov/citizenship-resource-center/naturalization-test-and-study-resources/2025-civics-test",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/citizenship/find-study-materials-and-resources/study-for-the-test",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/citizenship/learners/study-test",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/citizenship/testupdates",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/policymanual/HTML/PolicyManual-Volume12-PartE-Chapter2.html",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.uscis.gov/us-citizenship/naturalization-test",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "official_source_access": [
+    {
+      "key": "2008-pdf",
+      "url": "https://www.uscis.gov/sites/default/files/document/questions-and-answers/100q.pdf",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "key": "2025-page",
+      "url": "https://www.uscis.gov/citizenship-resource-center/naturalization-test-and-study-resources/2025-civics-test",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "key": "updates",
+      "url": "https://www.uscis.gov/citizenship/testupdates",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "key": "policy",
+      "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "measured_html_sha256": "fc88ae842aa5c0f1e78ba5170ad5599bdd8dc43d8ff92f307b920fb18ccb2850",
+  "release_html_sha256": "bf4467ead915eb98cde65b2b27b838b94f969c5a97eba3cbde20e20227c3db30"
+}
