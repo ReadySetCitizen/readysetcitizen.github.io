@@ -83,5 +83,16 @@ with sync_playwright() as pw:
         # The full related-page navigation is crawlable without app JS.
         assert p.locator('.related a').count()==len(PAGES)-1
     assert len(titles)==len(descriptions)==len(PAGES)
+    app=b.new_page(reduced_motion='reduce',viewport={'width':360,'height':740})
+    app.add_init_script("localStorage.setItem('civicready-disclaimer-v1','yes')")
+    for route in ['homePanel','aboutPanel','settingsPanel']:
+        app.goto(URL+'?keyboard='+route+'#'+route)
+        app.wait_for_selector('#'+route)
+        app.locator('#skipStudy').focus()
+        app.keyboard.press('Enter')
+        assert app.evaluate('document.activeElement.id')==route
+        assert app.locator('nav[aria-label="Study navigation"] .nav-icon:not([aria-hidden=true])').count()==0
+        app.keyboard.press('Tab')
+        assert app.locator('#'+route+' :focus').count()==1,route
     b.close()
 print('Search guides: seven static pages, eight sitemap URLs, PNG icon, launcher, metadata and responsive themes passed')
