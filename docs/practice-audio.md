@@ -29,7 +29,7 @@ The lifecycle suite checks both exam banks, regular/missed/custom/mock modes, mi
 
 These timings do not measure first physical audible output, network population performance, Windows neural service operation or Safari/Edge/mobile/device speech. Browser autoplay policy can require another tap. The owner’s full 1–5-second device report has not been reproduced on that original hardware. Real-device listening and cold/warm hosted/launcher measurements remain acceptance work; do not promise all playback starts within a fixed duration.
 
-## Measured controlled startup — 2026-12-18
+## Measured controlled startup — 2026-12-19
 
 Chromium 156.0.8078.79, Linux x86-64, 3 vCPU AMD EPYC 9V74, 9968 MiB RAM, headless. Automatic narration is disabled in this measurement to isolate preparation for manual replay. Baseline: `0401d11cea4220a0c3585144bee337872a61bfb9`. See [raw timing events and hashes](audio-latency-results.json).
 
