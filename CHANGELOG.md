@@ -1,5 +1,9 @@
 # Changes
 
+## Keyboard navigation
+
+- Skip repeated navigation to the active study section. Name the navigation and panels for screen readers, hide decorative symbols and highlight keyboard focus on the sample answer.
+
 ## Search appearance and study guides
 
 - Use the navy Capitol and red star at both existing icon URLs. Keep the link preview and website name. Add an interactive sample, clearer practice topics and a homepage FAQ link.
