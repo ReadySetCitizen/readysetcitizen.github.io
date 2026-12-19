@@ -3,7 +3,7 @@ on:
   push:
     branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review, chatgpt/grading-coverage, chatgpt/interview-content-review, chatgpt/search-guides, chatgpt/interview-coaching-polish]
   pull_request:
-    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/audio*.py', 'tests/playback.py', 'tests/grading*.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
+    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/audio*.py', 'tests/playback.py', 'tests/grading*.py', 'tests/*audit*.py', 'tests/test_launcher_security.py', 'tests/content_links.py', 'tests/cross_browser.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_zip_districts.py
+      - run: python -m unittest discover -s tests -p test_launcher_security.py
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/zip_lookup.py
@@ -46,6 +47,9 @@ jobs:
           for n in $(seq 1 20); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 1; done
           python tests/officials.py
           python tests/review.py
+          python tests/reliability_audit.py
+          python tests/content_links.py
+          python tests/performance_audit.py --check --output test-results/performance.json
           python tests/site.py
           python tests/playback.py
           python tests/audio_followups.py
@@ -65,3 +69,24 @@ jobs:
         with:
           name: reviewed-zip-candidate-index
           path: _site/zip-districts.json
+
+  browser-engines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python3 build.py
+      - run: |
+          python -m http.server 3000 --directory _site > /tmp/site.log 2>&1 &
+          trap 'kill $!' EXIT
+          for n in $(seq 1 20); do curl -fsS http://localhost:3000/ >/dev/null && break; sleep 1; done
+          python tests/cross_browser.py --engine ${{ matrix.engine }}
