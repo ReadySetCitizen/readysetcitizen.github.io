@@ -63,3 +63,5 @@ Owner reports having to click Find district manually after entering ZIP and pres
 3. Complete 10/11/12 accessibility, performance and final audit. Maintain 2.1 and 9.1 verification work. Do not resurrect Interview.
 
 Implementation follow-up: Updates 3.3 and 3.4 merged in PR #23 after Actions 50194891934 passed. After PR #24's spotlight passed and was deployed, the owner requested removing the shade and simplifying the ordered setup; see docs/onboarding.md for current status. PRs #25–27 finalized ordered setup, ZIP-first fallback, About and separated exam-card pulses. Notebook and microphone preference refinements merged in PR #28; deeper recognition, grading and playback items remain backlog. No microphone recordings collected.
+
+Updates 11.1/11.2 implementation: [Practice audio](practice-audio.md) documents the bounded next-clip cache, immediate bundled normal-practice fallback, saved default-on Next narration, lifecycle regression and measured preparation timings. Original-device audible startup and browser/device acceptance remain open.

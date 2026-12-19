@@ -3,7 +3,7 @@ on:
   push:
     branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review, chatgpt/grading-coverage, chatgpt/interview-content-review, chatgpt/search-guides, chatgpt/interview-coaching-polish]
   pull_request:
-    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/grading*.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
+    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/audio*.py', 'tests/playback.py', 'tests/grading*.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -48,6 +48,8 @@ jobs:
           python tests/review.py
           python tests/site.py
           python tests/playback.py
+          python tests/audio_followups.py
+          python tests/audio_latency.py --check-prepared
           python tests/removed_feature.py
           python tests/search_pages.py
   census-source:
