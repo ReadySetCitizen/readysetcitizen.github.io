@@ -1,5 +1,11 @@
 # Changes
 
+## Practice audio — Updates 11.1 and 11.2
+
+- Read the next civics question or dictate the next writing sentence once after Next. Default enabled, with a visible saved opt-out; retain initial-session behavior, manual Listen/Slow, voice/speed, reading exercises and completion guards.
+- Prepare one bundled clip ahead, retaining at most current/next prepared clips. Normal launcher practice uses bundled audio immediately when neural audio is not prepared, while Test voice retains the explicit online test. Cancel stale preparation and prevent playback during recording or a microphone test.
+- Add both-bank/mode lifecycle tests and controlled Next-to-playing measurements with a preparation budget check. Physical audible startup, original hardware, Windows neural service and other browsers/devices still need verification; see docs/practice-audio.md.
+
 ## Local speech engine research — Updates 4/4.1
 
 - Add an opt-in local benchmark of Whisper tiny.en/base.en and Vosk small English using 42 bundled synthetic clips in clean and deterministic-noise conditions. Record script-relative word error rates, inference timing, memory and model sizes/hashes; publish measured results and limits. No default engine change, model download, new provider or website/launcher dependency.

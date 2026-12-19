@@ -1,0 +1,848 @@
+{
+  "date_utc": "2026-12-19",
+  "browser": "Chromium 156.0.8078.79 on Linux x86-64",
+  "reference_machine": "3 vCPU AMD EPYC 9V74, 9968 MiB RAM; headless CPU, no physical speaker measurement",
+  "baseline_commit": "0401d11cea4220a0c3585144bee337872a61bfb9",
+  "baseline_html_sha256": "93d990ee71eac393ed0203690675007e0304d3e6bc9e83b80b50d1e1b54478d8",
+  "candidate_html_sha256": "575b5af2efc9508fdf3c4e58a317e9c0811adaa9e952cca8374000fd73b331ba",
+  "test_script_sha256": "ca68e043c7fe7a2357b684006b5f1a9c091f46654e08ff405b656bdbe308f844",
+  "clip": "audio/jenny/w2.mp3",
+  "clip_sha256": "3aa343a265bfc623325f8c9fd71852f4f37170b34edb44a4945da7274d0132c0",
+  "trials_per_condition": 5,
+  "sample_p95": "Nearest rank; maximum of five samples, not a population estimate",
+  "metric": "Next then manual Listen to HTMLMediaElement playing event; automatic narration disabled to isolate preparation",
+  "study_dwell_ms": {
+    "baseline": 1600,
+    "prepared": 1600,
+    "fast_advance": 0
+  },
+  "results": {
+    "baseline": {
+      "0": {
+        "samples": [
+          {
+            "milliseconds": 82.20000000111759,
+            "events": [
+              [
+                "loadstart",
+                25
+              ],
+              [
+                "loadeddata",
+                82
+              ],
+              [
+                "canplay",
+                82
+              ],
+              [
+                "playing",
+                82.10000000149012
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 95,
+            "events": [
+              [
+                "loadstart",
+                54.79999999888241
+              ],
+              [
+                "loadeddata",
+                94.90000000037253
+              ],
+              [
+                "canplay",
+                94.90000000037253
+              ],
+              [
+                "playing",
+                94.90000000037253
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 28.399999998509884,
+            "events": [
+              [
+                "loadstart",
+                13.199999999254942
+              ],
+              [
+                "loadeddata",
+                28.299999998882413
+              ],
+              [
+                "canplay",
+                28.299999998882413
+              ],
+              [
+                "playing",
+                28.299999998882413
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 25.200000001117587,
+            "events": [
+              [
+                "loadstart",
+                13.900000000372529
+              ],
+              [
+                "loadeddata",
+                25.100000001490116
+              ],
+              [
+                "canplay",
+                25.100000001490116
+              ],
+              [
+                "playing",
+                25.100000001490116
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 23.800000000745058,
+            "events": [
+              [
+                "loadstart",
+                14.100000001490116
+              ],
+              [
+                "loadeddata",
+                23.5
+              ],
+              [
+                "canplay",
+                23.600000001490116
+              ],
+              [
+                "playing",
+                23.600000001490116
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 28.399999998509884,
+        "p95_ms": 95
+      },
+      "1200": {
+        "samples": [
+          {
+            "milliseconds": 1230,
+            "events": [
+              [
+                "loadstart",
+                15.299999998882413
+              ],
+              [
+                "loadeddata",
+                1229.5999999996275
+              ],
+              [
+                "canplay",
+                1229.699999999255
+              ],
+              [
+                "playing",
+                1229.699999999255
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1269.3999999985099,
+            "events": [
+              [
+                "loadstart",
+                36.59999999962747
+              ],
+              [
+                "loadeddata",
+                1269.0999999996275
+              ],
+              [
+                "canplay",
+                1269.199999999255
+              ],
+              [
+                "playing",
+                1269.199999999255
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1237.300000000745,
+            "events": [
+              [
+                "loadstart",
+                23.40000000037253
+              ],
+              [
+                "loadeddata",
+                1237.2000000011176
+              ],
+              [
+                "canplay",
+                1237.2000000011176
+              ],
+              [
+                "playing",
+                1237.2000000011176
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1236.4000000003725,
+            "events": [
+              [
+                "loadstart",
+                23.600000001490116
+              ],
+              [
+                "loadeddata",
+                1236.2000000011176
+              ],
+              [
+                "canplay",
+                1236.2000000011176
+              ],
+              [
+                "playing",
+                1236.2000000011176
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1240.4000000003725,
+            "events": [
+              [
+                "loadstart",
+                27.5
+              ],
+              [
+                "loadeddata",
+                1240.1000000014901
+              ],
+              [
+                "canplay",
+                1240.2000000011176
+              ],
+              [
+                "playing",
+                1240.2000000011176
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 1237.300000000745,
+        "p95_ms": 1269.3999999985099
+      }
+    },
+    "prepared": {
+      "0": {
+        "samples": [
+          {
+            "milliseconds": 33.69999999925494,
+            "events": [
+              [
+                "loadstart",
+                30.5
+              ],
+              [
+                "loadeddata",
+                33.5
+              ],
+              [
+                "canplay",
+                33.59999999962747
+              ],
+              [
+                "playing",
+                33.59999999962747
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 28,
+            "events": [
+              [
+                "loadstart",
+                21.800000000745058
+              ],
+              [
+                "loadeddata",
+                27.699999999254942
+              ],
+              [
+                "canplay",
+                27.699999999254942
+              ],
+              [
+                "playing",
+                27.699999999254942
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 33.90000000037253,
+            "events": [
+              [
+                "loadstart",
+                20.199999999254942
+              ],
+              [
+                "loadeddata",
+                33.69999999925494
+              ],
+              [
+                "canplay",
+                33.69999999925494
+              ],
+              [
+                "playing",
+                33.69999999925494
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 47,
+            "events": [
+              [
+                "loadstart",
+                40.79999999888241
+              ],
+              [
+                "loadeddata",
+                46.90000000037253
+              ],
+              [
+                "canplay",
+                46.90000000037253
+              ],
+              [
+                "playing",
+                46.90000000037253
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 25.699999999254942,
+            "events": [
+              [
+                "loadstart",
+                15.099999999627471
+              ],
+              [
+                "loadeddata",
+                25.5
+              ],
+              [
+                "canplay",
+                25.5
+              ],
+              [
+                "playing",
+                25.5
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 33.69999999925494,
+        "p95_ms": 47
+      },
+      "1200": {
+        "samples": [
+          {
+            "milliseconds": 27.5,
+            "events": [
+              [
+                "loadstart",
+                17.90000000037253
+              ],
+              [
+                "loadeddata",
+                27.299999998882413
+              ],
+              [
+                "canplay",
+                27.299999998882413
+              ],
+              [
+                "playing",
+                27.40000000037253
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 30.5,
+            "events": [
+              [
+                "loadstart",
+                20.40000000037253
+              ],
+              [
+                "loadeddata",
+                30.300000000745058
+              ],
+              [
+                "canplay",
+                30.300000000745058
+              ],
+              [
+                "playing",
+                30.300000000745058
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 31.299999998882413,
+            "events": [
+              [
+                "loadstart",
+                17.199999999254942
+              ],
+              [
+                "loadeddata",
+                31.09999999962747
+              ],
+              [
+                "canplay",
+                31.199999999254942
+              ],
+              [
+                "playing",
+                31.199999999254942
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 35.09999999962747,
+            "events": [
+              [
+                "loadstart",
+                19
+              ],
+              [
+                "loadeddata",
+                34.79999999888241
+              ],
+              [
+                "canplay",
+                34.899999998509884
+              ],
+              [
+                "playing",
+                34.899999998509884
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 28.200000001117587,
+            "events": [
+              [
+                "loadstart",
+                14.200000001117587
+              ],
+              [
+                "loadeddata",
+                28.09999999962747
+              ],
+              [
+                "canplay",
+                28.09999999962747
+              ],
+              [
+                "playing",
+                28.200000001117587
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 30.5,
+        "p95_ms": 35.09999999962747
+      }
+    },
+    "fast_advance": {
+      "0": {
+        "samples": [
+          {
+            "milliseconds": 84.40000000037253,
+            "events": [
+              [
+                "loadstart",
+                30.300000000745058
+              ],
+              [
+                "loadeddata",
+                84.19999999925494
+              ],
+              [
+                "canplay",
+                84.30000000074506
+              ],
+              [
+                "playing",
+                84.30000000074506
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 50.20000000111759,
+            "events": [
+              [
+                "loadstart",
+                27.700000001117587
+              ],
+              [
+                "loadeddata",
+                50
+              ],
+              [
+                "canplay",
+                50
+              ],
+              [
+                "playing",
+                50
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 50.5,
+            "events": [
+              [
+                "loadstart",
+                19.300000000745058
+              ],
+              [
+                "loadeddata",
+                50.40000000037253
+              ],
+              [
+                "canplay",
+                50.40000000037253
+              ],
+              [
+                "playing",
+                50.40000000037253
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 27.59999999962747,
+            "events": [
+              [
+                "loadstart",
+                18.699999999254942
+              ],
+              [
+                "loadeddata",
+                27.59999999962747
+              ],
+              [
+                "canplay",
+                27.59999999962747
+              ],
+              [
+                "playing",
+                27.59999999962747
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 113.70000000111759,
+            "events": [
+              [
+                "loadstart",
+                40.20000000111759
+              ],
+              [
+                "loadeddata",
+                113.40000000037253
+              ],
+              [
+                "canplay",
+                113.5
+              ],
+              [
+                "playing",
+                113.5
+              ]
+            ],
+            "source": "prepared blob",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 50.5,
+        "p95_ms": 113.70000000111759
+      },
+      "1200": {
+        "samples": [
+          {
+            "milliseconds": 1233,
+            "events": [
+              [
+                "loadstart",
+                16.59999999962747
+              ],
+              [
+                "loadeddata",
+                1232.7999999988824
+              ],
+              [
+                "canplay",
+                1232.7999999988824
+              ],
+              [
+                "playing",
+                1232.7999999988824
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1236.5999999996275,
+            "events": [
+              [
+                "loadstart",
+                42.5
+              ],
+              [
+                "loadeddata",
+                1236.3999999985099
+              ],
+              [
+                "canplay",
+                1236.3999999985099
+              ],
+              [
+                "playing",
+                1236.5
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1241,
+            "events": [
+              [
+                "loadstart",
+                25.799999998882413
+              ],
+              [
+                "loadeddata",
+                1240.699999999255
+              ],
+              [
+                "canplay",
+                1240.7999999988824
+              ],
+              [
+                "playing",
+                1240.7999999988824
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1247.8999999985099,
+            "events": [
+              [
+                "loadstart",
+                49.399999998509884
+              ],
+              [
+                "loadeddata",
+                1247.5999999996275
+              ],
+              [
+                "canplay",
+                1247.699999999255
+              ],
+              [
+                "playing",
+                1247.699999999255
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          },
+          {
+            "milliseconds": 1279.800000000745,
+            "events": [
+              [
+                "loadstart",
+                66.69999999925494
+              ],
+              [
+                "loadeddata",
+                1279.199999999255
+              ],
+              [
+                "canplay",
+                1279.4000000003725
+              ],
+              [
+                "playing",
+                1279.4000000003725
+              ]
+            ],
+            "source": "bundled URL",
+            "readyState": 4,
+            "networkState": 1,
+            "voice": "auto",
+            "id": "w2"
+          }
+        ],
+        "median_ms": 1241,
+        "p95_ms": 1279.800000000745
+      }
+    }
+  },
+  "completed_utc": {
+    "baseline": "2026-12-19T00:18:20.683078+00:00",
+    "prepared": "2026-12-19T00:22:33.900414+00:00",
+    "fast_advance": "2026-12-19T00:23:03.176227+00:00"
+  }
+}
