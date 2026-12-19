@@ -23,3 +23,7 @@ No SEO code changes made in this documentation batch.
 
 ## Update 9.1 implementation draft
 Added 96×96 PNG raster from the unchanged existing SVG artwork; root links PNG first and retains SVG, build and Windows allowlist publish both. Added WebSite alternateName `Ready Set Citizen` while retaining `ReadySetCitizen` as primary, matched root Open Graph description to the revised factual description. Eight guide pages share the same brand and link the same favicon. Tests check PNG bytes, dimensions, HTTP type, sitemap and structured metadata. No change to hostname. CI, production and Google recrawl verification remain outstanding.
+
+## December 18 follow-up
+
+The indexed December 12 HTML used a data URI. Google accepted a homepage crawl request before this update. Check sitemap processing separately from successful live fetch. Keep the preferred ReadySetCitizen name, spaced alias, social card and stable favicon paths. The 96 px icon uses a white dome and coral star on navy. On January 1 compare both brand queries and review impressions for citizenship practice tests, questions and answers, mock tests, naturalization, reading and writing. Check the indexed HTML date before attributing changes to the new icon.

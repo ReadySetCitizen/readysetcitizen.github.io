@@ -1,5 +1,9 @@
 # Changes
 
+## Search appearance and study guides
+
+- Use the navy Capitol and red star at both existing icon URLs. Keep the link preview and website name. Add an interactive sample, clearer practice topics and a homepage FAQ link.
+
 ## Practice audio — Updates 11.1 and 11.2
 
 - Read the next civics question or dictate the next writing sentence once after Next. Default enabled, with a visible saved opt-out; retain initial-session behavior, manual Listen/Slow, voice/speed, reading exercises and completion guards.
