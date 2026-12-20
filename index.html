@@ -813,7 +813,9 @@ async function captureInput(){
  return track;
 }
 function selectedTrackSupported(){const m=navigator.userAgent.match(/(?:Chrome|Edg)\/(\d+)/);return !!m&&Number(m[1])>=135&&!/Android|Mobile/i.test(navigator.userAgent)}
-async function listMics(ask=false){const sel=$('micDevice');if(!navigator.mediaDevices?.enumerateDevices){$('micTestStatus').textContent='Device selection is unavailable.';return}let stream;try{if(ask){stream=await navigator.mediaDevices.getUserMedia({audio:true});}const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');sel.replaceChildren(new Option('System default',''));devices.forEach((d,i)=>sel.append(new Option(d.label||'Microphone '+(i+1),d.deviceId)));if(preferredMic&&!devices.some(d=>d.deviceId===preferredMic)){sel.append(new Option('Previously selected (unavailable)',preferredMic))}sel.value=preferredMic;$('micTestStatus').textContent=devices.length?'Select an input and test it.':'Allow microphone access to list devices.'}catch(e){$('micTestStatus').textContent='Cannot list microphones. Check permission.'}finally{stream?.getTracks().forEach(t=>t.stop())}}
+let micListVersion=0;
+async function listMics(ask=false,silent=false){const sel=$('micDevice'),version=++micListVersion;
+const status=message=>{if(!silent&&!micProbe&&version===micListVersion)$('micTestStatus').textContent=message};if(!navigator.mediaDevices?.enumerateDevices){status('Device selection is unavailable.');return}let stream;try{if(ask){stream=await navigator.mediaDevices.getUserMedia({audio:true});}const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');if(version!==micListVersion)return;sel.replaceChildren(new Option('System default',''));devices.forEach((d,i)=>sel.append(new Option(d.label||'Microphone '+(i+1),d.deviceId)));if(preferredMic&&!devices.some(d=>d.deviceId===preferredMic)){sel.append(new Option('Previously selected (unavailable)',preferredMic))}sel.value=preferredMic;status(devices.length?'Select an input and test it.':'Allow microphone access to list devices.')}catch(e){status('Cannot list microphones. Check permission.')}finally{stream?.getTracks().forEach(t=>t.stop())}}
 $('micDevice').onchange=()=>{preferredMic=$('micDevice').value;try{localStorage.setItem(micDeviceKey,preferredMic)}catch(e){}$('micTestStatus').textContent=preferredMic&&!selectedTrackSupported()?'For voice answers, set this as your browser’s default input and select System default here.':'Input selected. Test mic to verify.'};$('refreshMics').onclick=()=>listMics(true);$('microphoneSettings').addEventListener('toggle',()=>{if($('microphoneSettings').open&&!voiceSession&&!micProbe)listMics()});navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(!voiceSession&&!micProbe&&$('microphoneSettings').open)listMics()});
 const autoVoiceKey='citizenship-auto-voice-v1';
 try{const v=JSON.parse(localStorage.getItem(autoVoiceKey)||'null');if(v){$('autoVoiceCheck').checked=v.auto!==false;if(['1','2','4','5','8'].includes(String(v.pause)))$('voicePause').value=String(v.pause);else if(String(v.pause)==='12')$('voicePause').value='8'}}catch(e){}
@@ -859,16 +861,37 @@ function settleVoice(s,grade,message){
 function activity(s,now=performance.now()){s.lastActivity=now}
 // Require sustained sound, with an adaptive background floor and hysteresis.
 // A single click, short noise spike, or late speech-end callback cannot reset the clock.
-function makeQuietDetector(){return {floor:.003,levels:[],candidate:0,lastLoud:0,voiced:false}}
+// Measure processed signal levels only. Ignore a constant DC offset.
+function micFrame(samples){
+ let sum=0,squares=0,rails=0;
+ for(const v of samples){sum+=v;squares+=v*v;if(Math.abs(v)>=.99)rails++}
+ const n=samples.length;
+ return {rms:Math.sqrt(Math.max(0,squares/n-(sum/n)**2)),clipped:rails>=n*.01};
+}
+function makeQuietDetector(){return {floor:.003,levels:[],candidate:null,lastLoud:0,voiced:false}}
 function quietSample(d,rms,now){
  d.levels.push(rms);if(d.levels.length>40)d.levels.shift();
  const sorted=[...d.levels].sort((a,b)=>a-b),low=sorted[Math.floor((sorted.length-1)*.20)];
- // Adapt up only to sustained background; never learn a short speech burst as noise.
- if(!d.voiced && !d.candidate)d.floor=.85*d.floor+.15*low;
- const on=Math.max(.012,d.floor*3.2,d.floor+.009),off=Math.max(.008,d.floor*1.8,d.floor+.004);
- if(d.voiced){if(rms>=off){d.lastLoud=now;return {speech:true,pending:false}}if(now-d.lastLoud<100)return {speech:false,pending:false};d.voiced=false;d.candidate=0;return {speech:false,pending:false}}
- if(rms>=on){if(!d.candidate)d.candidate=now;if(now-d.candidate>=150){d.voiced=true;d.lastLoud=now;d.candidate=0;return {speech:true,pending:false}}return {speech:false,pending:true}}
- d.candidate=0;return {speech:false,pending:false};
+ // A fan already running at startup can otherwise latch the meter in speech mode.
+ // Require a nearly constant two-second window before treating loud input as ambient.
+ const steady=sorted.length===40&&low>.003&&sorted[35]<=low*1.18&&rms<=low*1.18&&rms>=low*.8;
+ if(steady){d.floor=low;d.voiced=false;d.candidate=null}
+ else if(!d.voiced&&d.candidate===null)d.floor=.85*d.floor+.15*low;
+ // Lower the minimum only after sampling a quiet room. Keep separate start/stop levels.
+ const quiet=sorted.length>=10&&d.floor<.002;
+ const on=quiet?Math.max(.0045,d.floor*3.2):Math.max(.012,d.floor*3.2,d.floor+.009);
+ const off=quiet?Math.max(.003,d.floor*1.8):Math.max(.008,d.floor*1.8,d.floor+.004);
+ if(d.voiced){
+  if(rms>=off){d.lastLoud=now;return {speech:true,pending:false}}
+  if(now-d.lastLoud<100)return {speech:false,pending:false};
+  d.voiced=false;d.candidate=null;
+ }
+ if(rms>=on){
+  if(d.candidate===null)d.candidate=now;
+  if(now-d.candidate>=150){d.voiced=true;d.lastLoud=now;d.candidate=null;return {speech:true,pending:false}}
+  return {speech:false,pending:true};
+ }
+ d.candidate=null;return {speech:false,pending:false};
 }
 function noteTranscript(s,final,interim){
  const normalize=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
@@ -880,7 +903,7 @@ function noteTranscript(s,final,interim){
 function runQuietClock(s){if(!s.auto||s.countdown)return;const tick=()=>{if(!voiceActive(s)||s.stopping)return;const have=!!(s.committed||s.final||s.interim);if(!have){$('voiceCountdown').hidden=true;return}const left=Math.max(0,s.pause-(performance.now()-s.lastActivity));$('voiceCountdown').hidden=false;$('voiceCountdownText').textContent=(s.monitor?'Microphone silence · ':'Speech service timing · ')+(left/1000).toFixed(1)+' s until check';$('voiceCountdownBar').value=Math.min(100,100*(1-left/s.pause));if(left>0||s.soundPending)return;if(!s.ready){settleVoice(s,true);return}requestVoiceStop(s,true)};s.countdown=setInterval(tick,100);tick()}
 // Audio level monitoring is independent of Chrome speech-start/end events.
 // No audio samples are stored or played. Only recognition supplies the transcript.
-async function startVoiceMeter(s){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)return;try{const ctx=new AC();s.audioContext=ctx;await ctx.resume();if(!voiceActive(s)||s.stopping){ctx.close().catch(()=>{});return}const stream=s.selectedTrack?new MediaStream([s.selectedTrack]):await navigator.mediaDevices.getUserMedia(micConstraints(''));if(!voiceActive(s)||s.stopping){stream.getTracks().forEach(t=>t.stop());return}s.stream=stream;const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);const buf=new Float32Array(analyser.fftSize);s.monitor=true;const detector=makeQuietDetector();s.meterLoop=setInterval(()=>{if(!voiceActive(s)||s.stopping)return;const now=performance.now();analyser.getFloatTimeDomainData(buf);let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);const state=quietSample(detector,rms,now);s.soundPending=state.pending;if(state.speech){s.heardSound=true;activity(s,now);}},50);stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{s.monitor=false;s.soundPending=false;clearInterval(s.meterLoop)}));}catch(e){s.monitor=false;/* Recognition timing fallback remains active. */}}
+async function startVoiceMeter(s){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)return;try{const ctx=new AC();s.audioContext=ctx;await ctx.resume();if(!voiceActive(s)||s.stopping){ctx.close().catch(()=>{});return}const stream=s.selectedTrack?new MediaStream([s.selectedTrack]):await navigator.mediaDevices.getUserMedia(micConstraints(''));if(!voiceActive(s)||s.stopping){stream.getTracks().forEach(t=>t.stop());return}s.stream=stream;const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);const buf=new Float32Array(analyser.fftSize);s.monitor=true;const detector=makeQuietDetector();s.meterLoop=setInterval(()=>{if(!voiceActive(s)||s.stopping)return;const now=performance.now();analyser.getFloatTimeDomainData(buf);const state=quietSample(detector,micFrame(buf).rms,now);s.soundPending=state.pending;if(state.speech){s.heardSound=true;activity(s,now);}},50);stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{s.monitor=false;s.soundPending=false;clearInterval(s.meterLoop)}));}catch(e){s.monitor=false;/* Recognition timing fallback remains active. */}}
 function requestVoiceStop(s,grade){if(!voiceActive(s)||s.stopping)return;s.stopping=true;s.grade=grade;clearTimeout(s.timer);clearTimeout(s.restartTimer);clearVoiceWait(s);clearInterval(s.meterLoop);micButtons();$('micStatus').textContent='Finishing transcription…';if(!s.rec||!s.ready){settleVoice(s,grade);return}s.timer=setTimeout(()=>settleVoice(s,grade,'Transcription did not finish. Your answer is kept; check it or continue speaking.'),8000);try{s.rec.stop()}catch(e){settleVoice(s,false,'Could not finish recording. Check the transcript or try again.')}}
 function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{rec=new Recognition()}catch(e){speechFailure(s,'This browser could not start speech recognition.');return}s.rec=rec;s.ready=false;s.final='';s.interim='';rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;const active=()=>voiceActive(s)&&s.rec===rec;
  rec.onstart=()=>{if(!active())return;s.ready=true;clearTimeout(s.timer);$('micStatus').textContent=s.committed?'Listening for the rest of your answer…':'Speech service started. Speak now.'};
@@ -935,16 +958,39 @@ $('micStop').onclick=()=>{if(voiceSession)requestVoiceStop(voiceSession,voiceSes
 $('micCancel').onclick=()=>{if(!voiceSession)return;const old=voiceSession;cancelVoice();$('answer').value=old.restore??old.previous;micButtons();$('micStatus').textContent='Recording canceled. No answer was graded.';};
 
 // Independent microphone hardware/permission test. Does not save or send audio.
-function stopProbe(){const p=micProbe;if(!p)return;micProbe=null;clearTimeout(p.timer);cancelAnimationFrame(p.frame);if(p.stream)p.stream.getTracks().forEach(t=>t.stop());if(p.context)p.context.close().catch(()=>{});$('micMeter').hidden=true;}
+// Sample for 6.5 seconds at 50 ms intervals. Use multiple frames, never a single peak.
+function micAdvice(frames){
+ if(frames.length<40)return 'Not enough sound samples. Keep this tab open and test again.';
+ const levels=frames.map(f=>f.rms).sort((a,b)=>a-b);
+ const ambient=levels[Math.floor(levels.length*.15)];
+ const strong=levels.at(-6);
+ if(frames.filter(f=>f.clipped).length>=3)return 'Sound may be distorted. Lower the input volume or move farther from the microphone.';
+ if(strong<.0015)return 'No sustained sound detected. Check mute and the selected microphone.';
+ if(ambient>=.004&&strong<ambient*2.5)return 'Sound stays high. Pause between words and reduce background noise, then test again.';
+ if(strong<.012)return 'Sound is quiet. Move closer to the microphone or raise the input volume.';
+ return canRecognize?'Microphone working. Sound levels look good.':'Sound detected. This browser still cannot transcribe speech.';
+}
+function stopProbe(){const p=micProbe;if(!p)return;micProbe=null;clearTimeout(p.timer);clearInterval(p.frame);if(p.stream)p.stream.getTracks().forEach(t=>t.stop());if(p.context)p.context.close().catch(()=>{});$('micMeter').hidden=true;}
 $('micTest').onclick=async()=>{
  if(voiceSession||micProbe)return;
  if(!navigator.mediaDevices?.getUserMedia){$('micTestStatus').textContent='Microphone testing is unavailable here. Open the HTTPS site or localhost in a supported browser.';return;}
  stopPlayback();const p={};micProbe=p;micButtons();$('micTestStatus').textContent='Waiting for microphone permission…';
- try{const stream=await navigator.mediaDevices.getUserMedia(micConstraints());if(micProbe!==p){stream.getTracks().forEach(t=>t.stop());return;}p.stream=stream;listMics();
+ try{const stream=await navigator.mediaDevices.getUserMedia(micConstraints());if(micProbe!==p){stream.getTracks().forEach(t=>t.stop());return;}p.stream=stream;listMics(false,true);
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC){stopProbe();micButtons();$('micTestStatus').textContent='Microphone permission granted, but a level test is unavailable.';return;}
- p.context=new AC();await p.context.resume();if(micProbe!==p)return;const analyser=p.context.createAnalyser();analyser.fftSize=1024;p.context.createMediaStreamSource(stream).connect(analyser);const buffer=new Float32Array(analyser.fftSize);let peak=0;$('micMeter').hidden=false;$('micTestStatus').textContent='Speak to test '+(stream.getAudioTracks()[0]?.label||'your microphone')+'.';
- const tick=()=>{if(micProbe!==p)return;analyser.getFloatTimeDomainData(buffer);let rms=Math.sqrt(buffer.reduce((sum,x)=>sum+x*x,0)/buffer.length);peak=Math.max(peak,rms);$('micLevel').value=Math.min(100,rms*500);p.frame=requestAnimationFrame(tick);};tick();
- p.timer=setTimeout(()=>{if(micProbe!==p)return;stopProbe();micButtons();$('micTestStatus').textContent=peak>.012?(canRecognize?'Microphone working.':'Sound detected. This browser still cannot transcribe speech.'):'No clear sound detected. Check your input.';},6500);
+ p.context=new AC();await p.context.resume();if(micProbe!==p)return;const analyser=p.context.createAnalyser();analyser.fftSize=1024;p.context.createMediaStreamSource(stream).connect(analyser);const buffer=new Float32Array(analyser.fftSize);const frames=[];
+ $('micMeter').hidden=false;
+ $('micTestStatus').textContent='Pause briefly, then say a short sentence into '+(stream.getAudioTracks()[0]?.label||'your microphone')+'.';
+ p.frame=setInterval(()=>{
+  if(micProbe!==p)return;
+  analyser.getFloatTimeDomainData(buffer);
+  const frame=micFrame(buffer);
+  frames.push(frame);
+  $('micLevel').value=Math.round(Math.min(100,Math.max(0,100+30*Math.log10(Math.max(frame.rms,.0001)))));
+ },50);
+ p.timer=setTimeout(()=>{
+  if(micProbe!==p)return;
+  stopProbe();micButtons();$('micTestStatus').textContent=micAdvice(frames);
+ },6500);
  }catch(e){if(micProbe!==p)return;stopProbe();micButtons();$('micTestStatus').textContent=microphoneError(e.name)+' ['+e.name+']';}
 };
 $('stopMicTest').onclick=()=>{stopProbe();micButtons();$('micTestStatus').textContent='Test stopped.'};
