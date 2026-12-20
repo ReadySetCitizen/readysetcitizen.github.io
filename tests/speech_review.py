@@ -203,6 +203,25 @@ with sync_playwright() as pw:
     p.wait_for_function("$('micStatus').textContent.includes('denied')")
     assert p.is_visible('#osDictation') and p.is_editable('#answer')
     assert p.evaluate('JSON.stringify(records)')==prior
+    p.evaluate("""()=>{
+      const check=(ok,label)=>{if(!ok)throw Error(label)};
+      const frame=v=>micFrame(Float32Array.from({length:1024},(_,i)=>i%2?v:-v));
+      const advice=(v,count,base=0)=>micAdvice(Array.from({length:130},(_,i)=>frame(i<count?v:base)));
+      check(micFrame(new Float32Array(1024).fill(.25)).rms===0,'DC offset');
+      check(advice(.8,1).includes('No sustained'),'click');
+      check(advice(.006,15).includes('quiet'),'quiet voice');
+      check(advice(.03,130).includes('stays high'),'background');
+      check(advice(1,3).includes('distorted'),'clipping');
+      check(advice(.08,30).includes('Microphone working'),'normal');
+      const d=makeQuietDetector();
+      let time=0;
+      const feed=(v,n)=>{let result;while(n--)result=quietSample(d,v,time+=50);return result.speech};
+      feed(.0004,15);
+      check(!feed(.4,1)&&!feed(.0004,3),'transient');
+      check(feed(.006,4),'quiet start');
+      check(!feed(.03,50),'steady noise release');
+      check(feed(.12,4),'speech over noise');
+    }""")
     assert not errors,errors
     b.close()
 print('Speech review: timed auto-check, low confidence, override, primary transcript, restart, manual grading, cancel and both exams passed')

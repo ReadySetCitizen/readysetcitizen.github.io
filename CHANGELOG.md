@@ -1,5 +1,9 @@
 # Changes
 
+## Microphone checks
+
+- Give guidance for quiet, persistently loud or distorted input. Ignore isolated peaks in the microphone test and adapt pause detection to quieter rooms and steady noise.
+
 ## Browser speech compatibility
 
 - Show a direct typing and device dictation option when speech recognition is missing or fails. Keep microphone testing separate from transcription and preserve editable responses without automatic grading on errors.

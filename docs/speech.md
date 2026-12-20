@@ -78,3 +78,9 @@ See [Practice audio](practice-audio.md) for default-on Next narration, saved opt
 The reported Opera GX failure was not reproduced on the original machine. Check the actual speech constructors and secure context. A working microphone alone does not imply a working speech service. When recognition is unavailable, hide unusable recording controls, retain Test mic and offer the answer field. Device dictation requires the user to invoke the system shortcut and may involve a network service. The app cannot start it. No new model or speech provider is included.
 
 Run tests/cross_browser.py for both banks with recognition absent and tests/speech_review.py for synthetic service denial, language, network and microphone failures. On Opera GX, test site permissions, Test mic and the dictation handoff. Verify Windows + H with the answer field focused and try the same input in Chrome. Check editing, manual grading and that a service error alone never records a miss.
+
+## Microphone levels
+
+The settings test samples a 1024-sample window every 50 ms for 6.5 seconds. Only levels and clipping flags are accumulated in memory. The sixth strongest level discounts brief peaks. Compare it with the 15th percentile after a brief pause. This is a signal check and cannot identify spoken words. Browser recognition still handles transcription separately.
+
+Practice uses the same offset-corrected RMS measurement. After a quiet baseline it can detect softer starts. A nearly constant two-second window can reset a stuck speech indicator. Test with a fan, a headset and a built-in mic, including soft and sustained vowels. Confirm the chosen pause still works. Synthetic checks in tests/speech_review.py cannot establish accuracy across accents.
