@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             name = url.path[len('/audio/'):]
             folder, _, clip = name.rpartition('/')
             allowed = folder in ('', 'rms', 'jenny', 'guy', 'aria') and not name.startswith('/')
-            if name == 'test.wav' or (allowed and clip.endswith('.mp3') and clip[:-4] in PROMPTS):
+            if name in ('test.wav', 'a100-uscis.wav', 'a177-uscis.wav', 'a213-uscis.wav', 'a215-uscis.wav') or (allowed and clip.endswith('.mp3') and clip[:-4] in PROMPTS):
                 path = ROOT / 'audio' / name
                 if path.is_file():
                     self.send_bytes(path.read_bytes(), 'audio/wav' if name.endswith('.wav') else 'audio/mpeg', cacheable=True); return
