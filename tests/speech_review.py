@@ -186,6 +186,23 @@ with sync_playwright() as pw:
     p.click('#micStop')
     assert p.input_value('#answer')=='twenty heaven and liberty'
     assert p.evaluate('testTrack.stopped && !checked')
+    # An exposed API may still reject the service. Keep text and release capture.
+    prior=p.evaluate('JSON.stringify(records)')
+    for code in ['service-not-allowed','network','language-not-supported','not-allowed','audio-capture']:
+        p.click('#micStart')
+        p.evaluate("code=>recognizer.onerror({error:code})",code)
+        assert code in p.inner_text('#micStatus')
+        assert p.is_visible('#osDictation') and p.is_enabled('#micStart')
+        assert p.evaluate('testTrack.stopped && !checked && !voiceSession')
+        p.click('#osDictation')
+        assert p.input_value('#answer')=='twenty heaven and liberty'
+    p.evaluate("""()=>{navigator.mediaDevices.getUserMedia=async()=>{
+      throw new DOMException('Denied','NotAllowedError')
+    }}""")
+    p.click('#micStart')
+    p.wait_for_function("$('micStatus').textContent.includes('denied')")
+    assert p.is_visible('#osDictation') and p.is_editable('#answer')
+    assert p.evaluate('JSON.stringify(records)')==prior
     assert not errors,errors
     b.close()
 print('Speech review: timed auto-check, low confidence, override, primary transcript, restart, manual grading, cancel and both exams passed')
