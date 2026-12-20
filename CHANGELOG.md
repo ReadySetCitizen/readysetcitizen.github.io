@@ -1,5 +1,9 @@
 # Changes
 
+## Browser speech compatibility
+
+- Show a direct typing and device dictation option when speech recognition is missing or fails. Keep microphone testing separate from transcription and preserve editable responses without automatic grading on errors.
+
 ## Civics answer corrections
 
 - Accept Juneteenth for 2008 Q100, the self-government and act names for 2025 Q77, the character quotation for Q113 and the three detailed Q115 accounts. Include corresponding spoken answers and check current national name variants in both banks.

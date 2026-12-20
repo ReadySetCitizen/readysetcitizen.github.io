@@ -72,3 +72,9 @@ PR #30 ran no acoustic benchmark and changed no recognition engine. A subsequent
 ## Practice audio implementation — Updates 11.1 / 11.2
 
 See [Practice audio](practice-audio.md) for default-on Next narration, saved opt-out, bounded next-recording preparation, immediate bundled launcher fallback, cancellation/microphone exclusion, measured browser timings and remaining real-device acceptance checks. This change does not switch speech recognition engines or grading.
+
+## Update 13 — browser compatibility
+
+The reported Opera GX failure was not reproduced on the original machine. Check the actual speech constructors and secure context. A working microphone alone does not imply a working speech service. When recognition is unavailable, hide unusable recording controls, retain Test mic and offer the answer field. Device dictation requires the user to invoke the system shortcut and may involve a network service. The app cannot start it. No new model or speech provider is included.
+
+Run tests/cross_browser.py for both banks with recognition absent and tests/speech_review.py for synthetic service denial, language, network and microphone failures. On Opera GX, test site permissions, Test mic and the dictation handoff. Verify Windows + H with the answer field focused and try the same input in Chrome. Check editing, manual grading and that a service error alone never records a miss.

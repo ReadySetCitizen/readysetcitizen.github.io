@@ -25,6 +25,10 @@ with sync_playwright() as pw:
       localStorage.setItem('readysetcitizen-setup-v1',JSON.stringify({exam:2008,state:'CA',district:'39',zip:'92508'}));
       localStorage.setItem('readysetcitizen-setup-exam-v1','2008');
     }""")
+    # Simulate a browser with microphone capture but no Web Speech API, including Opera GX.
+    p.add_init_script("""for(const key of ['SpeechRecognition','webkitSpeechRecognition']){
+      Object.defineProperty(window,key,{value:undefined,configurable:true});
+    }""")
     p.goto(os.environ.get('TEST_URL', 'http://localhost:3000/') + '#practicePanel')
     stamp='2026-12-19T02:20:12.537041+00:00'
     assert p.evaluate("s=>cleanProfile({state:'CA',district:'39',zip:'92508',lastFetch:s,verified:{20:s}}).lastFetch",stamp)==stamp
@@ -36,6 +40,14 @@ with sync_playwright() as pw:
         assert p.locator('#bankList .bank-item').count()==1
         p.fill('#bankSearch','')
         p.evaluate("showPage('practicePanel')")
+        assert p.is_hidden('#micStart') and p.is_hidden('#autoVoiceCheck')
+        assert 'does not offer speech recognition' in p.inner_text('#micStatus')
+        assert p.is_visible('#osDictation')
+        p.fill('#answer','partial')
+        p.click('#osDictation')
+        assert p.evaluate("document.activeElement.id==='answer' && !checked && !voiceSession")
+        assert p.input_value('#answer')=='partial'
+        assert p.evaluate("$('answer').selectionStart===7 && $('answer').selectionEnd===7")
         p.fill('#answer', p.evaluate('deck[i].a[0]'))
         p.click('#check')
         assert p.evaluate('checked && lastOK')
