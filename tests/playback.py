@@ -106,5 +106,15 @@ with sync_playwright() as pw:
     choose('Davis (device)')
     p.click('#previewVoice')
     assert p.evaluate('spoken')==['Microsoft Davis Online (Natural)']
+    # No original pack may play a stale answer. Check the corrected fallback in Chromium.
+    p.evaluate("""async () => {
+        for(const [num,word] of [[100,'Juneteenth'],[177,'self-government'],[213,'not be judged'],[215,'Pentagon']]){
+            const x=items['c'+num], src=bundledSrc(recordedAnswerId(x));
+            if(!answerSpeech(x).includes(word)||src!=='audio/a'+num+'-uscis.wav')throw Error(src);
+            const response=await fetch(src);
+            const ctx=new OfflineAudioContext(1,1,16000);
+            if(!response.ok||(await ctx.decodeAudioData(await response.arrayBuffer())).duration<5)throw Error(src);
+        }
+    }""")
     assert not errors,errors
     print('Recorded previews, prompts, library questions and answers, simulated voices and reload passed')

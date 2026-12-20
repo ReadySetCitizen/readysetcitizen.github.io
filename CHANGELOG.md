@@ -1,5 +1,9 @@
 # Changes
 
+## Civics answer corrections
+
+- Accept Juneteenth for 2008 Q100, the self-government and act names for 2025 Q77, the character quotation for Q113 and the three detailed Q115 accounts. Include corresponding spoken answers and check current national name variants in both banks.
+
 ## Simplify the page footer
 
 - Remove the extra bottom attribution line and move the citizenship FAQ link into About → More information. Keep the existing independence disclosure in About.
