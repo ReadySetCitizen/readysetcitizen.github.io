@@ -10,13 +10,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - run: |
-          mkdir -p _site
-          cp -r local-speech _site/
-          python3 tools/prepare_whisper.py
-      - run: pip install playwright==1.56.0 pyarrow==22.0.0
-      - run: python3 -m playwright install chromium --only-shell
-      - run: python3 tools/compare_speech.py
+          python3 - <<'PY'
+          import json,urllib.request
+          for model in ['Workmind/moonshine-streaming-small-ONNX','Masterx/moonshine-streaming-medium-ONNX','entropora/parakeet-ctc-110m-int8']:
+              info=json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+model+'?blobs=true'))
+              print('MODEL',model,info['sha'])
+              for f in info['siblings']:
+                  key=f['rfilename']
+                  if f['size']<5000000 or 'quantized' in key or 'int8' in key:
+                      import hashlib
+                      digest=f['lfs']['sha256'] if 'lfs' in f else hashlib.sha256(urllib.request.urlopen('https://huggingface.co/'+model+'/resolve/'+info['sha']+'/'+key).read()).hexdigest()
+                      print('FILE',key,f['size'],digest)
+                  else: print('SIZE',key,f['size'])
+          PY
