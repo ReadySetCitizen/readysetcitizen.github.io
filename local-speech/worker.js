@@ -104,7 +104,7 @@ self.onmessage=async ({data})=>{
   let last=frames.length-1;
   while(last>first&&frames[last]<threshold)last--;
   const clip=audio.subarray(Math.max(0,first-15)*320,(last+16)*320);
-  const samples=new Float32Array(Math.max(16000,clip.length+6400));
+  const samples=new Float32Array(Math.max(16000,Math.ceil(clip.length/80)*80+6400));
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
   let text;
