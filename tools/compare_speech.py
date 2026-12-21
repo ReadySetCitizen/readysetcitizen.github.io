@@ -73,8 +73,8 @@ def run(name,server,cases):
         browser = pw.chromium.launch()
         page = browser.new_page()
         page.goto('http://127.0.0.1:'+str(server.server_port)+'/local-speech/assets.json')
-        page.evaluate("""async()=>{
-          const worker=new Worker('/local-speech/worker.js',{type:'module'});
+        page.evaluate("""async v2=>{
+          const worker=new Worker('/local-speech/worker.js'+(v2?'?v2=1':''),{type:'module'});
           window.run=data=>new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error('Timed out')),180000);
             worker.onerror=()=>reject(Error('Worker failed'));
@@ -86,7 +86,7 @@ def run(name,server,cases):
             worker.postMessage(data);
           });
           if((await run({init:true,gpu:false})).ready!=='wasm')throw Error('Expected CPU');
-        }""")
+        }""",name==V2)
         page.context.set_offline(True)
         out=[]
         for i,(_,case) in enumerate(cases,1):

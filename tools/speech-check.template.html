@@ -72,6 +72,7 @@ function nameHint(heard,names=exampleNames){
 }
 // Opt-in browser baseline. Keep only counters between phrases.
 function runVoiceTrial(){
+ const moon=new URLSearchParams(location.search).get("engine")==="moonshine";
  const local=new URLSearchParams(location.search).get('engine')!=='browser';
  let exited=false,engine,ready=false,times=[];
  const input=document.createElement('select'),meter=document.createElement('meter'),raw=document.createElement('input');
@@ -215,7 +216,7 @@ function runVoiceTrial(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)fail('Paused. Return to this tab and retry.')});
  show();
  if(local){
-  $('trialTitle').textContent='Local speech comparison';
+  $('trialTitle').textContent=moon?'Moonshine speech check':'Whisper speech check';
   $('trialTitle').nextElementSibling.textContent='Read each phrase once after Listening appears. Two phrases are deliberately wrong. Your study scores stay unchanged.';
   const setup=document.createElement('div'),micLabel=document.createElement('label'),rawLabel=document.createElement('label');
   micLabel.htmlFor=input.id;micLabel.textContent='Microphone';
@@ -228,23 +229,27 @@ function runVoiceTrial(){
   meter.style.cssText='display:block;width:100%;height:22px';
   setup.append(micLabel,input,rawLabel,meter);
   $('trialCount').parentElement.before(setup);
-  $('trialPrivacy').textContent='Optional download of about 102 MB from this site. Only model and software files are cached. Audio stays on this device. Results clear on close. The microphone starts separately.';
-  status.textContent='CPU recommended. Optional WebGPU must pass a sample transcription first.';
+  $('trialPrivacy').textContent='Optional download of about '+(moon?89:102)+' MB from this site. Only model and software files are cached. Audio stays on this device. Results clear on close. The microphone starts separately.';
+  status.textContent=moon?'Moonshine Base runs on the CPU.':'CPU recommended. Optional WebGPU must pass a sample transcription first.';
   const load=document.createElement('button'),gpu=document.createElement('input'),label=document.createElement('label');
   gpu.type='checkbox';gpu.disabled=!navigator.gpu;
-  label.append(gpu,' Try WebGPU');load.type='button';load.textContent='Load Whisper';
+  label.append(gpu,' Try WebGPU');load.type='button';load.textContent=moon?'Load Moonshine':'Load Whisper';
+  if(moon)label.replaceChildren();
   start.before(label,load);
   const fallback=document.createElement('a');
   fallback.href='?engine=browser';fallback.textContent='Use browser check instead (may process online)';
-  dialog.append(fallback);
+  const other=document.createElement('a');
+  other.href=moon?'?engine=whisper':'?engine=moonshine';
+  other.textContent=moon?'Compare with Whisper':'Compare with Moonshine Base';
+  dialog.append(other,document.createElement('br'),fallback);
   load.onclick=async()=>{
    load.disabled=gpu.disabled=true;
    status.textContent='Preparing download…';
    try{
-    const {localEngine}=await import('./local-speech/client.js?v=4');
+    const {localEngine}=await import('./local-speech/client.js?v=5');
     if(exited)return;
-    engine=localEngine(n=>{status.textContent=typeof n==='string'?n:n===100?'Starting model…':'Checking model files · '+n+'%'});
-    const device=await engine.load(gpu.checked);
+    engine=localEngine(n=>{status.textContent=typeof n==='string'?n:n===100?'Starting model…':'Checking model files · '+n+'%'},moon);
+    const device=await engine.load(!moon&&gpu.checked);
     if(exited)return;
     ready=true;load.remove();label.remove();show();
     status.textContent=(gpu.checked&&device==='wasm'?'WebGPU unavailable or failed its check. ':'')+'Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the mic and check that the meter moves as you speak.';
@@ -252,7 +257,7 @@ function runVoiceTrial(){
    }catch{
     engine?.dispose();
     if(exited)return;
-    status.textContent='Could not load or verify Whisper. Check your connection and retry on CPU.';
+    status.textContent='Could not load or verify the model. Check your connection and retry on CPU.';
     load.disabled=false;gpu.checked=false;
    }
   };

@@ -1,3 +1,5 @@
+import sys
+moon = "--moonshine" in sys.argv
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
@@ -10,7 +12,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     p=b.new_page()
     p.on('console',lambda m:print(m.text[:240]))
-    p.goto(origin)
+    p.goto(origin+('/?engine=moonshine' if moon else ''))
     p.route('**/audio/jenny/*.mp3',lambda r:r.fulfill(path='audio/jenny/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
     p.evaluate("""async()=>{
       const Native=window.Worker;
@@ -32,7 +34,7 @@ with sync_playwright() as pw:
     pcm=open('audio/jenny/preview.mp3','rb').read()
     import base64
     p.evaluate("""async clip=>{
-      const w=new Worker('local-speech/worker.js',{type:'module'});
+      const w=new Worker('local-speech/worker.js'+location.search,{type:'module'});
       const run=data=>new Promise((resolve,reject)=>{
         w.onerror=e=>reject(Error(e.message));
         w.onmessage=({data:r})=>{
@@ -66,19 +68,19 @@ with sync_playwright() as pw:
       }
       w.terminate();
     }""",base64.b64encode(pcm).decode())
-    p.goto(origin+'/speech-check.html')
+    p.goto(origin+'/speech-check.html'+('?engine=moonshine' if moon else ''))
     p.wait_for_selector('#voiceTrial')
     assert p.is_hidden('#trialStart')
     assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('local-speech/'))")
     before=p.evaluate("JSON.stringify(localStorage)")
     p.evaluate("""async()=>{
-      const cache=await caches.open('rsc-whisper-base-en-v1');
+      const cache=await caches.open(location.search?'rsc-moonshine-v1':'rsc-whisper-base-en-v1');
       const key=(await cache.keys()).find(k=>k.url.includes('transformers.min.js'));
       await cache.put(key,new Response('corrupt'));
     }""")
-    p.get_by_text('Load Whisper',exact=True).click()
+    p.get_by_text('Load Moonshine' if moon else 'Load Whisper',exact=True).click()
     p.wait_for_function("document.getElementById('trialStatus').textContent.includes('Could not load')")
-    p.get_by_text('Load Whisper',exact=True).click()
+    p.get_by_text('Load Moonshine' if moon else 'Load Whisper',exact=True).click()
     p.wait_for_selector('#trialStart',timeout=60000)
     p.evaluate("""()=>{
       window.fixture=new AudioContext({sampleRate:48000});

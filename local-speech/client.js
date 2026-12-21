@@ -1,5 +1,5 @@
 // The recognizer receives PCM only. No expected answer or grading context.
-export function localEngine(report){
+export function localEngine(report,moon=false){
  let worker,pending,device,closed=false;
  async function verifyGPU(){
   report('Testing WebGPU with a sample question…');
@@ -25,7 +25,7 @@ export function localEngine(report){
   });
  }
  async function boot(gpu){
-  worker=new Worker(new URL('./worker.js?v=4',import.meta.url),{type:'module'});
+  worker=new Worker(new URL(moon?'./worker.js?v=5&engine=moonshine':'./worker.js?v=5',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.progress!==undefined)report(data.progress);
    else if(data.error)pending?.reject(Error('Model check or processing failed. Reload to retry with CPU.'));
