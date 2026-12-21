@@ -84,3 +84,13 @@ Run tests/cross_browser.py for both banks with recognition absent and tests/spee
 The settings test samples a 1024-sample window every 50 ms for 6.5 seconds. Only levels and clipping flags are accumulated in memory. The sixth strongest level discounts brief peaks. Compare it with the 15th percentile after a brief pause. This is a signal check and cannot identify spoken words. Browser recognition still handles transcription separately.
 
 Practice uses the same offset-corrected RMS measurement. After a quiet baseline it can detect softer starts. A nearly constant two-second window can reset a stuck speech indicator. Test with a fan, a headset and a built-in mic, including soft and sustained vowels. Confirm the chosen pause still works. Synthetic checks in tests/speech_review.py cannot establish accuracy across accents.
+
+## 14.1 Real-speaker baseline
+
+Open [Speech check](https://readysetcitizen.github.io/?accent-test=1) and dismiss the welcome notice if shown. Each speaker should opt in personally. Browser speech services may process audio remotely. Use only printed phrases. The page keeps counters in memory and clears results on close. Do not collect identity, recordings or raw transcripts.
+
+Run once in a quiet room and once with typical background sound on the same device. Use normal speed. Start each phrase manually, wait for Listening, read it once and press Done speaking. Count misrecognitions and missing final words. Retry only for interruptions or reading slips. Record service failures separately. Note browser version, microphone type, room condition and the four totals before closing. Invite speakers with varied accents and report each run separately.
+
+The check uses Practice's en-US browser settings and primary final results, with manual stopping to isolate recognition from pause timing. Phrase matches allow punctuation, case and selected number formats. This is phrase accuracy, not word error rate. Three names check transcription only. Seven correct and two intentionally wrong examples use the civics grader. Missing finals count against phrase accuracy and are excluded from grading denominators. These outcomes measure what the grader would accept, not automatic saving. A zero denominator means no measurements.
+
+Repeat under matched conditions for any future candidate. Compare misses and false accepts separately. Never add misheard phrases to the answer key based on this exercise. The automated run uses mocked recognition only.
