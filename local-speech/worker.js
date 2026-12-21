@@ -77,12 +77,20 @@ self.onmessage=async ({data})=>{
   const audio=data.audio;
   if(!(audio instanceof Float32Array)||audio.length>256000)throw Error('Invalid input');
   // Measure variation rather than DC bias. Estimate the quiet floor before boosting.
+  // Remove DC and low rumble before measuring speech (70 Hz high-pass at 16 kHz).
+  let previous=0,filtered=0;
+  for(let i=0;i<audio.length;i++){
+   const x=audio[i];
+   filtered=.973*(filtered+x-previous);previous=x;
+   audio[i]=filtered;
+  }
   const levels=[];
   for(let i=0;i+320<=audio.length;i+=320){
    let sum=0,power=0;
    for(let j=i;j<i+320;j++){sum+=audio[j];power+=audio[j]**2}
    levels.push(Math.sqrt(Math.max(0,power/320-(sum/320)**2)));
   }
+  const frames=levels.slice();
   levels.sort((a,b)=>a-b);
   const floor=levels[Math.floor(levels.length*.1)]||0;
   const peak=levels.at(-1)||0;
@@ -90,9 +98,15 @@ self.onmessage=async ({data})=>{
   if(sustained<.00008||sustained<floor*1.45){
    postMessage({text:'',device,captureError:peak<.00001?'silent':'weak'});return;
   }
-  const samples=new Float32Array(Math.max(16000,audio.length+6400));
-  const gain=Math.min(128,Math.max(1,.05/peak));
-  for(let i=0;i<audio.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,audio[i]*gain));
+  // Keep 300 ms of context around speech. Preserve gaps and quiet consonants.
+  const threshold=Math.max(floor*1.4,sustained*.025);
+  const first=frames.findIndex(v=>v>=threshold);
+  let last=frames.length-1;
+  while(last>first&&frames[last]<threshold)last--;
+  const clip=audio.subarray(Math.max(0,first-15)*320,(last+16)*320);
+  const samples=new Float32Array(Math.max(16000,clip.length+6400));
+  const gain=Math.min(128,Math.max(1,.05/sustained));
+  for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
    if(device!=='webgpu')throw e;

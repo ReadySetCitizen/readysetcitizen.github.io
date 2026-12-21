@@ -66,12 +66,11 @@ with sync_playwright() as pw:
       }
       w.terminate();
     }""",base64.b64encode(pcm).decode())
-    p.goto(origin+'/?whisper-test=1')
-    p.click('#welcomeContinue')
-    p.wait_for_selector('#voiceTrial[open]')
+    p.goto(origin+'/speech-check.html')
+    p.wait_for_selector('#voiceTrial')
     assert p.is_hidden('#trialStart')
     assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('local-speech/'))")
-    before=p.evaluate("JSON.stringify(records)")
+    before=p.evaluate("JSON.stringify(localStorage)")
     p.evaluate("""async()=>{
       const cache=await caches.open('rsc-whisper-base-en-v1');
       const key=(await cache.keys()).find(k=>k.url.includes('transformers.min.js'));
@@ -126,9 +125,9 @@ with sync_playwright() as pw:
         assert expected in status,status
         assert p.evaluate("testInput.getTracks().every(t=>t.readyState==='ended')")
         p.click('#trialKeep')
-        assert before==p.evaluate("JSON.stringify(records)")
+        assert before==p.evaluate("JSON.stringify(localStorage)")
         p.context.set_offline(False)
     listen()
-    p.click('#trialExit')
+    p.evaluate("window.dispatchEvent(new Event('pagehide'))")
     p.wait_for_function("testInput.getTracks().every(t=>t.readyState==='ended')")
     b.close()

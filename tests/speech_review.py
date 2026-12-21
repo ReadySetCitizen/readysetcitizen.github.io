@@ -1,5 +1,7 @@
 """Synthetic Web Speech events and review behavior, no microphone or network."""
 from pathlib import Path
+import runpy
+trial=runpy.run_path('tools/speech_page.py')['render']()
 from playwright.sync_api import sync_playwright
 source=Path('index.html').read_text(encoding='utf-8').replace('<head>', '<head><meta name="static-site">')
 with sync_playwright() as pw:
@@ -13,7 +15,7 @@ with sync_playwright() as pw:
       stop(){this.onend?.()}
       abort(){}
     };""")
-    p.route('**/*',lambda r:r.fulfill(body=source,content_type='text/html') if r.request.is_navigation_request() else r.abort())
+    p.route('**/*',lambda r:r.fulfill(body=trial if "/speech-check.html" in r.request.url else source,content_type='text/html') if r.request.is_navigation_request() else r.abort())
     p.goto('https://study.test/')
     p.click('#welcomeContinue')
     p.evaluate("()=>{changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);selectDistrict('39');saveSetup()}")
@@ -222,10 +224,12 @@ with sync_playwright() as pw:
       check(!feed(.03,50),'steady noise release');
       check(feed(.12,4),'speech over noise');
     }""")
-    p.goto('https://study.test/?accent-test=1')
-    p.wait_for_selector('#voiceTrial[open]')
+    p.goto('https://study.test/?whisper-test=1')
+    assert p.locator('#voiceTrial').count()==0
+    p.goto('https://study.test/speech-check.html?engine=browser')
+    p.wait_for_selector('#voiceTrial')
     p.evaluate("""()=>{
-      const before=JSON.stringify(records);
+      const before=JSON.stringify(localStorage);
       const check=(ok,msg)=>{if(!ok)throw Error(msg)};
       const begin=()=>{$('trialStart').click();return window.recognizer};
       const send=(rec,word)=>{
@@ -249,10 +253,14 @@ with sync_playwright() as pw:
       $('trialReset').click();
       begin().onerror({error:'no-speech'});$('trialKeep').click();
       check($('trialTotals').textContent.includes('transcript 1'),'silence');
-      const stale=begin();$('trialExit').click();
-      check(before===JSON.stringify(records),'study progress');
+      begin();
+      check(before===JSON.stringify(localStorage),'study progress');
+      check(nameHint('Gavin Newson')==='Gavin Newsom','name spelling');
+      check(nameHint('"Marek te cano"')==='Mark Takano','split name');
+      check(!nameHint('Mexicano')&&!nameHint('Take-in balances'),'unsafe hint');
     }""")
-    p.wait_for_function("!$('trialStatus').textContent")
+    p.click('#trialExit')
+    p.wait_for_url('https://study.test/')
     assert not errors,errors
     b.close()
 print('Speech review: timed auto-check, low confidence, override, primary transcript, restart, manual grading, cancel and both exams passed')

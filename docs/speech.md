@@ -87,7 +87,7 @@ Practice uses the same offset-corrected RMS measurement. After a quiet baseline 
 
 ## 14.1 Real-speaker baseline
 
-Open [Speech check](https://readysetcitizen.github.io/?accent-test=1) and dismiss the welcome notice if shown. Each speaker should opt in personally. Browser speech services may process audio remotely. Use only printed phrases. The page keeps counters in memory and clears results on close. Do not collect identity, recordings or raw transcripts.
+Open [Speech check](https://readysetcitizen.github.io/speech-check.html?engine=browser) and dismiss the welcome notice if shown. Each speaker should opt in personally. Browser speech services may process audio remotely. Use only printed phrases. The page keeps counters in memory and clears results on close. Do not collect identity, recordings or raw transcripts.
 
 Run once in a quiet room and once with typical background sound on the same device. Use normal speed. Start each phrase manually, wait for Listening, read it once and press Done speaking. Count misrecognitions and missing final words. Retry only for interruptions or reading slips. Record service failures separately. Note browser version, microphone type, room condition and the four totals before closing. Invite speakers with varied accents and report each run separately.
 

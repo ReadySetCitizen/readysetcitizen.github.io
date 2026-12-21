@@ -25,7 +25,7 @@ export function localEngine(report){
   });
  }
  async function boot(gpu){
-  worker=new Worker(new URL('./worker.js?v=3',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./worker.js?v=4',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.progress!==undefined)report(data.progress);
    else if(data.error)pending?.reject(Error('Model check or processing failed. Reload to retry with CPU.'));
