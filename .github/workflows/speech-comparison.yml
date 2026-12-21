@@ -1,0 +1,22 @@
+name: Speech comparison
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/speech-comparison.yml','tools/compare_speech.py','tools/speech-models.json']
+permissions:
+  contents: read
+jobs:
+  multi-speaker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p _site
+          cp -r local-speech _site/
+          python3 tools/prepare_whisper.py
+      - run: pip install playwright==1.56.0 pyarrow==22.0.0
+      - run: python3 -m playwright install chromium --only-shell
+      - run: python3 tools/compare_speech.py
