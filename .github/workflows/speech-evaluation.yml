@@ -16,7 +16,7 @@ jobs:
       - run: |
           python3 - <<'PY'
           import json, urllib.request as u, hashlib
-          for name in ['whisper-tiny.en','whisper-small.en','moonshine-tiny','moonshine-base']:
+          for name in ['moonshine-tiny-ONNX','moonshine-base-ONNX']:
               try:
                   m='onnx-community/'+name
                   meta=json.load(u.urlopen('https://huggingface.co/api/models/'+m+'?blobs=true'))
