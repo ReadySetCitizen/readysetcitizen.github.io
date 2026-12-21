@@ -1423,6 +1423,19 @@ window.addEventListener('pageshow',event=>{if(event.persisted)refreshOfficials()
 function runVoiceTrial(){
  const local=new URLSearchParams(location.search).get('whisper-test')==='1';
  let engine,ready=false,times=[];
+ const input=document.createElement('select'),meter=document.createElement('meter'),raw=document.createElement('input');
+ input.id='trialInput';meter.id='trialMeter';raw.type='checkbox';raw.checked=true;
+ const unlocked=()=>{input.disabled=raw.disabled=false;meter.value=0};
+ async function inputs(){
+  const current=input.value;
+  try{
+   const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');
+   input.replaceChildren(new Option('System default',''));
+   devices.forEach((d,i)=>input.add(new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+   if(current&&!devices.some(d=>d.deviceId===current))input.add(new Option('Saved microphone',current));
+   input.value=current;
+  }catch{}
+ }
  const available=()=>local?ready:canRecognize;
  const cases=[
   ['Checks and balances','c115'],['Two','c22'],['Nine','c39'],
@@ -1455,17 +1468,30 @@ function runVoiceTrial(){
   try{rec?.abort()}catch{}
  }
  function fail(message){
-  cancel();stop.onclick=null;status.textContent=message;start.hidden=false;stop.hidden=true;start.focus();
+  cancel();unlocked();stop.onclick=null;status.textContent=message;start.hidden=false;stop.hidden=true;start.focus();
  }
  start.onclick=()=>{
   if(active||!available()||!cases[index])return;
-  result=null;start.hidden=keep.hidden=true;stop.hidden=false;stop.disabled=false;
+  result=null;start.hidden=keep.hidden=true;stop.hidden=false;stop.disabled=local;
   status.textContent='Waiting for the microphone…';
   try{
    const rec=active=local?new engine.LocalRecognition():new Recognition();
    rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
    let words='',draft='';
-   rec.onstart=()=>{if(active===rec){status.textContent='Listening…';stop.focus()}};
+   if(local){
+    input.disabled=raw.disabled=true;
+    rec.constraints=micConstraints(input.value);
+    if(raw.checked)Object.assign(rec.constraints.audio,{noiseSuppression:false,echoCancellation:false,autoGainControl:false});
+    rec.onlevel=value=>{if(active===rec)meter.value=Math.min(1,Math.log10(1+value*10000)/4)};
+   }
+   rec.onstart=()=>{
+    if(active!==rec)return;
+    if(local){
+     inputs();stop.disabled=false;clearTimeout(timer);
+     timer=setTimeout(()=>{if(active===rec)stop.click()},15000);
+    }
+    status.textContent=local?'Listening on '+rec.label+'. Speak now.':'Listening…';stop.focus();
+   };
    rec.onresult=e=>{
     if(active!==rec)return;
     draft=Array.from(e.results).filter(r=>!r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
@@ -1473,6 +1499,12 @@ function runVoiceTrial(){
    };
    rec.onerror=e=>{
     if(active!==rec)return;
+    if(local&&['silent','weak','no-frames'].includes(e.error)){
+     const details={'silent':'No sound reached the app. Check mute or select a different microphone.',
+      'weak':'No clear speech detected. Pause briefly before speaking or change the raw input setting.',
+      'no-frames':'No audio frames arrived. Try a different microphone or open this link in Chrome.'};
+     fail(details[e.error]+' This attempt was not counted.');return;
+    }
     if(local&&e.error==='processing'){fail('Local processing failed. Reload and try CPU mode.');return}
     if(local&&e.error==='audio-capture'){fail('Could not capture audio. Check the microphone and browser audio support.');return}
     if(e.error==='no-speech'){words='';finish();return}
@@ -1480,7 +1512,7 @@ function runVoiceTrial(){
    };
    function finish(){
     if(active!==rec)return;
-    active=null;clearTimeout(timer);
+    active=null;clearTimeout(timer);unlocked();
     const [phrase,id,expected=true]=cases[index];
     const match=!!words&&normalize(words)===normalize(phrase);
     const grade=words&&id?civGrade(items[id],words):null;
@@ -1499,7 +1531,7 @@ function runVoiceTrial(){
     if(local)status.textContent='Processing on this device…';
     try{rec.stop()}catch{fail('Could not finish. Please retry.')}
    };
-   timer=setTimeout(()=>{if(active===rec)stop.click()},15000);
+   timer=local?setTimeout(()=>{if(active===rec)fail('Could not open microphone. Check access and try again.')},30000):setTimeout(()=>{if(active===rec)stop.click()},15000);
    rec.start();
   }catch{fail('Could not start speech. Check browser support and permissions.')}
  };
@@ -1528,7 +1560,19 @@ function runVoiceTrial(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)fail('Paused. Return to this tab and retry.')});
  show();
  if(local){
-  $('trialTitle').textContent='Whisper speech check';
+  $('trialTitle').textContent='Whisper microphone test';
+  $('trialTitle').nextElementSibling.textContent='Optional speech test for comparing voice recognition. This is separate from Practice and the mock interview. Read the phrase after Listening appears. Your scores stay unchanged.';
+  const setup=document.createElement('div'),micLabel=document.createElement('label'),rawLabel=document.createElement('label');
+  micLabel.htmlFor=input.id;micLabel.textContent='Microphone';
+  input.style.cssText='display:block;width:100%;max-width:100%;margin:6px 0';
+  input.add(new Option('System default',''));
+  if(preferredMic)input.add(new Option('Saved microphone',preferredMic,true,true));
+  inputs();
+  rawLabel.append(raw,' Raw input (skip noise filters)');
+  meter.max=1;meter.setAttribute('aria-label','Live microphone level');
+  meter.style.cssText='display:block;width:100%;height:22px';
+  setup.append(micLabel,input,rawLabel,meter);
+  $('trialCount').parentElement.before(setup);
   $('trialPrivacy').textContent='Optional download of about 102 MB from this site. Only model and software files are cached. Audio stays on this device. Results clear on close. The microphone starts separately.';
   status.textContent='CPU recommended. Optional WebGPU must pass a sample transcription first.';
   const load=document.createElement('button'),gpu=document.createElement('input'),label=document.createElement('label');
@@ -1542,13 +1586,13 @@ function runVoiceTrial(){
    load.disabled=gpu.disabled=true;
    status.textContent='Preparing download…';
    try{
-    const {localEngine}=await import('./local-speech/client.js?v=2');
+    const {localEngine}=await import('./local-speech/client.js?v=3');
     if(!dialog.open)return;
     engine=localEngine(n=>{status.textContent=typeof n==='string'?n:n===100?'Starting model…':'Checking model files · '+n+'%'});
     const device=await engine.load(gpu.checked);
     if(!dialog.open)return;
     ready=true;load.remove();label.remove();show();
-    status.textContent=(gpu.checked&&device==='wasm'?'WebGPU unavailable or failed its check. ':'')+'Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the microphone when ready.';
+    status.textContent=(gpu.checked&&device==='wasm'?'WebGPU unavailable or failed its check. ':'')+'Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the mic and check that the meter moves as you speak.';
     start.focus();
    }catch{
     engine?.dispose();

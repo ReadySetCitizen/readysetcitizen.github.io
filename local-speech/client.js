@@ -25,7 +25,7 @@ export function localEngine(report){
   });
  }
  async function boot(gpu){
-  worker=new Worker(new URL('./worker.js?v=2',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./worker.js?v=3',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.progress!==undefined)report(data.progress);
    else if(data.error)pending?.reject(Error('Model check or processing failed. Reload to retry with CPU.'));
@@ -50,6 +50,7 @@ export function localEngine(report){
  class LocalRecognition {
   chunks=[];
   release(){
+   clearTimeout(this.watch);this.source?.disconnect();
    this.stream?.getTracks().forEach(track=>track.stop());
    this.node?.disconnect();
    if(this.node)this.node.port.onmessage=null;
@@ -60,38 +61,65 @@ export function localEngine(report){
   }
   async start(){
    try{
-    if(!worker||pending)throw Error('Local model unavailable. Reload the check.');
-    this.ctx=new AudioContext({sampleRate:16000});
+    if(!worker||pending){this.onerror({error:'processing'});return}
+    // Capture at the device rate. Convert once after releasing the microphone.
+    this.ctx=new AudioContext();
     await this.ctx.resume();
     if(this.aborted)return;
-    await this.ctx.audioWorklet.addModule(new URL('./capture.js',import.meta.url));
+    await this.ctx.audioWorklet.addModule(new URL('./capture.js?v=3',import.meta.url));
     if(this.aborted)return;
-    this.stream=await navigator.mediaDevices.getUserMedia({audio:{
-     channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true
-    }});
+    this.stream=await navigator.mediaDevices.getUserMedia(this.constraints);
     if(this.aborted){this.release();return}
-    if(this.ctx.sampleRate!==16000)throw Error('Unsupported sample rate');
+    const track=this.stream.getAudioTracks()[0];
+    this.label=track.label||'Microphone';
     this.node=new AudioWorkletNode(this.ctx,'trial-input');
-    this.node.port.onmessage=({data})=>{if(this.chunks.length<2000)this.chunks.push(data)};
-    this.ctx.createMediaStreamSource(this.stream).connect(this.node);
+    const rate=this.ctx.sampleRate;
+    let length=0,peak=0,last=0;
+    this.node.port.onmessage=({data})=>{
+     if(this.aborted||this.stopped||length>=rate*15)return;
+     this.chunks.push(data);length+=data.length;
+     for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+     if(!this.ready&&length>=rate*.10){
+      this.ready=true;clearTimeout(this.watch);this.onstart();
+     }
+     if(length-last>=rate*.06){
+      last=length;this.onlevel(peak);peak=0;
+     }
+    };
+    this.watch=setTimeout(()=>this.onerror({error:'no-frames'}),3500);
+    this.node.onprocessorerror=()=>this.onerror({error:'no-frames'});
+    this.source=this.ctx.createMediaStreamSource(this.stream);
+    this.source.connect(this.node);
     this.node.connect(this.ctx.destination);
-    this.onstart();
    }catch(e){
     this.release();
     if(!this.aborted)this.onerror({error:e.name==='NotAllowedError'?'not-allowed':'audio-capture'});
    }
   }
   async stop(){
+   this.stopped=true;
    this.release();
-   if(!this.node){this.abort();this.onerror({error:'audio-capture'});return}
-   const audio=new Float32Array(this.chunks.reduce((n,c)=>n+c.length,0));
+   if(!this.ready){this.onerror({error:'no-frames'});return}
+   const native=new Float32Array(this.chunks.reduce((n,c)=>n+c.length,0));
    let offset=0;
-   for(const chunk of this.chunks){audio.set(chunk,offset);offset+=chunk.length}
+   for(const chunk of this.chunks){native.set(chunk,offset);offset+=chunk.length}
    this.chunks=[];
+   let audio;
+   try{
+    const rate=this.ctx.sampleRate;
+    const context=new OfflineAudioContext(1,Math.ceil(native.length*16000/rate),16000);
+    const source=context.createBufferSource();
+    source.buffer=context.createBuffer(1,native.length,rate);
+    source.buffer.copyToChannel(native,0);
+    source.connect(context.destination);source.start();
+    audio=(await context.startRendering()).getChannelData(0).slice();
+    if(this.aborted)return;
+   }catch{this.onerror({error:'audio-capture'});return}
    const started=performance.now();
    try{
     const response=await send({audio},45000);
     if(this.aborted)return;
+    if(response.captureError){this.onerror({error:response.captureError});return}
     this.elapsed=performance.now()-started;this.device=response.device;this.reason=response.reason;
     const row=[{transcript:response.text}];row.isFinal=true;
     this.onresult({results:[row]});this.onend();
