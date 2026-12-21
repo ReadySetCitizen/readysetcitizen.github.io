@@ -1,0 +1,31 @@
+# 14.2 · Local speech experiment
+
+Open [Whisper speech check](https://readysetcitizen.github.io/?whisper-test=1). Start with CPU. Load Whisper only on a suitable connection. The first load checks 102,098,862 bytes of runtime, configuration and model assets plus small site scripts. Allow memory beyond the download size for decoding and inference. The browser may evict cached files. Close the check to stop it. Clear this site's model cache via developer tools (Cache Storage, rsc-whisper-base-en-v1). Clearing all site data would also erase study progress.
+
+## Decision record
+
+The [CPU screen](local-speech-benchmark.md) used 42 synthetic clips per condition in a different runtime. These measurements are for candidate selection only.
+
+| Candidate | Evidence | Decision |
+|---|---|---|
+| Browser Web Speech | No model shipped by the site. Browser processing and service availability vary. | Existing Practice default and separate comparison link |
+| Whisper tiny.en | 74.5 MiB, 359.2 MiB process peak, 0.447 s clean warm median, 29/42 exact in noise | Smaller option if resource use is prohibitive |
+| Whisper base.en | 140.9 MiB, 418 MiB process peak, 0.751 s clean warm median, 36/42 exact in noise | Test quantized English Base in a browser first |
+| Whisper small.en | 244M parameters versus 74M for Base. No measured browser budget here. | Defer until Base is tested on real devices |
+| Moonshine Tiny English | MIT model card. Different runtime path, no matched measurements yet. | Consider if Base misses latency or accuracy goals |
+
+Sources: [Whisper model table and MIT license](https://github.com/openai/whisper), [Moonshine](https://huggingface.co/UsefulSensors/moonshine-tiny), [ONNX conversion](https://huggingface.co/onnx-community/whisper-base.en/tree/51eefc0af78b103839eda9e7e4f4186acc6517fe), [Transformers.js WebGPU](https://huggingface.co/docs/transformers.js/guides/webgpu). See local-speech/NOTICES.txt. The conversion's metadata lacks a separate license declaration. The upstream Whisper weights are MIT licensed.
+
+## Matched comparison
+
+Use the [browser protocol](speech.md) and identical microphone, room, distance and device. Alternate engine order across volunteers. Read all 12 phrases once per run, including both controls. Do not give the model a vocabulary list, prompt or expected answers. Count errors. Log browser, device class, backend, room, four totals and median processing seconds manually. Keep cold load separate. Do not collect recordings or identity.
+
+Target at least 11/12 matches, zero missing, zero rejected correct answers and zero accepted controls in a complete run, plus median processing below two seconds. Latency runs from submission to worker result for counted nonempty transcripts. No automatic promotion. Repeat across speakers and devices including Opera GX, Chrome, Edge, Safari, Firefox and mobile. Missing measurements remain unknown. Check wrong answers independently with larger controls before integration.
+
+## Data flow and threat model
+
+- Normal study never imports this client. Consent loads static assets from Pages. No key, inference server or account. GitHub Pages bandwidth and cache quotas apply. Upstream package or model outages may prevent fresh builds. The optional bundle can be omitted without blocking study.
+- Build verification checks exact sizes and SHA-256 before publication. Browser verification includes cached content before import. Untrusted model paths are blocked. A compromised origin could replace the manifest and scripts together. Protect repository write access and review any hash change against upstream independently.
+- Explicit microphone start requests mono audio with echo cancellation, noise suppression and automatic gain where supported. A 16 kHz AudioWorklet sends bounded samples in memory. Manual stop or the 15-second limit releases tracks before inference. A worker receives only audio, ignores short or near-silent input and uses one WASM thread by default. WebGPU is opt-in with WASM fallback on reported errors. Sustained noise can still produce words. No silent switch to browser recognition.
+- No transcript history, audio cache, analytics or score writes in the check. Closing terminates the worker. Existing site directory lookups are independent of speech. A cached model alone does not guarantee offline page startup.
+- CI assembles the static files with python3 tools/prepare_whisper.py after copying local-speech and index.html into _site. Run python3 tests/local_speech.py with Playwright Chromium. Test the real model on bundled narration, silence, corrupted cache, offline inference, simulated microphone cleanup and progress isolation. Browser engine navigation checks alone do not verify local inference.

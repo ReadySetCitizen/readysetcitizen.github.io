@@ -1,0 +1,18 @@
+name: Local speech
+on:
+  pull_request:
+    paths: ['.github/workflows/local-speech.yml','local-speech/**','tests/local_speech.py','build.py','index.html']
+permissions:
+  contents: read
+jobs:
+  whisper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _site
+          cp -r local-speech index.html _site/
+          python3 tools/prepare_whisper.py
+      - run: pip install playwright && python -m playwright install chromium --only-shell
+      - run: python3 tests/local_speech.py

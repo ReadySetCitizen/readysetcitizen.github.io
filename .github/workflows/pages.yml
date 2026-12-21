@@ -26,6 +26,17 @@ jobs:
           path: .zip-cache/119.txt
           key: census-cd119-zcta-2020-v1
       - run: python3 build.py
+      - uses: actions/cache@v4
+        with:
+          path: _site/local-speech
+          key: whisper-static-${{ hashFiles('local-speech/**', 'tools/prepare_whisper.py') }}
+      - name: Verify optional local speech assets
+        run: |
+          cp -r local-speech/. _site/local-speech/
+          if ! timeout 300 python3 tools/prepare_whisper.py; then
+            echo "::warning::Local speech unavailable. Publishing study pages only."
+            rm -rf _site/local-speech
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

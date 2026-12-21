@@ -1,5 +1,9 @@
 # Changes
 
+## Local speech experiment
+
+- Added an optional 12-phrase Whisper Base English experiment at `?whisper-test=1`. Downloads require a click. CPU is the default for the experiment. Practice still uses browser recognition.
+
 ## Optional speech check
 
 - Added a 12-phrase browser check at `?accent-test=1`. Compare primary transcripts with expected phrases and grading outcomes without saving practice attempts.
