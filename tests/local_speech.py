@@ -26,7 +26,13 @@ with sync_playwright() as pw:
       if((await run({audio:new Float32Array(16000)})).text)throw Error('Silence');
       const context=new OfflineAudioContext(1,16000,16000);
       const audio=(await context.decodeAudioData(Uint8Array.from(atob(clip),c=>c.charCodeAt(0)).buffer)).getChannelData(0);
+      const start=performance.now();
       const result=await run({audio});
+      console.log('First clip ms',performance.now()-start);
+      const warm=performance.now();
+      const repeat=await run({audio});
+      console.log('Repeat clip ms',performance.now()-warm);
+      if(!repeat.text)throw Error('Repeat failed');
       console.log('Synthetic',JSON.stringify(result));
       if(!result.text.toLowerCase().includes('supreme law'))throw Error('Empty synthetic transcript');
       w.terminate();

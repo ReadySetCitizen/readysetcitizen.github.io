@@ -1454,7 +1454,7 @@ function runVoiceTrial(){
   try{rec?.abort()}catch{}
  }
  function fail(message){
-  cancel();status.textContent=message;start.hidden=false;stop.hidden=true;start.focus();
+  cancel();stop.onclick=null;status.textContent=message;start.hidden=false;stop.hidden=true;start.focus();
  }
  start.onclick=()=>{
   if(active||!available()||!cases[index])return;
@@ -1487,7 +1487,7 @@ function runVoiceTrial(){
      (id?'Grader '+(grade===true?'accepted':'did not accept')+' it. '+(expected?'Expected acceptance.':'Expected rejection.'):'Name check only.'):'No final transcript.')+
      ' Count it even if misheard. Retry only if you misspoke or were interrupted.';
     if(local)status.textContent+=' '+rec.device+' · '+(rec.elapsed/1000).toFixed(2)+' s.';
-    stop.hidden=true;start.hidden=keep.hidden=false;start.textContent='Retry';keep.focus();
+    stop.onclick=null;stop.hidden=true;start.hidden=keep.hidden=false;start.textContent='Retry';keep.focus();
    }
    rec.onend=finish;
    stop.onclick=()=>{
@@ -1519,7 +1519,7 @@ function runVoiceTrial(){
  reset.onclick=()=>{times=[];index=matches=rejected=positive=accepted=negative=missing=0;show();start.focus()};
  $('trialExit').onclick=()=>dialog.close();
  dialog.onclose=()=>{
-  cancel();engine?.dispose();reset.onclick();status.textContent='';
+  cancel();engine?.dispose();stop.onclick=null;reset.onclick();status.textContent='';
 
  };
  window.addEventListener('pagehide',()=>{cancel();if(dialog.open)dialog.close()});

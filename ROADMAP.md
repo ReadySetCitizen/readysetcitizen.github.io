@@ -30,6 +30,7 @@ Read AGENTS.md first. Feature development is frozen at the owner’s request (20
 |13 High|Browser voice compatibility|Detect missing APIs and guide learners through blocked speech services, input errors and device dictation|Check on actual Opera GX hardware. Device dictation is manual. Local Whisper remains a separate feasibility study.|
 |14 High|Microphone quality and quiet pauses|Check sustained levels, possible clipping and steady background noise. Adapt to quieter input.|Verify on physical devices and benchmark accented speech before considering an optional local recognizer.|
 |14.1 High|Real-speaker baseline|Opt-in browser check and protocol in docs/speech.md|Collect voluntary aggregate results on real devices before comparing local models.|
+|14.2 High|Optional local speech comparison|Whisper Base English browser prototype and synthetic Chromium checks. See docs/whisper-trial.md.|Collect matched 12-phrase results, verify GPU and devices, then decide on 14.3. Keep Practice unchanged.|
 |Ongoing High|Maintenance after release|In progress · owner reports Search Console verification and initial indexing request|Review scheduled feeds, feedback, regressions and search coverage. Recheck verification on every deployment|
 
 Playback follow-up (10) · Chromium decoded and played samples from both bundled sets. Browser voice selection tested with simulated voices sharing a URI. Real device voices, Safari, Edge and Windows neural service remain to be checked.
