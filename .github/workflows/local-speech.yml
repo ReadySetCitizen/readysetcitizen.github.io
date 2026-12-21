@@ -1,0 +1,30 @@
+name: Local speech
+on:
+  pull_request:
+    paths: ['.github/workflows/local-speech.yml','local-speech/**','tests/local_speech.py','build.py','index.html']
+permissions:
+  contents: read
+jobs:
+  whisper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import urllib.request as u,json,hashlib,tarfile,io
+          def get(url):return u.urlopen(url,timeout=45).read()
+          data=get('https://registry.npmjs.org/@huggingface/transformers/-/transformers-3.7.2.tgz')
+          tar=tarfile.open(fileobj=io.BytesIO(data))
+          for f in tar:
+              if 'dist/' in f.name and not f.name.endswith('.map'):
+                  b=tar.extractfile(f).read()
+                  print('ASSET',f.name,len(b),hashlib.sha256(b).hexdigest(),b[:90])
+          m='onnx-community/whisper-base.en'
+          meta=json.loads(get('https://huggingface.co/api/models/'+m+'?blobs=true'))
+          print('MODEL',meta['sha'],meta.get('cardData',{}).get('license'))
+          for f in meta['siblings']:
+              n=f['rfilename']
+              if 'onnx/' in n or n.endswith('.json'):
+                  print('MODEL',n,f['size'],f.get('lfs',{}).get('sha256') or hashlib.sha256(get('https://huggingface.co/'+m+'/resolve/'+meta['sha']+'/'+n)).hexdigest())
+          PY
