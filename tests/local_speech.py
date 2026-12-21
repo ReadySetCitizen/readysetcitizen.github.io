@@ -53,16 +53,16 @@ with sync_playwright() as pw:
       if(!repeat.text)throw Error('Repeat failed');
       console.log('Synthetic',JSON.stringify(result));
       if(!result.text.toLowerCase().includes('supreme law'))throw Error('Empty synthetic transcript');
-      for(const name of ['a14','a22']){
+      for(const name of ['a14','a127']){
         const data=await (await fetch('/audio/jenny/'+name+'.mp3')).arrayBuffer();
         const samples=(await context.decodeAudioData(data)).getChannelData(0);
-        if(name==='a22'){
+        if(name==='a127'){
           const scale=.008/Math.max(...samples.map(Math.abs));
           for(let i=0;i<samples.length;i++)samples[i]*=scale;
         }
         const heard=(await run({audio:samples})).text.toLowerCase();
         console.log('Clip',name,heard);
-        if(name==='a14'?!heard.includes('checks and balances'):!/(two|2)/.test(heard))throw Error('Failed '+name);
+        if(name==='a14'?!heard.includes('checks and balances'):!['2','two'].includes(heard.replace(/[.,!]/g,'').trim()))throw Error('Failed '+name);
       }
       w.terminate();
     }""",base64.b64encode(pcm).decode())
