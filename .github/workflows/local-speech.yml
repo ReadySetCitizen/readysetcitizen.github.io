@@ -15,5 +15,4 @@ jobs:
           cp -r local-speech _site/
           python3 tools/prepare_whisper.py
       - run: pip install playwright && python -m playwright install chromium --only-shell
-      - run: which ffmpeg || sudo apt-get install -y ffmpeg
       - run: python3 tests/local_speech.py
