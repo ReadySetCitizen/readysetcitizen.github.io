@@ -1,0 +1,21 @@
+name: Speech evaluation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/speech-evaluation.yml','tools/evaluate_speech.py']
+permissions:
+  contents: read
+jobs:
+  multi-speaker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import json,urllib.request
+          m=json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/Trelis/cv-en-scripted-test-500?blobs=true'))
+          print('DATA',m['sha'],m['siblings'][:6])
+          PY
