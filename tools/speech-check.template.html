@@ -51,12 +51,23 @@ const $=id=>document.getElementById(id);
 const Recognition=[window.SpeechRecognition,window.webkitSpeechRecognition].find(api=>typeof api==='function');
 const canRecognize=window.isSecureContext&&!!Recognition;
 const currentNums=[39],hasCurrent=()=>false,civicProfile={answers:{39:['9']}};
-function nameHint(heard){
+// Use the same candidate list for every name. Never pass hints to Whisper or the grader.
+const exampleNames=[...Object.values(seedCA).flat().filter(name=>name.includes(' ')),
+ 'JD Vance','John Roberts','George Washington','Benjamin Franklin','Susan B. Anthony',
+ 'Abraham Lincoln','Martin Luther King Jr','Thomas Jefferson','James Madison','Rosa Parks'];
+function nameHint(heard,names=exampleNames){
  const simplify=s=>civNorm(s).replace(/c(?=[aou])/g,'k').replace(/\s/g,'');
  const value=simplify(heard);
- if(value.length<8||value.length>28)return '';
- const close=Object.values(seedCA).flat().filter(name=>name.includes(' ')&&
-   simplify(name)[0]===value[0]&&editDistance(simplify(name),value)<=2);
+ if(value.length<6||value.length>32||/[^a-z]/.test(value))return '';
+ const close=names.filter(name=>{
+  const candidate=simplify(name);
+  // A short name beginning with initials needs the exact initials and a close surname.
+  if(/^[A-Z]{2} /.test(name)){
+   return value.slice(0,2)===candidate.slice(0,2)&&
+    value.slice(2).replace(/ce$/,'s')===candidate.slice(2).replace(/ce$/,'s');
+  }
+  return value.length>=8&&candidate[0]===value[0]&&editDistance(candidate,value)<=2;
+ });
  return close.length===1?close[0]:'';
 }
 // Opt-in browser baseline. Keep only counters between phrases.
