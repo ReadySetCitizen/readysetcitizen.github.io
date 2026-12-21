@@ -1,5 +1,9 @@
 # Changes
 
+## Whisper microphone capture
+
+- Use the preferred input with a live meter, device selector and optional browser filters. Wait for actual frames, resample after capture, and keep capture failures out of phrase scores.
+
 ## Speech check reliability
 
 - Check WebGPU with a known clip before listening, recover on CPU and filter runaway output. Improve short, quiet utterances and distinguish browser drafts from final transcripts.

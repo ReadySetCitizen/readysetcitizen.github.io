@@ -76,20 +76,23 @@ self.onmessage=async ({data})=>{
   }
   const audio=data.audio;
   if(!(audio instanceof Float32Array)||audio.length>256000)throw Error('Invalid input');
-  let voiced=0,peak=0;
+  // Measure variation rather than DC bias. Estimate the quiet floor before boosting.
+  const levels=[];
   for(let i=0;i+320<=audio.length;i+=320){
-   let power=0;
-   for(let j=i;j<i+320;j++)power+=audio[j]**2;
-   peak=Math.max(peak,Math.sqrt(power/320));
-   if(power/320>.002**2)voiced++;
+   let sum=0,power=0;
+   for(let j=i;j<i+320;j++){sum+=audio[j];power+=audio[j]**2}
+   levels.push(Math.sqrt(Math.max(0,power/320-(sum/320)**2)));
   }
-  if(voiced<4||peak<.003){
-   postMessage({text:'',device,reason:'Not enough clear audio. Wait for Listening, then speak closer to the mic.'});return;
+  levels.sort((a,b)=>a-b);
+  const floor=levels[Math.floor(levels.length*.1)]||0;
+  const peak=levels.at(-1)||0;
+  const sustained=levels.at(-3)||0;
+  if(sustained<.00008||sustained<floor*1.45){
+   postMessage({text:'',device,captureError:peak<.00001?'silent':'weak'});return;
   }
-  // Lift quiet input without clipping. Pad short utterances with silence.
   const samples=new Float32Array(Math.max(16000,audio.length+6400));
-  const gain=Math.min(6,.08/peak);
-  for(let i=0;i<audio.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,audio[i]*Math.max(1,gain)));
+  const gain=Math.min(128,Math.max(1,.05/peak));
+  for(let i=0;i<audio.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,audio[i]*gain));
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
    if(device!=='webgpu')throw e;

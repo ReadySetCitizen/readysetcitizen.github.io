@@ -82,21 +82,53 @@ with sync_playwright() as pw:
     p.get_by_text('Load Whisper',exact=True).click()
     p.wait_for_selector('#trialStart',timeout=60000)
     p.evaluate("""()=>{
-      const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      navigator.mediaDevices.getUserMedia=async opts=>window.testInput=await get(opts);
+      window.fixture=new AudioContext({sampleRate:48000});
+      window.prepare=async id=>{
+        const res=await fetch('/audio/jenny/'+id+'.mp3');
+        window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
+      };
+      navigator.mediaDevices.getUserMedia=async opts=>{
+        window.requested=opts.audio;
+        window.output=fixture.createMediaStreamDestination();
+        return window.testInput=output.stream;
+      };
+      window.playQuiet=async()=>{
+        await fixture.resume();
+        const source=fixture.createBufferSource(),gain=fixture.createGain();
+        source.buffer=clip;
+        let peak=0;
+        for(const v of clip.getChannelData(0))peak=Math.max(peak,Math.abs(v));
+        gain.gain.value=.002/peak;
+        source.connect(gain).connect(output);
+        return new Promise(resolve=>{source.onended=resolve;source.start()});
+      };
     }""")
-    p.click('#trialStart')
-    p.wait_for_function("document.getElementById('trialStatus').textContent.includes('Listening')")
-    p.context.set_offline(True)
-    p.wait_for_timeout(900)
+    def listen():
+        p.click('#trialStart')
+        p.wait_for_function("document.getElementById('trialStatus').textContent.includes('Listening')")
+    listen()
+    p.wait_for_timeout(400)
     p.click('#trialStop')
-    p.wait_for_selector('#trialKeep',timeout=60000)
+    p.wait_for_function("document.getElementById('trialStatus').textContent.includes('not counted')")
+    assert p.is_hidden('#trialKeep') and p.inner_text('#trialCount')=='Phrase 1 of 12'
     assert p.evaluate("testInput.getTracks().every(t=>t.readyState==='ended')")
-    p.click('#trialKeep')
-    assert before==p.evaluate("JSON.stringify(records)")
-    p.context.set_offline(False)
-    p.click('#trialStart')
-    p.wait_for_function("document.getElementById('trialStatus').textContent.includes('Listening')")
+    for name,expected in [('a14','checks and balances'),('a127','phrase matched')]:
+        p.evaluate('id=>prepare(id)',name)
+        listen()
+        assert p.evaluate("requested.noiseSuppression===false")
+        p.context.set_offline(True)
+        p.evaluate('()=>playQuiet()')
+        p.wait_for_timeout(300)
+        p.click('#trialStop')
+        p.wait_for_selector('#trialKeep',timeout=60000)
+        status=p.inner_text('#trialStatus').lower()
+        print('Through capture',name,status)
+        assert expected in status,status
+        assert p.evaluate("testInput.getTracks().every(t=>t.readyState==='ended')")
+        p.click('#trialKeep')
+        assert before==p.evaluate("JSON.stringify(records)")
+        p.context.set_offline(False)
+    listen()
     p.click('#trialExit')
     p.wait_for_function("testInput.getTracks().every(t=>t.readyState==='ended')")
     b.close()
