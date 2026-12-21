@@ -1,5 +1,7 @@
 # ReadySetCitizen roadmap
 
+Speech verification now includes a [matched model comparison](docs/whisper-trial.md#comparing-engines). Before changing Practice, verify short, unscripted civics answers from new consenting speakers, including close wrong answers and names, on target phones and desktops.
+
 Footer follow-up: remove the extra bottom attribution line at the owner’s request and keep the FAQ under About → More information. The remaining official-source, device and scheduled Google verification gates are unchanged.
 
 Read AGENTS.md first. Feature development is frozen at the owner’s request (2026-12-19); focus on verification, demonstrated defects and maintenance unless the owner reopens feature scope. Work in order where dependencies allow. Apply privacy, accessibility and accuracy checks throughout. Each row includes its remaining work. Interview simulation (Updates 6–8.1) was retired at the owner’s request on 2026-12-14; historical implementation notes are no longer active assignments. Removal is present on main; Pages run 49269780206 succeeded. Owner reports the removal and deployment recovery are complete. Checks cover retired routes/assets on static and launcher editions, both exam versions, 320–1200 px, both themes, normal navigation, progress/notebook and playback.

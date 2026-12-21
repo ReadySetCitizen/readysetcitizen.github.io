@@ -1,5 +1,9 @@
 # Changes
 
+## Speech model comparison
+
+- Added a repeatable comparison of five local speech models and three ways to combine transcripts. The check runs outside Practice and uses public and bundled audio only.
+
 ## Speech evaluation across speakers
 
 - Added a reproducible browser check on independent Common Voice English recordings with aggregate metrics. Added conservative spelling hints for joined initials on the comparison page. Grading and raw matches stay unchanged.
