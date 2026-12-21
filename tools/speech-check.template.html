@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Speech comparison · ReadySetCitizen</title>
+<style>
+:root{--ink:#162f50;--paper:#fff;--wash:#eef3f9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--ink:#eff5ff;--paper:#192538;--wash:#101827}}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+a{color:inherit}
+header{margin:0 auto 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header strong{font-size:1.15rem;letter-spacing:-.04em}
+header span{color:#d14954}
+#trialCount{font-size:.86rem}
+#trialTotals{font-size:.92rem}
+#trialInput{font:inherit;padding:8px;border-radius:8px}
+label{display:block}
+#trialMeter{margin:4px 0 16px}
+.trialActions{margin-bottom:14px;align-items:center}
+#voiceTrial{box-sizing:border-box;width:min(570px,94vw);margin:4vh auto;overflow:auto;border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:clamp(16px,4vw,28px);line-height:1.5}
+
+#voiceTrial h2{margin:0}
+#trialPhrase{font-size:1.55rem;margin:.25em 0}
+#trialStatus{overflow-wrap:anywhere}
+.trialActions{display:flex;gap:10px;flex-wrap:wrap}
+.trialActions button{padding:10px 14px;min-height:44px;border-radius:12px;background:#174679;color:white;border:1px solid currentColor;font:inherit;cursor:pointer}
+#trialExit{background:var(--paper);color:var(--ink)}
+#voiceTrial button:focus-visible{outline:3px solid currentColor;outline-offset:3px;outline-color:var(--ink)}
+
+</style></head><body>
+<main id="voiceTrial" aria-labelledby="trialTitle">
+<header><strong>Ready<span>Set</span>Citizen</strong><a href="./">Back to study</a></header><h2 id="trialTitle">Speech check</h2>
+<p>Read each phrase exactly as shown, even the two intentionally wrong answers. This checks the browser, never your pronunciation. Your practice scores stay unchanged.</p>
+<p id="trialPrivacy">Start only if you agree to your browser processing audio, possibly online. Use only the printed words. This page saves no recordings or results. Closing clears the check.</p>
+<div aria-live="polite">
+<strong id="trialCount"></strong>
+<h3 id="trialPhrase"></h3>
+<p id="trialStatus"></p>
+</div>
+<div class="trialActions">
+<button id="trialStart" type="button">Start microphone</button>
+<button id="trialStop" type="button" hidden>Done speaking</button>
+<button id="trialKeep" type="button" hidden>Count this attempt</button>
+<button id="trialReset" type="button" hidden>Start over</button>
+<button id="trialExit" type="button">Exit test</button>
+</div>
+<p id="trialTotals" role="status"></p>
+</main>
+<script>
+/* SHARED_GRADER */
+const $=id=>document.getElementById(id);
+const Recognition=[window.SpeechRecognition,window.webkitSpeechRecognition].find(api=>typeof api==='function');
+const canRecognize=window.isSecureContext&&!!Recognition;
+const currentNums=[39],hasCurrent=()=>false,civicProfile={answers:{39:['9']}};
+function nameHint(heard){
+ const simplify=s=>civNorm(s).replace(/c(?=[aou])/g,'k').replace(/\s/g,'');
+ const value=simplify(heard);
+ if(value.length<8||value.length>28)return '';
+ const close=Object.values(seedCA).flat().filter(name=>name.includes(' ')&&
+   simplify(name)[0]===value[0]&&editDistance(simplify(name),value)<=2);
+ return close.length===1?close[0]:'';
+}
+// Opt-in browser baseline. Keep only counters between phrases.
+function runVoiceTrial(){
+ const local=new URLSearchParams(location.search).get('engine')!=='browser';
+ let exited=false,engine,ready=false,times=[];
+ const input=document.createElement('select'),meter=document.createElement('meter'),raw=document.createElement('input');
+ input.id='trialInput';meter.id='trialMeter';raw.type='checkbox';raw.checked=true;
+ const unlocked=()=>{input.disabled=raw.disabled=false;meter.value=0};
+ async function inputs(){
+  const current=input.value;
+  try{
+   const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default');
+   input.replaceChildren(new Option('System default',''));
+   devices.forEach((d,i)=>input.add(new Option(d.label||'Microphone '+(i+1),d.deviceId)));
+   if(current&&!devices.some(d=>d.deviceId===current))input.add(new Option('Saved microphone',current));
+   input.value=current;
+  }catch{}
+ }
+ const available=()=>local?ready:canRecognize;
+ const cases=[
+  ['Checks and balances','c115'],['Two','c22'],['Nine','c39'],
+  ['World War II','c82'],['Mark Takano'],['Gavin Newsom'],['JD Vance'],
+  ['Four hundred thirty-five','c21'],['Twenty-seven','c107'],
+  ['Life and liberty','c9'],['Twenty-eight','c107',false],['Ninety-nine','c39',false]
+ ];
+ const dialog=$('voiceTrial'),status=$('trialStatus'),start=$('trialStart'),stop=$('trialStop'),
+       keep=$('trialKeep'),reset=$('trialReset'),totals=$('trialTotals');
+ let index=0,matches=0,rejected=0,positive=0,accepted=0,negative=0,missing=0,active=null,result=null,timer;
+ const normalize=s=>s.toLowerCase().replace(/[.,'-]/g,m=>m==='-'?' ':'').replace(/\s+/g,' ').trim()
+  .replace(/\bj d\b/g,'jd').replace(/\bworld war (ii|two|2)\b/g,'world war 2')
+  .replace(/\b(four hundred (and )?thirty five|twenty seven|twenty eight|ninety nine|nine|two)\b/g,
+   word=>({'twenty seven':'27','twenty eight':'28','ninety nine':'99',nine:'9',two:'2'}[word]||'435'));
+ function show(){
+  const done=index===cases.length;
+  if(!local)$('trialTitle').textContent='Browser speech check';
+  result=null;
+  $('trialCount').textContent=done?'Comparison complete':'Phrase '+(index+1)+' of '+cases.length;
+  $('trialPhrase').textContent=done?'Results':cases[index][0];
+  start.hidden=done||!available();stop.hidden=keep.hidden=true;reset.hidden=!done;
+  start.textContent='Start microphone';
+  status.textContent=done?'Note the totals before closing.':available()?'Start, speak, then select Done speaking.':'Speech recognition unavailable. Try this link in Chrome over HTTPS.';
+  totals.textContent=index?'Phrase matches '+matches+'/'+index+' · No final transcript '+missing+
+    ' · Correct answers rejected '+rejected+'/'+positive+' · Wrong answers accepted '+accepted+'/'+negative+
+    '. Grading counts only final transcripts with a fixed answer key.':'';
+ }
+ function cancel(){
+  const rec=active;active=null;clearTimeout(timer);
+  try{rec?.abort()}catch{}
+ }
+ function fail(message){
+  cancel();unlocked();stop.onclick=null;status.textContent=message;start.hidden=false;stop.hidden=true;start.focus();
+ }
+ start.onclick=()=>{
+  if(active||!available()||!cases[index])return;
+  result=null;start.hidden=keep.hidden=true;stop.hidden=false;stop.disabled=local;
+  status.textContent='Waiting for the microphone…';
+  try{
+   const rec=active=local?new engine.LocalRecognition():new Recognition();
+   rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+   let words='',draft='';
+   if(local){
+    input.disabled=raw.disabled=true;
+    rec.constraints=micConstraints(input.value);
+    if(raw.checked)Object.assign(rec.constraints.audio,{noiseSuppression:false,echoCancellation:false,autoGainControl:false});
+    rec.onlevel=value=>{if(active===rec)meter.value=Math.min(1,Math.log10(1+value*10000)/4)};
+   }
+   rec.onstart=()=>{
+    if(active!==rec)return;
+    if(local){
+     inputs();stop.disabled=false;clearTimeout(timer);
+     timer=setTimeout(()=>{if(active===rec)stop.click()},15000);
+    }
+    status.textContent=local?'Listening on '+rec.label+'. Speak now.':'Listening…';stop.focus();
+   };
+   rec.onresult=e=>{
+    if(active!==rec)return;
+    draft=Array.from(e.results).filter(r=>!r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
+    words=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
+   };
+   rec.onerror=e=>{
+    if(active!==rec)return;
+    if(local&&['silent','weak','no-frames'].includes(e.error)){
+     const details={'silent':'No sound reached the app. Check mute or select a different microphone.',
+      'weak':'No clear speech detected. Pause briefly before speaking or change the raw input setting.',
+      'no-frames':'No audio frames arrived. Try a different microphone or open this link in Chrome.'};
+     fail(details[e.error]+' This attempt was not counted.');return;
+    }
+    if(local&&e.error==='processing'){fail('Local processing failed. Reload and try CPU mode.');return}
+    if(local&&e.error==='audio-capture'){fail('Could not capture audio. Check the microphone and browser audio support.');return}
+    if(e.error==='no-speech'){words='';finish();return}
+    fail(['not-allowed','service-not-allowed'].includes(e.error)?'Access blocked. Check microphone and speech permissions.':'Speech failed. Check your microphone and browser connection, then retry.');
+   };
+   function finish(){
+    if(active!==rec)return;
+    active=null;clearTimeout(timer);unlocked();
+    const [phrase,id,expected=true]=cases[index];
+    const match=!!words&&normalize(words)===normalize(phrase);
+    const grade=words&&id?civGrade(items[id],words):null;
+    result={elapsed:rec.elapsed,match,missing:!words,graded:!!(words&&id),expected,accepted:grade===true};
+    status.textContent=(words?'Heard “'+words+'”. '+(match?'Phrase matched. ':'Phrase differed. ')+
+     (id?'Grader '+(grade===true?'accepted':'did not accept')+' it. '+(expected?'Expected acceptance.':'Expected rejection.'):'Name check only.'):(rec.reason||(draft?'Browser returned only a draft “'+draft+'”. No final transcript.':'No final transcript. Wait for Listening, speak, then pause briefly before stopping.')))+
+     ' Count it even if misheard. Retry only if you misspoke or were interrupted.';
+    const hint=!id&&!match&&words?nameHint(words):'';
+    if(hint)status.textContent+=' Possible spelling: '+hint+'. This suggestion does not affect the score.';
+    if(local)status.textContent+=' '+(rec.device==='wasm'?'CPU':'WebGPU')+' · '+(rec.elapsed/1000).toFixed(2)+' s.';
+    stop.onclick=null;stop.hidden=true;start.hidden=keep.hidden=false;start.textContent='Retry';keep.focus();
+   }
+   rec.onend=finish;
+   stop.onclick=()=>{
+    if(active!==rec||stop.disabled)return;
+    stop.disabled=true;status.textContent='Waiting for final words…';clearTimeout(timer);
+    timer=setTimeout(()=>{if(active===rec)fail('Speech timed out. Please retry.')},local?48000:5000);
+    if(local)status.textContent='Processing on this device…';
+    try{rec.stop()}catch{fail('Could not finish. Please retry.')}
+   };
+   timer=local?setTimeout(()=>{if(active===rec)fail('Could not open microphone. Check access and try again.')},30000):setTimeout(()=>{if(active===rec)stop.click()},15000);
+   rec.start();
+  }catch{fail('Could not start speech. Check browser support and permissions.')}
+ };
+ keep.onclick=()=>{
+  if(!result)return;
+  matches+=Number(result.match);missing+=Number(result.missing);
+  if(result.graded){
+   if(result.expected){positive++;if(!result.accepted)rejected++}
+   else{negative++;if(result.accepted)accepted++}
+  }
+  if(local&&!result.missing)times.push(result.elapsed);
+  index++;show();
+  if(times.length){
+   const sorted=[...times].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+   totals.textContent+=' Median processing time for '+times.length+' transcripts '+((sorted[mid]+sorted[Math.floor((sorted.length-1)/2)])/2000).toFixed(2)+' s.';
+  }
+  (start.hidden?reset:start).focus();
+ };
+ reset.onclick=()=>{times=[];index=matches=rejected=positive=accepted=negative=missing=0;show();start.focus()};
+ $('trialExit').onclick=()=>{cleanup();location.replace('./')};
+ function cleanup(){
+  exited=true;
+  cancel();engine?.dispose();stop.onclick=null;reset.onclick();status.textContent='';
+
+ };
+ window.addEventListener('pagehide',cleanup);
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)fail('Paused. Return to this tab and retry.')});
+ show();
+ if(local){
+  $('trialTitle').textContent='Local speech comparison';
+  $('trialTitle').nextElementSibling.textContent='Read each phrase once after Listening appears. Two phrases are deliberately wrong. Your study scores stay unchanged.';
+  const setup=document.createElement('div'),micLabel=document.createElement('label'),rawLabel=document.createElement('label');
+  micLabel.htmlFor=input.id;micLabel.textContent='Microphone';
+  input.style.cssText='display:block;width:100%;max-width:100%;margin:6px 0';
+  input.add(new Option('System default',''));
+  if(preferredMic)input.add(new Option('Saved microphone',preferredMic,true,true));
+  inputs();
+  rawLabel.append(raw,' Raw input (skip noise filters)');
+  meter.max=1;meter.setAttribute('aria-label','Live microphone level');
+  meter.style.cssText='display:block;width:100%;height:22px';
+  setup.append(micLabel,input,rawLabel,meter);
+  $('trialCount').parentElement.before(setup);
+  $('trialPrivacy').textContent='Optional download of about 102 MB from this site. Only model and software files are cached. Audio stays on this device. Results clear on close. The microphone starts separately.';
+  status.textContent='CPU recommended. Optional WebGPU must pass a sample transcription first.';
+  const load=document.createElement('button'),gpu=document.createElement('input'),label=document.createElement('label');
+  gpu.type='checkbox';gpu.disabled=!navigator.gpu;
+  label.append(gpu,' Try WebGPU');load.type='button';load.textContent='Load Whisper';
+  start.before(label,load);
+  const fallback=document.createElement('a');
+  fallback.href='?engine=browser';fallback.textContent='Use browser check instead (may process online)';
+  dialog.append(fallback);
+  load.onclick=async()=>{
+   load.disabled=gpu.disabled=true;
+   status.textContent='Preparing download…';
+   try{
+    const {localEngine}=await import('./local-speech/client.js?v=4');
+    if(exited)return;
+    engine=localEngine(n=>{status.textContent=typeof n==='string'?n:n===100?'Starting model…':'Checking model files · '+n+'%'});
+    const device=await engine.load(gpu.checked);
+    if(exited)return;
+    ready=true;load.remove();label.remove();show();
+    status.textContent=(gpu.checked&&device==='wasm'?'WebGPU unavailable or failed its check. ':'')+'Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the mic and check that the meter moves as you speak.';
+    start.focus();
+   }catch{
+    engine?.dispose();
+    if(exited)return;
+    status.textContent='Could not load or verify Whisper. Check your connection and retry on CPU.';
+    load.disabled=false;gpu.checked=false;
+   }
+  };
+ }
+
+}
+
+runVoiceTrial();
+</script></body></html>

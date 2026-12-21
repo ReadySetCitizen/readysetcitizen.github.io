@@ -1,7 +1,7 @@
 name: Local speech
 on:
   pull_request:
-    paths: ['.github/workflows/local-speech.yml','local-speech/**','tests/local_speech.py','build.py','index.html']
+    paths: ['.github/workflows/local-speech.yml','local-speech/**','tools/speech*','tools/prepare_whisper.py','tests/local_speech.py','build.py','index.html']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,7 @@ jobs:
       - run: |
           mkdir -p _site
           cp -r local-speech index.html _site/
+          python3 tools/speech_page.py
           python3 tools/prepare_whisper.py
       - run: pip install playwright && python -m playwright install chromium --only-shell
       - run: python3 tests/local_speech.py

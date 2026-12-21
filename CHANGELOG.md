@@ -1,5 +1,9 @@
 # Changes
 
+## Separate speech comparison
+
+- Moved the optional tests off the home page. Reduce low-frequency rumble and long quiet margins. Show possible name spellings separately without changing the transcript or score.
+
 ## Whisper microphone capture
 
 - Use the preferred input with a live meter, device selector and optional browser filters. Wait for actual frames, resample after capture, and keep capture failures out of phrase scores.

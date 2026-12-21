@@ -1,6 +1,6 @@
 # 14.2 · Local speech experiment
 
-Open [Whisper speech check](https://readysetcitizen.github.io/?whisper-test=1). Start with CPU. Load Whisper only on a suitable connection. The first load checks 102,098,862 bytes of runtime, configuration and model assets plus small site scripts. Allow memory beyond the download size for decoding and inference. The browser may evict cached files. Close the check to stop it. Clear this site's model cache via developer tools (Cache Storage, rsc-whisper-base-en-v1). Clearing all site data would also erase study progress.
+Open [Whisper speech check](https://readysetcitizen.github.io/speech-check.html). Start with CPU. Load Whisper only on a suitable connection. The first load checks 102,098,862 bytes of runtime, configuration and model assets plus small site scripts. Allow memory beyond the download size for decoding and inference. The browser may evict cached files. Close the check to stop it. Clear this site's model cache via developer tools (Cache Storage, rsc-whisper-base-en-v1). Clearing all site data would also erase study progress.
 
 ## Decision record
 
@@ -15,6 +15,12 @@ The [CPU screen](local-speech-benchmark.md) used 42 synthetic clips per conditio
 | Moonshine Tiny English | MIT model card. Different runtime path, no matched measurements yet. | Consider if Base misses latency or accuracy goals |
 
 Sources: [Whisper model table and MIT license](https://github.com/openai/whisper), [Moonshine](https://huggingface.co/UsefulSensors/moonshine-tiny), [ONNX conversion](https://huggingface.co/onnx-community/whisper-base.en/tree/51eefc0af78b103839eda9e7e4f4186acc6517fe), [Transformers.js WebGPU](https://huggingface.co/docs/transformers.js/guides/webgpu). See local-speech/NOTICES.txt. The conversion's metadata lacks a separate license declaration. The upstream Whisper weights are MIT licensed.
+
+## 14.3 Integration decision
+
+Keep Practice on browser speech. Initial single-speaker runs matched 5/12 in the browser and 9/12 using local CPU with a 2.18 second median. Local missed one civics phrase and two names. Neither control passed incorrectly. These runs cannot establish population accuracy. The comparison is standalone and excluded from indexing. Use [browser mode](https://readysetcitizen.github.io/speech-check.html?engine=browser) for the control. Build the page with python3 tools/speech_page.py after creating _site.
+
+The new candidate filters low rumble and trims long quiet margins with context. Spelling hints use a small fixed California example list only in name trials. They never change raw matches or grades. Compare with fresh runs, including held-out names. Measure a 95% target on a larger set, since 11/12 is only 91.7%.
 
 ## Matched comparison
 

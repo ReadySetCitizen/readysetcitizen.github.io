@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import civics_live as live
+from tools.speech_page import render as speech_page
 from zip_districts import prepare_site
 
 site = Path('_site')
@@ -28,6 +29,8 @@ if html.count(script) != 1:
     raise RuntimeError('Expected one feedback script reference')
 html = html.replace(script, f'src="{feedback_name}"')
 (site / 'index.html').write_text(html.replace('<head>', '<head><meta name="static-site">'), encoding='utf8')
+
+(site / 'speech-check.html').write_text(speech_page(), encoding='utf8')
 
 # ZIP lookup is optional; a Census outage must not prevent other study updates.
 try:
