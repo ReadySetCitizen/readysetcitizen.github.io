@@ -1,6 +1,17 @@
 // The recognizer receives PCM only. No expected answer or grading context.
 export function localEngine(report){
- let worker,pending,device;
+ let worker,pending,device,closed=false;
+ async function verifyGPU(){
+  report('Testing WebGPU with a sample question…');
+  const response=await fetch(new URL('../audio/jenny/preview.mp3',import.meta.url),{redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error('Missing sample');
+  const context=new OfflineAudioContext(1,16000,16000);
+  const audio=(await context.decodeAudioData(await response.arrayBuffer())).getChannelData(0).slice();
+  if(closed)throw Error('Closed');
+  const result=await send({audio},30000);
+  if(result.device!=='webgpu'||!/^hello let (us|s) begin your citizenship practice what is the supreme law of the land$/.test(
+    result.text.toLowerCase().replace(/[^a-z]+/g,' ').trim()))throw Error('GPU validation failed');
+ }
  function dispose(){
   worker?.terminate();worker=null;
   pending?.reject(Error('Local recognition stopped.'));pending=null;
@@ -13,8 +24,8 @@ export function localEngine(report){
    worker.postMessage(data,data.audio?[data.audio.buffer]:[]);
   });
  }
- async function load(gpu){
-  worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+ async function boot(gpu){
+  worker=new Worker(new URL('./worker.js?v=2',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.progress!==undefined)report(data.progress);
    else if(data.error)pending?.reject(Error('Model check or processing failed. Reload to retry with CPU.'));
@@ -22,6 +33,18 @@ export function localEngine(report){
   };
   worker.onerror=()=>dispose();
   device=(await send({init:true,gpu},240000)).ready;
+  return device;
+ }
+ async function load(gpu){
+  await boot(gpu);
+  if(device==='webgpu'){
+   try{await verifyGPU()}catch{
+    dispose();
+    if(closed)throw Error('Closed');
+    report('GPU check failed. Switching to CPU…');
+    await boot(false);
+   }
+  }
   return device;
  }
  class LocalRecognition {
@@ -69,11 +92,11 @@ export function localEngine(report){
    try{
     const response=await send({audio},45000);
     if(this.aborted)return;
-    this.elapsed=performance.now()-started;this.device=response.device;
+    this.elapsed=performance.now()-started;this.device=response.device;this.reason=response.reason;
     const row=[{transcript:response.text}];row.isFinal=true;
     this.onresult({results:[row]});this.onend();
    }catch{if(!this.aborted)this.onerror({error:'processing'})}
   }
  }
- return {load,dispose,LocalRecognition};
+ return {load,dispose:()=>{closed=true;dispose()},LocalRecognition};
 }

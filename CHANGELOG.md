@@ -1,5 +1,9 @@
 # Changes
 
+## Speech check reliability
+
+- Check WebGPU with a known clip before listening, recover on CPU and filter runaway output. Improve short, quiet utterances and distinguish browser drafts from final transcripts.
+
 ## Local speech experiment
 
 - Added an optional 12-phrase Whisper Base English experiment at `?whisper-test=1`. Downloads require a click. CPU is the default for the experiment. Practice still uses browser recognition.

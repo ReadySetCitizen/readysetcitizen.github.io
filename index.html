@@ -1439,6 +1439,7 @@ function runVoiceTrial(){
    word=>({'twenty seven':'27','twenty eight':'28','ninety nine':'99',nine:'9',two:'2'}[word]||'435'));
  function show(){
   const done=index===cases.length;
+  if(!local)$('trialTitle').textContent='Browser speech check';
   result=null;
   $('trialCount').textContent=done?'Check complete':'Phrase '+(index+1)+' of '+cases.length;
   $('trialPhrase').textContent=done?'Results':cases[index][0];
@@ -1463,10 +1464,11 @@ function runVoiceTrial(){
   try{
    const rec=active=local?new engine.LocalRecognition():new Recognition();
    rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-   let words='';
+   let words='',draft='';
    rec.onstart=()=>{if(active===rec){status.textContent='Listening…';stop.focus()}};
    rec.onresult=e=>{
     if(active!==rec)return;
+    draft=Array.from(e.results).filter(r=>!r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
     words=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0].transcript.trim()).join(' ').trim();
    };
    rec.onerror=e=>{
@@ -1484,9 +1486,9 @@ function runVoiceTrial(){
     const grade=words&&id?civGrade(items[id],words):null;
     result={elapsed:rec.elapsed,match,missing:!words,graded:!!(words&&id),expected,accepted:grade===true};
     status.textContent=(words?'Heard “'+words+'”. '+(match?'Phrase matched. ':'Phrase differed. ')+
-     (id?'Grader '+(grade===true?'accepted':'did not accept')+' it. '+(expected?'Expected acceptance.':'Expected rejection.'):'Name check only.'):'No final transcript.')+
+     (id?'Grader '+(grade===true?'accepted':'did not accept')+' it. '+(expected?'Expected acceptance.':'Expected rejection.'):'Name check only.'):(rec.reason||(draft?'Browser returned only a draft “'+draft+'”. No final transcript.':'No final transcript. Wait for Listening, speak, then pause briefly before stopping.')))+
      ' Count it even if misheard. Retry only if you misspoke or were interrupted.';
-    if(local)status.textContent+=' '+rec.device+' · '+(rec.elapsed/1000).toFixed(2)+' s.';
+    if(local)status.textContent+=' '+(rec.device==='wasm'?'CPU':'WebGPU')+' · '+(rec.elapsed/1000).toFixed(2)+' s.';
     stop.onclick=null;stop.hidden=true;start.hidden=keep.hidden=false;start.textContent='Retry';keep.focus();
    }
    rec.onend=finish;
@@ -1528,7 +1530,7 @@ function runVoiceTrial(){
  if(local){
   $('trialTitle').textContent='Whisper speech check';
   $('trialPrivacy').textContent='Optional download of about 102 MB from this site. Only model and software files are cached. Audio stays on this device. Results clear on close. The microphone starts separately.';
-  status.textContent='Use CPU for the baseline. WebGPU is experimental and may fall back to CPU.';
+  status.textContent='CPU recommended. Optional WebGPU must pass a sample transcription first.';
   const load=document.createElement('button'),gpu=document.createElement('input'),label=document.createElement('label');
   gpu.type='checkbox';gpu.disabled=!navigator.gpu;
   label.append(gpu,' Try WebGPU');load.type='button';load.textContent='Load Whisper';
@@ -1540,13 +1542,13 @@ function runVoiceTrial(){
    load.disabled=gpu.disabled=true;
    status.textContent='Preparing download…';
    try{
-    const {localEngine}=await import('./local-speech/client.js');
+    const {localEngine}=await import('./local-speech/client.js?v=2');
     if(!dialog.open)return;
-    engine=localEngine(n=>{status.textContent=n===100?'Starting model…':'Checking model files · '+n+'%'});
+    engine=localEngine(n=>{status.textContent=typeof n==='string'?n:n===100?'Starting model…':'Checking model files · '+n+'%'});
     const device=await engine.load(gpu.checked);
     if(!dialog.open)return;
     ready=true;load.remove();label.remove();show();
-    status.textContent='Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the microphone when ready.';
+    status.textContent=(gpu.checked&&device==='wasm'?'WebGPU unavailable or failed its check. ':'')+'Ready on '+(device==='wasm'?'CPU':'WebGPU')+'. Start the microphone when ready.';
     start.focus();
    }catch{
     engine?.dispose();
