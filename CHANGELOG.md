@@ -1,5 +1,9 @@
 # Changes
 
+## Speech evaluation across speakers
+
+- Added a reproducible browser check on independent Common Voice English recordings with aggregate metrics. Added conservative spelling hints for joined initials on the comparison page. Grading and raw matches stay unchanged.
+
 ## Separate speech comparison
 
 - Moved the optional tests off the home page. Reduce low-frequency rumble and long quiet margins. Show possible name spellings separately without changing the transcript or score.

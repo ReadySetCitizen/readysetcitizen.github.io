@@ -251,10 +251,25 @@ with sync_playwright() as pw:
       const totals=$('trialTotals').textContent;
       check(totals.includes('12/12')&&totals.includes('rejected 0/7')&&totals.includes('accepted 0/2'),totals);
       $('trialReset').click();
+      for(const word of ['Checks and balances','2','9','World War 2','mark the kano','Gavin Newsom','JDVans']){
+        send(begin(),word);
+        if(word==='JDVans'||word==='mark the kano'){
+          const feedback=$('trialStatus').textContent;
+          check(feedback.includes(word)&&feedback.includes('Phrase differed')&&feedback.includes('Possible spelling'),'unmodified transcript');
+        }
+        $('trialKeep').click();
+      }
+      check($('trialTotals').textContent.includes('5/7'),'hints cannot add matches');
+      $('trialReset').click();
       begin().onerror({error:'no-speech'});$('trialKeep').click();
       check($('trialTotals').textContent.includes('transcript 1'),'silence');
       begin();
       check(before===JSON.stringify(localStorage),'study progress');
+      check(nameHint('mark the kano')==='Mark Takano','split surname');
+      check(nameHint('JDVans')==='JD Vance','joined initials');
+      check(nameHint('J. D. Vans')==='JD Vance','initial punctuation');
+      check(!nameHint('Katie Vance')&&!nameHint('J B Vans')&&!nameHint('Vans'),'different person');
+      check(!nameHint('JDVans',['JD Vance','JD Vans']),'ambiguous hint');
       check(nameHint('Gavin Newson')==='Gavin Newsom','name spelling');
       check(nameHint('"Marek te cano"')==='Mark Takano','split name');
       check(!nameHint('Mexicano')&&!nameHint('Take-in balances'),'unsafe hint');
