@@ -47,3 +47,13 @@ The sampler rotates through nonempty metadata labels with a deterministic clip o
 Run the same quantized English Base CPU worker in offline Chromium after model initialization. Decode recordings directly to 16 kHz. Exclude microphone hardware and the browser speech service. Report exact normalized sentence matches, total word edits divided by reference words, empty transcripts including gated clips, and median inference time for ungated clips. Case and punctuation are ignored, apostrophes removed, number words and digits kept distinct. This differs from the civics check. Empty results count as deletions. The CI pass condition detects gross failures only.
 
 Keep this sample fixed for regressions. Do not tune on its transcripts or treat a pass as a 95% claim. For a release decision use an additional untouched sample and separately measure consenting speakers reading short civics answers, unfamiliar names, near misses and wrong-answer controls across devices. Record capture failures and false accepts separately. Include volunteers from varied language backgrounds without asking for immigration history.
+
+## Comparing engines
+
+Run Speech comparison from GitHub Actions and read the multi-speaker job summary. The workflow downloads pinned model files and checks their sizes and SHA-256 hashes. Each model runs in a fresh Chromium session using the same offline CPU worker. No microphone, user recordings or API keys are needed. If hosting capacity is unavailable, defer the comparison. Study remains available.
+
+Rank by word edit errors divided by reference words across 48 public English clips with distinct speaker IDs. Also check whole-clip matches and empty results. The separate study columns count matches across 12 prompts in two synthetic voices, including five names per voice. The study check treats equivalent number formats, World War II variants and spaced JD initials alike. Neither set establishes accuracy across accents or live civics grading.
+
+Three-way consensus picks the nonempty transcript with the lowest total word edit distance to the others. Ties favor Whisper Small English, Whisper Base English, then Moonshine Base. Five-way adds Whisper Tiny English and Moonshine Tiny in that order. The fast pair uses Moonshine Base and Whisper Tiny English when they agree on a nonempty result. Otherwise it includes Whisper Small English and uses the same distance rule in fast-pair-first order. No combination sees the reference.
+
+Times are median seconds after loading. Models share runner resources. Combination times sum the component times per clip and simulate skipping Small on agreement. Measure actual device latency, memory and download costs before rollout.
