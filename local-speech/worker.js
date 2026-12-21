@@ -50,7 +50,7 @@ async function load(){
  };
  library=await import(objectURL('transformers.min.js'));
  const {env}=library;
- env.allowRemoteModels=false;env.localModelPath=new URL('../',base).href;
+ env.allowLocalModels=true;env.allowRemoteModels=false;env.localModelPath=new URL('../',base).href;
  env.useBrowserCache=false;env.useFS=false;
  Object.assign(env.backends.onnx.wasm,{numThreads:1,proxy:false,wasmPaths:{wasm,mjs}});
 }
