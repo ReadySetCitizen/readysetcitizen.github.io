@@ -14,8 +14,9 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 - <<'PY'
-          import json,urllib.request
-          m=json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/Trelis/cv-en-scripted-test-500?blobs=true'))
-          print('DATA',m['sha'],m['siblings'][:6])
-          PY
+          mkdir -p _site
+          cp -r local-speech _site/
+          python3 tools/prepare_whisper.py
+      - run: pip install playwright==1.56.0 pyarrow==22.0.0
+      - run: python3 -m playwright install chromium --only-shell
+      - run: python3 tools/evaluate_speech.py
