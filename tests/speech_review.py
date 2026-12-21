@@ -222,6 +222,34 @@ with sync_playwright() as pw:
       check(!feed(.03,50),'steady noise release');
       check(feed(.12,4),'speech over noise');
     }""")
+    p.goto('https://study.test/?accent-test=1')
+    p.wait_for_selector('#voiceTrial[open]')
+    p.evaluate("""()=>{
+      const before=JSON.stringify(records);
+      const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+      const begin=()=>{$('trialStart').click();return window.recognizer};
+      const send=(rec,word)=>{
+        const r=[{transcript:word}];r.isFinal=true;
+        rec.onresult({results:[r]});$('trialStop').click();
+      };
+      begin().onerror({error:'not-allowed'});
+      check($('trialStatus').textContent.includes('blocked'),'permission');
+      send(begin(),'chicken balances');
+      check($('trialStatus').textContent.includes('differed'),'misheard');
+      for(const word of ['Checks and balances','2','9','World War 2','Mark Takano','Gavin Newsom','J.D. Vance','435','27','Life and liberty','28','99']){
+        send(begin(),word);
+        check($('trialStatus').textContent.includes('Phrase matched'),word);
+        $('trialKeep').click();
+      }
+      const totals=$('trialTotals').textContent;
+      check(totals.includes('12/12')&&totals.includes('rejected 0/7')&&totals.includes('accepted 0/2'),totals);
+      $('trialReset').click();
+      begin().onerror({error:'no-speech'});$('trialKeep').click();
+      check($('trialTotals').textContent.includes('transcript 1'),'silence');
+      const stale=begin();$('trialExit').click();
+      check(before===JSON.stringify(records),'study progress');
+    }""")
+    p.wait_for_function("!$('trialStatus').textContent")
     assert not errors,errors
     b.close()
 print('Speech review: timed auto-check, low confidence, override, primary transcript, restart, manual grading, cancel and both exams passed')

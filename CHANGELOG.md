@@ -1,5 +1,9 @@
 # Changes
 
+## Optional speech check
+
+- Added a 12-phrase browser check at `?accent-test=1`. Compare primary transcripts with expected phrases and grading outcomes without saving practice attempts.
+
 ## Microphone checks
 
 - Give guidance for quiet, persistently loud or distorted input. Ignore isolated peaks in the microphone test and adapt pause detection to quieter rooms and steady noise.
