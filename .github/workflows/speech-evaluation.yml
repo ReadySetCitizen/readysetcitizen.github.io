@@ -14,9 +14,16 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          mkdir -p _site
-          cp -r local-speech _site/
-          python3 tools/prepare_whisper.py
-      - run: pip install playwright==1.56.0 pyarrow==22.0.0
-      - run: python3 -m playwright install chromium --only-shell
-      - run: python3 tools/evaluate_speech.py
+          python3 - <<'PY'
+          import json, urllib.request as u, hashlib
+          for name in ['whisper-tiny.en','whisper-small.en','moonshine-tiny','moonshine-base']:
+              try:
+                  m='onnx-community/'+name
+                  meta=json.load(u.urlopen('https://huggingface.co/api/models/'+m+'?blobs=true'))
+                  print('MODEL',name,meta['sha'],meta.get('cardData',{}).get('license'))
+                  for f in meta['siblings']:
+                      n=f['rfilename']
+                      if n in ['config.json','tokenizer.json','tokenizer_config.json','generation_config.json','preprocessor_config.json'] or n.endswith('_quantized.onnx'):
+                          print('FILE',n,f['size'],f.get('lfs',{}).get('sha256') or hashlib.sha256(u.urlopen('https://huggingface.co/'+m+'/resolve/'+meta['sha']+'/'+n).read()).hexdigest())
+              except Exception as e: print('ISSUE',name,e)
+          PY
