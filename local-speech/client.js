@@ -47,6 +47,7 @@ export function localEngine(report){
      channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true
     }});
     if(this.aborted){this.release();return}
+    if(this.ctx.sampleRate!==16000)throw Error('Unsupported sample rate');
     this.node=new AudioWorkletNode(this.ctx,'trial-input');
     this.node.port.onmessage=({data})=>{if(this.chunks.length<2000)this.chunks.push(data)};
     this.ctx.createMediaStreamSource(this.stream).connect(this.node);

@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p _site
-          cp -r local-speech _site/
+          cp -r local-speech index.html _site/
           python3 tools/prepare_whisper.py
       - run: pip install playwright && python -m playwright install chromium --only-shell
       - run: python3 tests/local_speech.py
