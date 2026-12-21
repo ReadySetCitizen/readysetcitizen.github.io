@@ -11,6 +11,24 @@ with sync_playwright() as pw:
     p=b.new_page()
     p.on('console',lambda m:print(m.text[:240]))
     p.goto(origin)
+    p.route('**/audio/jenny/*.mp3',lambda r:r.fulfill(path='audio/jenny/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
+    p.evaluate("""async()=>{
+      const Native=window.Worker;
+      const boots=[];
+      try{
+        window.Worker=class {
+          terminate(){}
+          postMessage(data){
+            if(data.init)boots.push(data.gpu);
+            this.onmessage({data:data.init?{ready:data.gpu?'webgpu':'wasm'}:
+              {device:'webgpu',text:'IRTrersRockFly Evidence lush Eisen bicyclechan'}});
+          }
+        };
+        const engine=(await import('./local-speech/client.js?v=2')).localEngine(()=>{});
+        if(await engine.load(true)!=='wasm'||String(boots)!=='true,false')throw Error('Bad GPU accepted');
+        engine.dispose();
+      }finally{window.Worker=Native}
+    }""")
     pcm=open('audio/jenny/preview.mp3','rb').read()
     import base64
     p.evaluate("""async clip=>{
@@ -35,6 +53,17 @@ with sync_playwright() as pw:
       if(!repeat.text)throw Error('Repeat failed');
       console.log('Synthetic',JSON.stringify(result));
       if(!result.text.toLowerCase().includes('supreme law'))throw Error('Empty synthetic transcript');
+      for(const name of ['a14','a22']){
+        const data=await (await fetch('/audio/jenny/'+name+'.mp3')).arrayBuffer();
+        const samples=(await context.decodeAudioData(data)).getChannelData(0);
+        if(name==='a22'){
+          const scale=.008/Math.max(...samples.map(Math.abs));
+          for(let i=0;i<samples.length;i++)samples[i]*=scale;
+        }
+        const heard=(await run({audio:samples})).text.toLowerCase();
+        console.log('Clip',name,heard);
+        if(name==='a14'?!heard.includes('checks and balances'):!/(two|2)/.test(heard))throw Error('Failed '+name);
+      }
       w.terminate();
     }""",base64.b64encode(pcm).decode())
     p.goto(origin+'/?whisper-test=1')

@@ -235,7 +235,10 @@ with sync_playwright() as pw:
       begin().onerror({error:'not-allowed'});
       check($('trialStatus').textContent.includes('blocked'),'permission');
       send(begin(),'chicken balances');
-      check($('trialStatus').textContent.includes('differed'),'misheard');
+      check($('trialStatus').textContent.includes('differed')&&$('trialStatus').textContent.includes('did not accept'),'misheard');
+      const draftRec=begin(),draft=[{transcript:'two'}];draft.isFinal=false;
+      draftRec.onresult({results:[draft]});draftRec.onend();
+      check($('trialStatus').textContent.includes('only a draft')&&!$('trialStatus').textContent.includes('Grader'),'draft');
       for(const word of ['Checks and balances','2','9','World War 2','Mark Takano','Gavin Newsom','J.D. Vance','435','27','Life and liberty','28','99']){
         send(begin(),word);
         check($('trialStatus').textContent.includes('Phrase matched'),word);

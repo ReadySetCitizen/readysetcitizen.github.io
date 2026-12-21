@@ -60,7 +60,10 @@ async function init(target){
 }
 async function transcribe(audio){
  const output=await model(audio,{max_new_tokens:40,do_sample:false});
- return output.text.trim();
+ const text=output.text.trim();
+ // This experiment uses brief phrases. Discard runaway decoding, never infer the answer.
+ if(text.length>128||text.split(/\s+/).length>20||/[a-z]{3}[A-Z][a-z]+[A-Z]/.test(text))return null;
+ return text;
 }
 self.onmessage=async ({data})=>{
  try{
@@ -73,19 +76,26 @@ self.onmessage=async ({data})=>{
   }
   const audio=data.audio;
   if(!(audio instanceof Float32Array)||audio.length>256000)throw Error('Invalid input');
-  let voiced=0;
+  let voiced=0,peak=0;
   for(let i=0;i+320<=audio.length;i+=320){
    let power=0;
    for(let j=i;j<i+320;j++)power+=audio[j]**2;
-   if(power/320>.004**2)voiced++;
+   peak=Math.max(peak,Math.sqrt(power/320));
+   if(power/320>.002**2)voiced++;
   }
-  if(voiced<6){postMessage({text:'',device});return}
+  if(voiced<4||peak<.003){
+   postMessage({text:'',device,reason:'Not enough clear audio. Wait for Listening, then speak closer to the mic.'});return;
+  }
+  // Lift quiet input without clipping. Pad short utterances with silence.
+  const samples=new Float32Array(Math.max(16000,audio.length+6400));
+  const gain=Math.min(6,.08/peak);
+  for(let i=0;i<audio.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,audio[i]*Math.max(1,gain)));
   let text;
-  try{text=await transcribe(audio)}catch(e){
+  try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
    if(device!=='webgpu')throw e;
-   await init('wasm');text=await transcribe(audio);
+   await init('wasm');text=await transcribe(samples);
   }
-  postMessage({text,device});
+  postMessage({text:text||'',device,reason:text===null?'Unreliable output discarded. Please retry.':''});
  }catch(error){
   postMessage({error:error.message});
  }
