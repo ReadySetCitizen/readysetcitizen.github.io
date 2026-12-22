@@ -211,6 +211,12 @@ with sync_playwright() as pw:
           await prepare('a127');window.wrongClip=clip;
         }""")
         p.context.set_offline(True)
+        failures=[]
+        def verify_answer(q):
+            state=p.evaluate("""()=>({text:$('answer').value,status:$('micStatus').textContent,checked,lastOK})""")
+            print('Synthetic practice',q,state,flush=True)
+            if not (state['checked'] and state['lastOK']):
+                failures.append(q)
         for year,q in [(2008,'c7'),(2025,'c107')]:
             p.evaluate("""([year,q])=>{
               changeVersion(year);saveSetup();startNotebook([q]);window.clip=wrongClip;
@@ -234,7 +240,7 @@ with sync_playwright() as pw:
             p.wait_for_function('voiceSession?.ready')
             p.evaluate('()=>playQuiet()')
             p.wait_for_function('!voiceSession',timeout=24000)
-            assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+            verify_answer(p.evaluate('deck[i].id'))
         p.evaluate("""()=>{
           changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
         }""")
@@ -242,7 +248,7 @@ with sync_playwright() as pw:
         p.wait_for_function('voiceSession?.ready')
         p.evaluate('()=>playQuiet()')
         p.wait_for_function('!voiceSession',timeout=9000)
-        assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+        verify_answer(p.evaluate('deck[i].id'))
         for year,q in [(2008,'c39'),(2025,'c153')]:
             p.evaluate("""([year,q])=>{
               changeVersion(year);saveSetup();startNotebook([q]);window.clip=nineClip;
@@ -273,4 +279,5 @@ with sync_playwright() as pw:
         p.evaluate("document.getElementById('microphoneSettings').open=true")
         p.click('#moonButton')
         assert p.evaluate("!moonEngine")
+        assert not failures,failures
     b.close()
