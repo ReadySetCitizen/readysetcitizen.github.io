@@ -70,6 +70,25 @@ with sync_playwright() as pw:
         assert p.evaluate('lastOK') == ok and attempts()==before+1
         p.evaluate('()=>{recognizer.onend();recognizer.onresult({results:[]})}')
         assert attempts()==before+1
+    # Blank replacement events must never erase the last draft or grade it.
+    for q in ('c39','c153'):
+        before=attempts();begin(q)
+        assert p.evaluate('recognizer.continuous===false')
+        result([[False,[['nine',0]]]])
+        result([])
+        p.evaluate('()=>{voiceSession.pause=180;recognizer.onend()}')
+        p.wait_for_function('!voiceSession',timeout=3000)
+        assert p.input_value('#answer')=='nine'
+        assert not p.evaluate('checked') and attempts()==before
+        begin(q)
+        result([[True,[['9',.97]]]])
+        p.evaluate('()=>{voiceSession.pause=180;recognizer.onend()}')
+        p.wait_for_function('!voiceSession',timeout=3000)
+        assert p.evaluate('checked&&lastOK') and attempts()==before+1
+    before=attempts();begin('c39')
+    p.evaluate('()=>{voiceSession.heardSound=true;recognizer.onend()}')
+    assert p.input_value('#answer')=='' and attempts()==before
+    assert not p.evaluate('checked')
     # A browser may deliver its first result only after stop().
     for via_meter in [True,False]:
         begin('c26')

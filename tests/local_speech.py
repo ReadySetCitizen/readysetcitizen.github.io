@@ -184,6 +184,7 @@ with sync_playwright() as pw:
           }
           window.fourClip=fixture.createBuffer(1,cut-start+step,clip.sampleRate);
           fourClip.copyToChannel(pcm.subarray(Math.max(0,start-step),cut),0);
+          await prepare('a39');window.nineClip=clip;
           await prepare('a107');window.correctClip=clip;
           await prepare('a127');window.wrongClip=clip;
         }""")
@@ -217,8 +218,19 @@ with sync_playwright() as pw:
         p.evaluate('()=>playQuiet()')
         p.wait_for_function('!voiceSession',timeout=9000)
         assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+        for year,q in [(2008,'c39'),(2025,'c153')]:
+            p.evaluate("""([year,q])=>{
+              changeVersion(year);saveSetup();startNotebook([q]);window.clip=nineClip;
+            }""",[year,q])
+            p.click('#micStart')
+            p.wait_for_function('voiceSession?.ready')
+            assert p.evaluate("requested.noiseSuppression===false")
+            p.evaluate('()=>playQuiet()')
+            p.wait_for_function('!voiceSession',timeout=9000)
+            assert p.input_value('#answer').strip(' .').lower() in ('nine','9'),p.input_value('#answer')
+            assert p.evaluate('checked && lastOK')
         p.context.set_offline(False)
-        p.evaluate("()=>{startNotebook(['c26']);}")
+        p.evaluate("()=>{startNotebook(['c153']);}")
         p.evaluate("document.getElementById('microphoneSettings').open=true")
         p.click('#moonButton')
         assert p.evaluate("!moonEngine")

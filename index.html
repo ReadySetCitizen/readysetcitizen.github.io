@@ -800,7 +800,7 @@ moonButton.onclick=async()=>{
  moonStatus.textContent='Preparing Moonshine…';
  let engine;
  try{
-  const {localEngine}=await import('./local-speech/client.js?v=6');
+  const {localEngine}=await import('./local-speech/client.js?v=7');
   engine=localEngine(n=>{moonStatus.textContent=n===100?'Starting Moonshine…':'Loading Moonshine · '+n+'%'});
   await engine.load(false);
   setMoonMode(engine);
@@ -812,6 +812,9 @@ function startMoonVoice(s){
  const detector=makeQuietDetector();
  s.local=true;
  rec.constraints=micConstraints();
+ // Match the unfiltered input used for the standalone microphone check.
+ // Aggressive speech filters can suppress a brief vowel or consonant.
+ if(singleDigitQuestion(deck[i]))Object.assign(rec.constraints.audio,{noiseSuppression:false,autoGainControl:false});
  rec.onstart=()=>{
   if(!voiceActive(s))return;
   clearTimeout(s.timer);s.ready=true;s.monitor=true;
@@ -826,7 +829,10 @@ function startMoonVoice(s){
   if(sample.speech){s.heardSound=true;activity(s)}
  };
  rec.onresult=e=>{
-  if(voiceActive(s))s.final=e.results[0][0].transcript.trim();
+  if(!voiceActive(s))return;
+  s.final=e.results[0][0].transcript.trim();
+  s.lowConfidence=!!rec.reviewOnly;
+  if(s.final)$('answer').value=transcript(s);
  };
  rec.onend=()=>settleVoice(s,s.grade);
  rec.onerror=({error})=>{
@@ -929,6 +935,11 @@ function settleVoice(s,grade,message){
  voiceSession=null;clearVoiceTimers(s);try{s.rec?.abort()}catch(e){}
  $('answer').value=text || s.restore || '';micButtons();
  if(automatic){check();return}
+ if(!fresh&&s.heardSound&&!s.local&&!$('moonOption').hidden&&(!message||/No speech|no-speech|could not identify/.test(message))){
+  $('microphoneSettings').open=true;
+  message='Sound detected, but browser speech returned no words. Try Moonshine below and repeat your answer. No grade was saved.';
+ }
+ if(!fresh&&s.local&&!message)message='Moonshine returned no words. Try again or type your answer. No grade was saved.';
  $('retrySpeech').hidden=!$('answer').value.trim();
  $('micStatus').textContent=message||(!fresh?'No new speech was recognized. Try again.':'Review what the microphone heard. Edit, speak again, or check your answer. No grade was saved.');
 }
@@ -988,7 +999,10 @@ function runQuietClock(s){if(!s.auto||s.countdown)return;const tick=()=>{if(!voi
 // No audio samples are stored or played. Only recognition supplies the transcript.
 async function startVoiceMeter(s){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)return;try{const ctx=new AC();s.audioContext=ctx;await ctx.resume();if(!voiceActive(s)||s.stopping){ctx.close().catch(()=>{});return}const stream=s.selectedTrack?new MediaStream([s.selectedTrack]):await navigator.mediaDevices.getUserMedia(micConstraints(''));if(!voiceActive(s)||s.stopping){stream.getTracks().forEach(t=>t.stop());return}s.stream=stream;const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);const buf=new Float32Array(analyser.fftSize);s.monitor=true;const detector=makeQuietDetector();s.meterLoop=setInterval(()=>{if(!voiceActive(s)||s.stopping)return;const now=performance.now();analyser.getFloatTimeDomainData(buf);const state=quietSample(detector,micFrame(buf).rms,now);s.soundPending=state.pending;if(state.speech){s.heardSound=true;activity(s,now);}},50);stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{s.monitor=false;s.soundPending=false;clearInterval(s.meterLoop)}));}catch(e){s.monitor=false;/* Recognition timing fallback remains active. */}}
 function requestVoiceStop(s,grade){if(!voiceActive(s)||s.stopping)return;s.stopping=true;s.grade=grade;clearTimeout(s.timer);clearTimeout(s.restartTimer);clearVoiceWait(s);clearInterval(s.meterLoop);micButtons();$('micStatus').textContent='Finishing transcription…';if(!s.rec||!s.ready){settleVoice(s,grade);return}s.timer=setTimeout(()=>settleVoice(s,grade,'Transcription did not finish. Your answer is kept; check it or continue speaking.'),s.local?50000:8000);try{s.rec.stop()}catch(e){settleVoice(s,false,'Could not finish recording. Check the transcript or try again.')}}
-function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{rec=new Recognition()}catch(e){speechFailure(s,'This browser could not start speech recognition.');return}s.rec=rec;s.ready=false;s.final='';s.interim='';rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;const active=()=>voiceActive(s)&&s.rec===rec;
+function singleDigitQuestion(x){
+ return x?.version===2025?[22,25,27,36,53,54].includes(x.n):[19,22,26,39].includes(x?.n);
+}
+function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{rec=new Recognition()}catch(e){speechFailure(s,'This browser could not start speech recognition.');return}s.rec=rec;s.ready=false;s.final='';s.interim='';rec.lang='en-US';s.single=s.auto&&singleDigitQuestion(deck[i]);rec.continuous=!s.single;rec.interimResults=true;rec.maxAlternatives=1;const active=()=>voiceActive(s)&&s.rec===rec;
  rec.onstart=()=>{if(!active())return;s.ready=true;clearTimeout(s.timer);$('micStatus').textContent=s.committed?'Listening for the rest of your answer…':'Speech service started. Speak now.'};
  rec.onaudiostart=()=>{if(active()&&!s.stopping)$('micStatus').textContent='Microphone active. Speak your answer.'};
  rec.onspeechstart=()=>{if(!active()||s.stopping)return;activity(s);$('micStatus').textContent='Speech detected — listening…'};
@@ -1010,6 +1024,14 @@ function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{re
     if(result.isFinal && confidence>0 && confidence<.6)lowConfidence=true;
    }
   }
+  // A service can retract a draft by returning an empty list on stop.
+  // Keep it editable but never grant credit for a withdrawn hypothesis.
+  if(!final.length&&!interim.length&&(s.final||s.interim)){
+   s.interim=[s.final,s.interim].filter(Boolean).join(' ');s.final='';
+   s.lowConfidence=true;
+   $('answer').value=transcript(s);
+   return;
+  }
   s.lowConfidence=!!s.committedLowConfidence || lowConfidence;
   noteTranscript(s,final.join(' '),interim.join(' '));
   $('answer').value=transcript(s);
@@ -1026,7 +1048,7 @@ function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{re
   'aborted':'Recording was interrupted.'
  };
  speechFailure(s,(messages[e.error]||'Speech recognition failed.')+' ['+e.error+']');};
- function handleEnd(){if(!active())return;clearTimeout(s.timer);if(s.stopping){settleVoice(s,s.grade);return}if(!s.auto){settleVoice(s,false,'Browser stopped listening. Your transcript is kept. Continue speaking or check your answer.');return}if(s.interim){s.rec=null;s.ready=false;$('micStatus').textContent='Waiting for the quiet pause…';runQuietClock(s);return}if(!s.final&&!s.committed){settleVoice(s,false,'No speech was recognized. Try again.');return}commitVoiceSegment(s);s.rec=null;s.ready=false;if(s.restarts<3){s.restarts++;$('micStatus').textContent='Microphone paused by browser; reconnecting…';s.restartTimer=setTimeout(()=>openRecognition(s),150)}else{$('micStatus').textContent='Recognition paused. The text shown will be checked after silence.'}}
+ function handleEnd(){if(!active())return;clearTimeout(s.timer);if(s.stopping){settleVoice(s,s.grade);return}if(!s.auto){settleVoice(s,false,'Browser stopped listening. Your transcript is kept. Continue speaking or check your answer.');return}if(s.interim||(s.single&&s.final)){s.rec=null;s.ready=false;$('micStatus').textContent='Waiting for the quiet pause…';runQuietClock(s);return}if(!s.final&&!s.committed){settleVoice(s,false,'No speech was recognized. Try again.');return}commitVoiceSegment(s);s.rec=null;s.ready=false;if(s.restarts<3){s.restarts++;$('micStatus').textContent='Microphone paused by browser; reconnecting…';s.restartTimer=setTimeout(()=>openRecognition(s),150)}else{$('micStatus').textContent='Recognition paused. The text shown will be checked after silence.'}}
  rec.onend=handleEnd;
  s.timer=setTimeout(()=>{if(active())speechFailure(s,'The speech service did not start. Test your microphone or try another browser.')},15000);try{if(s.selectedTrack)rec.start(s.selectedTrack);else rec.start()}catch(e){speechFailure(s,e.name==='NotAllowedError'?microphoneError(e.name):'Speech recognition could not start. Try System default or another browser.')}
 }
