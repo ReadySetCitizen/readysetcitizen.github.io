@@ -132,13 +132,16 @@ self.onmessage=async ({data})=>{
    if(device!=='webgpu')throw e;
    await init('wasm');text=await transcribe(samples);
   }
-  // Only retry empty, short Moonshine results. Change silence margins,
-  // never the words or pitch. The retry is for manual review only.
+  // Retry once when Moonshine returned nothing usable. Keep the speech
+  // context, but omit extra padding and gain for longer clips.
   let reviewOnly=false;
-  if(moon&&text===''&&clip.length<=32000){
-   const padded=new Float32Array(samples.length+16000);
-   padded.set(samples,8000);
-   text=await transcribe(padded);
+  if(moon&&!text){
+   let retry=clip;
+   if(clip.length<=32000){
+    retry=new Float32Array(samples.length+16000);
+    retry.set(samples,8000);
+   }
+   text=await transcribe(retry);
    reviewOnly=true;
   }
   postMessage({text:text||'',device,reviewOnly,reason:text===null?'Unreliable output discarded. Please retry.':''});
