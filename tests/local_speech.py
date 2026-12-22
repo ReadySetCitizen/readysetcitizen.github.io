@@ -137,10 +137,6 @@ with sync_playwright() as pw:
           window.workers=[];
           window.Worker=class extends window.Worker{
             constructor(url,opts){super(url,opts);workers.push(String(url))}
-            postMessage(data,transfers){
-              if(data.audio&&window.inspectFour)data.diagnose=true;
-              super.postMessage(data,transfers)
-            }
           };
           window.SpeechRecognition=class{
             start(track){window.draftTrack=track;window.draftRec=this}
@@ -250,17 +246,27 @@ with sync_playwright() as pw:
             verify_answer(p.evaluate('deck[i].id'))
         for delay in [0,230,510]:
             p.evaluate("""()=>{
-              changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;window.inspectFour=true;
+              changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
             }""")
             p.click('#micStart')
             p.wait_for_function('voiceSession?.ready')
+            p.evaluate("""()=>{
+              const rec=voiceSession.rec,stop=rec.stop.bind(rec),preview=rec.onpreview;
+              window.previewAt=0;
+              rec.onpreview=text=>{window.previewAt=performance.now();preview(text)};
+              rec.stop=()=>{window.stopAt=performance.now();return stop()};
+            }""")
             p.wait_for_timeout(delay)
             p.evaluate('()=>playQuiet()')
-            p.wait_for_function('!voiceSession',timeout=30000)
+            p.wait_for_function('!voiceSession',timeout=9000)
             verify_answer(p.evaluate('deck[i].id'))
+            print('Synthetic timing ms',p.evaluate("""()=>({
+              previewLead:previewAt?Math.round(stopAt-previewAt):null,
+              afterStop:Math.round(performance.now()-stopAt)
+            })"""))
         for year,q in [(2008,'c39'),(2025,'c153')]:
             p.evaluate("""([year,q])=>{
-              changeVersion(year);saveSetup();startNotebook([q]);window.clip=nineClip;window.inspectFour=false;
+              changeVersion(year);saveSetup();startNotebook([q]);window.clip=nineClip;
             }""",[year,q])
             p.click('#micStart')
             p.wait_for_function('voiceSession?.ready')
@@ -268,7 +274,7 @@ with sync_playwright() as pw:
             if year==2025:
                 p.wait_for_timeout(340)
             p.evaluate('()=>playQuiet()')
-            p.wait_for_function('!voiceSession',timeout=30000)
+            p.wait_for_function('!voiceSession',timeout=9000)
             assert p.input_value('#answer').strip(' .').lower() in ('nine','9'),p.input_value('#answer')
             assert p.evaluate('checked && lastOK')
         p.evaluate("()=>{startNotebook(['c153']);$('microphoneSettings').open=true}")

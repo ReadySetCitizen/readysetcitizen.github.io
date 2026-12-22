@@ -126,15 +126,6 @@ self.onmessage=async ({data})=>{
     aligned[j+offset]=Math.max(-1,Math.min(1,(audio[onset+j]||0)*gain));
    }
    samples=aligned;
-   if(data.diagnose){
-    const variants=[];
-    for(const pad of [80,120,160,200,240,300,400,500]){
-     const trial=new Float32Array(Math.max(16000,end-onset+pad*16+4000));
-     for(let j=-1120;j<end-onset+2400;j++)trial[j+pad*16]=(audio[onset+j]||0)*gain;
-     variants.push(await transcribe(trial));
-    }
-    console.log('SYNTHETIC',JSON.stringify(variants));
-   }
   }
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
