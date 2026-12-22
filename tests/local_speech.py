@@ -170,6 +170,7 @@ with sync_playwright() as pw:
           };
         }""")
         p.evaluate("""async()=>{
+          await prepare('a26');window.fourClip=clip;
           await prepare('a107');window.correctClip=clip;
           await prepare('a127');window.wrongClip=clip;
         }""")
@@ -195,8 +196,16 @@ with sync_playwright() as pw:
             p.evaluate('()=>playQuiet()')
             p.wait_for_function('!voiceSession',timeout=24000)
             assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+        p.evaluate("""()=>{
+          changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
+        }""")
+        p.click('#micStart')
+        p.wait_for_function('voiceSession?.ready')
+        p.evaluate('()=>playQuiet()')
+        p.wait_for_function('!voiceSession',timeout=9000)
+        assert p.evaluate('checked && lastOK'),p.input_value('#answer')
         p.context.set_offline(False)
-        p.evaluate("()=>{startNotebook(['c107']);}")
+        p.evaluate("()=>{startNotebook(['c26']);}")
         p.evaluate("document.getElementById('microphoneSettings').open=true")
         p.click('#moonButton')
         assert p.evaluate("!moonEngine")

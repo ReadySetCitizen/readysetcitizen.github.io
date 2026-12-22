@@ -70,6 +70,25 @@ with sync_playwright() as pw:
         assert p.evaluate('lastOK') == ok and attempts()==before+1
         p.evaluate('()=>{recognizer.onend();recognizer.onresult({results:[]})}')
         assert attempts()==before+1
+    # A browser may deliver its first result only after stop().
+    for via_meter in [True,False]:
+        begin('c26')
+        p.evaluate("""viaMeter=>{
+          voiceSession.pause=180;
+          recognizer.onstart();
+          recognizer.stop=()=>{
+            const row=Object.assign([{transcript:'four',confidence:.95}],{isFinal:true});
+            recognizer.onresult({results:[row]});recognizer.onend();
+          };
+          if(viaMeter)voiceSession.heardSound=true;
+          else recognizer.onspeechend();
+          runQuietClock(voiceSession);
+        }""",via_meter)
+        p.wait_for_function('!voiceSession',timeout=3000)
+        assert p.evaluate("checked && lastOK && $('answer').value==='four'")
+    for q,word in [('c26','4'),('c26','four years'),('c19','six'),('c22','two'),('c39','nine')]:
+        timed(q,[[True,[[word,.95]]]],True)
+    timed('c26',[[True,[['five',.95]]]],False)
     for q,good,bad in [('c7','twenty seven','twenty eight'),('c107','twenty seven','twenty eight')]:
         timed(q,[[True,[[good,.91]]]],True)
         timed(q,[[True,[[bad,.99]]]],False)
@@ -215,6 +234,10 @@ with sync_playwright() as pw:
       check(advice(.03,130).includes('stays high'),'background');
       check(advice(1,3).includes('distorted'),'clipping');
       check(advice(.08,30).includes('Microphone working'),'normal');
+      for(const levels of [[.05,.04,.001],[.002,.0015,.0002],[.01,.012,.014,.0002]]){
+        const detector=makeQuietDetector();
+        check(levels.map((v,i)=>quietSample(detector,v,i*60)).at(-1).speech,'short answer');
+      }
       const d=makeQuietDetector();
       let time=0;
       const feed=(v,n)=>{let result;while(n--)result=quietSample(d,v,time+=50);return result.speech};
