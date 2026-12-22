@@ -4,7 +4,7 @@ const moon=new URL(location.href).searchParams.get('engine')==='moonshine';
 const folder=moon?new URL('moonshine/',base):base;
 const request=self.fetch.bind(self);
 let model, device, library;
-async function load(){
+async function load(cacheOnly){
  const response=await request(new URL('assets.json',folder),{cache:'no-store'});
  if(!response.ok)throw Error('Missing manifest');
  const files=await response.json();
@@ -19,6 +19,7 @@ async function load(){
   let res;
   try{res=await cache?.match(key)}catch{}
   const cached=!!res;
+  if(cacheOnly&&!cached)throw Error("Saved model incomplete");
   res??=await request(url,{redirect:'error',credentials:'omit'});
   if(!res.ok)throw Error('Unavailable asset');
   const reader=res.body.getReader(),bytes=new Uint8Array(size);
@@ -70,7 +71,7 @@ async function transcribe(audio){
 self.onmessage=async ({data})=>{
  try{
   if(data.init){
-   await load();
+   await load(data.cacheOnly);
    if(data.gpu&&navigator.gpu){
     try{await init('webgpu')}catch{await init('wasm')}
    }else await init('wasm');
@@ -108,9 +109,24 @@ self.onmessage=async ({data})=>{
   const clip=audio.subarray(Math.max(0,first-15)*320,(last+16)*320);
   // Only the experimental V2 frontend needs complete 5 ms frames.
   const length=new URL(location.href).searchParams.has('v2')?Math.ceil(clip.length/80)*80:clip.length;
-  const samples=new Float32Array(Math.max(16000,length+6400));
+  let samples=new Float32Array(Math.max(16000,length+6400));
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
+  // Short utterances are sensitive to their position in Moonshine's
+  // input. Align on the first above-threshold sample near the voiced
+  // frames. Preserve quiet consonants and avoid arbitrary leading silence.
+  if(moon&&last-first<100){
+   const left=Math.max(0,(first-3)*320);
+   const region=audio.subarray(left,(last+4)*320);
+   const onset=left+Math.max(0,region.findIndex(v=>Math.abs(v)>threshold));
+   const end=left+region.findLastIndex(v=>Math.abs(v)>threshold);
+   const offset=1920;
+   const aligned=new Float32Array(Math.max(16000,end-onset+offset+4000));
+   for(let j=-1120;j<end-onset+2400;j++){
+    aligned[j+offset]=Math.max(-1,Math.min(1,(audio[onset+j]||0)*gain));
+   }
+   samples=aligned;
+  }
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
    if(device!=='webgpu')throw e;

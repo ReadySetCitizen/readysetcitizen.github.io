@@ -1,5 +1,7 @@
 # ReadySetCitizen roadmap
 
+Practice now selects the correct Moonshine worker. Measure time to first text and time after the quiet pause on physical devices. Verify voluntary browser drafts and cold cache behavior across supported browsers.
+
 Short spoken answers have automated pause checks, including standalone nine in both banks and withdrawn browser drafts. Verify standalone digits on physical microphones across browsers and accents.
 
 Moonshine Base is optional in civics Practice and the separate [microphone check](https://readysetcitizen.github.io/speech-check.html?engine=moonshine). V2 Small remains a benchmark candidate. Medium requires a different runtime. Speech verification now includes a [matched model comparison](docs/whisper-trial.md#comparing-engines). Before making local speech the default, verify short, unscripted civics answers from new consenting speakers, including close wrong answers and names, on target phones and desktops.
