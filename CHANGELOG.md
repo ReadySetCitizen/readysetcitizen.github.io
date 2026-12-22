@@ -1,5 +1,9 @@
 # Changes
 
+## Short spoken answers
+
+- Start the quiet countdown for brief speech even when browser transcription is waiting for Finish. Preserve the selected pause and existing grading rules.
+
 ## On-device speech in Practice
 
 - Added optional Moonshine Base for both civics versions under Microphone settings. Kept browser recognition and typed answers. Local failures leave the transcript for review without online retry.

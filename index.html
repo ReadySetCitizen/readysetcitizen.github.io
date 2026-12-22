@@ -945,6 +945,15 @@ function micFrame(samples){
 function makeQuietDetector(){return {floor:.003,levels:[],candidate:null,lastLoud:0,voiced:false}}
 function quietSample(d,rms,now){
  d.levels.push(rms);if(d.levels.length>40)d.levels.shift();
+ // Short words can end before the 150 ms sustained-speech threshold.
+ // Two adjacent loud frames followed by a clear drop can start the quiet
+ // clock even when the first frames were speech and raised the noise floor.
+ const [a,b,c]=d.levels.slice(-3);
+ const shortWord=!d.voiced&&Math.min(a,b)>=Math.max(.001,c*3.2);
+ if(shortWord){
+  d.candidate=null;
+  return {speech:true,pending:false};
+ }
  const sorted=[...d.levels].sort((a,b)=>a-b),low=sorted[Math.floor((sorted.length-1)*.20)];
  // A fan already running at startup can otherwise latch the meter in speech mode.
  // Require a nearly constant two-second window before treating loud input as ambient.
@@ -974,7 +983,7 @@ function noteTranscript(s,final,interim){
  if(after&&after!==before){activity(s);}
  s.final=final;s.interim=interim;
 }
-function runQuietClock(s){if(!s.auto||s.countdown)return;const tick=()=>{if(!voiceActive(s)||s.stopping)return;const have=!!(s.local&&s.heardSound||s.committed||s.final||s.interim);if(!have){$('voiceCountdown').hidden=true;return}const left=Math.max(0,s.pause-(performance.now()-s.lastActivity));$('voiceCountdown').hidden=false;$('voiceCountdownText').textContent=(s.monitor?'Microphone silence · ':'Speech service timing · ')+(left/1000).toFixed(1)+' s until check';$('voiceCountdownBar').value=Math.min(100,100*(1-left/s.pause));if(left>0||s.soundPending)return;if(!s.ready){settleVoice(s,true);return}requestVoiceStop(s,true)};s.countdown=setInterval(tick,100);tick()}
+function runQuietClock(s){if(!s.auto||s.countdown)return;const tick=()=>{if(!voiceActive(s)||s.stopping)return;const have=!!(s.ready&&s.heardSound||s.committed||s.final||s.interim);if(!have){$('voiceCountdown').hidden=true;return}const left=Math.max(0,s.pause-(performance.now()-s.lastActivity));$('voiceCountdown').hidden=false;$('voiceCountdownText').textContent=(s.monitor?'Microphone silence · ':'Speech service timing · ')+(left/1000).toFixed(1)+' s until check';$('voiceCountdownBar').value=Math.min(100,100*(1-left/s.pause));if(left>0||s.soundPending)return;if(!s.ready){settleVoice(s,true);return}requestVoiceStop(s,true)};s.countdown=setInterval(tick,100);tick()}
 // Audio level monitoring is independent of Chrome speech-start/end events.
 // No audio samples are stored or played. Only recognition supplies the transcript.
 async function startVoiceMeter(s){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices?.getUserMedia)return;try{const ctx=new AC();s.audioContext=ctx;await ctx.resume();if(!voiceActive(s)||s.stopping){ctx.close().catch(()=>{});return}const stream=s.selectedTrack?new MediaStream([s.selectedTrack]):await navigator.mediaDevices.getUserMedia(micConstraints(''));if(!voiceActive(s)||s.stopping){stream.getTracks().forEach(t=>t.stop());return}s.stream=stream;const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(stream).connect(analyser);const buf=new Float32Array(analyser.fftSize);s.monitor=true;const detector=makeQuietDetector();s.meterLoop=setInterval(()=>{if(!voiceActive(s)||s.stopping)return;const now=performance.now();analyser.getFloatTimeDomainData(buf);const state=quietSample(detector,micFrame(buf).rms,now);s.soundPending=state.pending;if(state.speech){s.heardSound=true;activity(s,now);}},50);stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{s.monitor=false;s.soundPending=false;clearInterval(s.meterLoop)}));}catch(e){s.monitor=false;/* Recognition timing fallback remains active. */}}
@@ -983,7 +992,13 @@ function openRecognition(s){if(!voiceActive(s)||s.stopping)return;let rec;try{re
  rec.onstart=()=>{if(!active())return;s.ready=true;clearTimeout(s.timer);$('micStatus').textContent=s.committed?'Listening for the rest of your answer…':'Speech service started. Speak now.'};
  rec.onaudiostart=()=>{if(active()&&!s.stopping)$('micStatus').textContent='Microphone active. Speak your answer.'};
  rec.onspeechstart=()=>{if(!active()||s.stopping)return;activity(s);$('micStatus').textContent='Speech detected — listening…'};
- rec.onspeechend=()=>{/* End notification is not new speech; never restart the timer. */};
+ rec.onspeechend=()=>{
+  // Some services buffer a single word until stop(). Only arm the timer
+  // when the meter and transcript have not already established a pause.
+  if(active()&&!s.stopping&&!s.heardSound&&!s.final&&!s.interim&&!s.committed){
+   s.heardSound=true;activity(s);
+  }
+ };
  rec.onresult=e=>{
   if(!active())return;
   const final=[],interim=[];

@@ -170,6 +170,20 @@ with sync_playwright() as pw:
           };
         }""")
         p.evaluate("""async()=>{
+          // The bundled "four (4)" narration says the number twice. Cut at
+          // the quietest 40 ms gap in the middle of the voiced span.
+          await prepare('a26');
+          const pcm=clip.getChannelData(0),step=Math.round(clip.sampleRate*.01);
+          const start=pcm.findIndex(v=>Math.abs(v)>.025);
+          const end=pcm.findLastIndex(v=>Math.abs(v)>.025);
+          let cut=0,best=Infinity;
+          for(let i=start+Math.floor((end-start)*.32);i<start+(end-start)*.68;i+=step){
+            let energy=0;
+            for(let j=i-2*step;j<i+2*step;j++)energy+=pcm[j]**2;
+            if(energy<best){best=energy;cut=i}
+          }
+          window.fourClip=fixture.createBuffer(1,cut-start+step,clip.sampleRate);
+          fourClip.copyToChannel(pcm.subarray(Math.max(0,start-step),cut),0);
           await prepare('a107');window.correctClip=clip;
           await prepare('a127');window.wrongClip=clip;
         }""")
@@ -195,8 +209,16 @@ with sync_playwright() as pw:
             p.evaluate('()=>playQuiet()')
             p.wait_for_function('!voiceSession',timeout=24000)
             assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+        p.evaluate("""()=>{
+          changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
+        }""")
+        p.click('#micStart')
+        p.wait_for_function('voiceSession?.ready')
+        p.evaluate('()=>playQuiet()')
+        p.wait_for_function('!voiceSession',timeout=9000)
+        assert p.evaluate('checked && lastOK'),p.input_value('#answer')
         p.context.set_offline(False)
-        p.evaluate("()=>{startNotebook(['c107']);}")
+        p.evaluate("()=>{startNotebook(['c26']);}")
         p.evaluate("document.getElementById('microphoneSettings').open=true")
         p.click('#moonButton')
         assert p.evaluate("!moonEngine")
