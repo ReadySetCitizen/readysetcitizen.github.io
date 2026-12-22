@@ -97,7 +97,7 @@ Repeat under matched conditions for any future candidate. Compare misses and fal
 
 ## On-device civics answers
 
-Open Microphone settings in civics Practice and select Use Moonshine. The optional Base model and runtime total about 89 MB. The download starts separately from recording. Only software and model files are cached by the recognizer. Normal study progress and answer storage still apply. The browser remembers the selection. Practice checks the manifest and restores verified cached files. Missing model assets require explicit reload via Use Moonshine. Switching back removes the saved preference. Switching back to browser speech may process voice online. A local error never sends the recording to browser speech.
+On supported HTTPS devices, the first Speak in civics downloads Moonshine (about 89 MB) and continues to microphone access if the same question is still active and unchanged. Typing and page visits alone start no first download. Only software files are cached by the recognizer. Saved files are verified on reuse. If missing, use Microphone settings to reload. Browser speech is a remembered alternative that may process voice online. Local failures never switch providers automatically.
 
 Moonshine uses the selected microphone, a 15-second limit and the existing quiet pause. Finish manually if a quiet voice does not trigger the countdown. Answers at the time limit and mismatches stay editable. Cancel releases the microphone. No expected answer is passed to the model. For offline recognition keep the loaded tab open. This does not make the whole site offline-capable.
 

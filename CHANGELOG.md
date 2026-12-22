@@ -1,5 +1,9 @@
 # Changes
 
+## Simpler voice setup
+
+- First Speak sets up local recognition automatically on supported devices. Remember explicit browser speech choices.
+
 ## Faster on-device answers
 
 - Fixed Practice starting Whisper when Moonshine was selected. Start Moonshine transcription during the quiet pause and restore the saved model without silently downloading missing files. Added optional browser drafts on supported desktops. Conflicting final transcripts stay editable.
