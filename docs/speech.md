@@ -102,3 +102,5 @@ Open Microphone settings in civics Practice and select Use Moonshine. The option
 Moonshine uses the selected microphone, a 15-second limit and the existing quiet pause. Finish manually if a quiet voice does not trigger the countdown. Answers at the time limit and mismatches stay editable. Cancel releases the microphone. No expected answer is passed to the model. For offline recognition keep the loaded tab open. This does not make the whole site offline-capable.
 
 Short words can start the pause after two consecutive input frames followed by a clear drop. Browser speech-end events can also start the pause when no transcript or meter activity arrived. Finishing requests the real transcript. Audio levels alone cannot supply an answer or earn credit.
+
+For automatic single-digit questions, browser speech uses one utterance and keeps a withdrawn draft for review without grading it. Moonshine requests less filtering on these questions. If a short clip returns an empty string, Moonshine tries once with extra silence on the same device. Any retry transcript requires manual review. No number is inferred from the question.

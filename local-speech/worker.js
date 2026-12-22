@@ -116,7 +116,16 @@ self.onmessage=async ({data})=>{
    if(device!=='webgpu')throw e;
    await init('wasm');text=await transcribe(samples);
   }
-  postMessage({text:text||'',device,reason:text===null?'Unreliable output discarded. Please retry.':''});
+  // Only retry empty, short Moonshine results. Change silence margins,
+  // never the words or pitch. The retry is for manual review only.
+  let reviewOnly=false;
+  if(moon&&text===''&&clip.length<=32000){
+   const padded=new Float32Array(samples.length+16000);
+   padded.set(samples,8000);
+   text=await transcribe(padded);
+   reviewOnly=true;
+  }
+  postMessage({text:text||'',device,reviewOnly,reason:text===null?'Unreliable output discarded. Please retry.':''});
  }catch(error){
   postMessage({error:error.message});
  }

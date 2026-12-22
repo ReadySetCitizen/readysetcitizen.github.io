@@ -25,7 +25,7 @@ export function localEngine(report,moon=false){
   });
  }
  async function boot(gpu){
-  worker=new Worker(new URL(moon?'./worker.js?v=5&engine=moonshine':'./worker.js?v=5',import.meta.url),{type:'module'});
+  worker=new Worker(new URL(moon?'./worker.js?v=7&engine=moonshine':'./worker.js?v=5',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.progress!==undefined)report(data.progress);
    else if(data.error)pending?.reject(Error('Model check or processing failed. Reload to retry with CPU.'));
@@ -123,7 +123,7 @@ export function localEngine(report,moon=false){
     const response=await send({audio},45000);
     if(this.aborted)return;
     if(response.captureError){this.onerror({error:response.captureError});return}
-    this.elapsed=performance.now()-started;this.device=response.device;this.reason=response.reason;
+    this.elapsed=performance.now()-started;this.device=response.device;this.reason=response.reason;this.reviewOnly=response.reviewOnly;
     const row=[{transcript:response.text}];row.isFinal=true;
     this.onresult({results:[row]});this.onend();
    }catch{if(!this.aborted)this.onerror({error:'processing'})}

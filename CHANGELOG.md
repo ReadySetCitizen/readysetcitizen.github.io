@@ -1,5 +1,9 @@
 # Changes
 
+## Number transcription
+
+- Request a single utterance for automatic single-digit answers. Preserve withdrawn drafts for review and offer local recognition if browser speech returns no words. Retry short empty Moonshine results locally for review.
+
 ## Short spoken answers
 
 - Start the quiet countdown for brief speech even when browser transcription is waiting for Finish. Preserve the selected pause and existing grading rules.
