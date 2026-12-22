@@ -71,19 +71,22 @@ export function localEngine(report,moon=false){
     this.stream=await navigator.mediaDevices.getUserMedia(this.constraints);
     if(this.aborted){this.release();return}
     const track=this.stream.getAudioTracks()[0];
+    track.addEventListener('ended',()=>{
+     if(!this.aborted&&!this.stopped)this.onerror({error:'disconnected'});
+    });
     this.label=track.label||'Microphone';
     this.node=new AudioWorkletNode(this.ctx,'trial-input');
     const rate=this.ctx.sampleRate;
-    let length=0,peak=0,last=0;
+    let length=0,peak=0,last=0,power=0;
     this.node.port.onmessage=({data})=>{
      if(this.aborted||this.stopped||length>=rate*15)return;
      this.chunks.push(data);length+=data.length;
-     for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+     for(const sample of data){peak=Math.max(peak,Math.abs(sample));power+=sample*sample}
      if(!this.ready&&length>=rate*.10){
       this.ready=true;clearTimeout(this.watch);this.onstart();
      }
      if(length-last>=rate*.06){
-      last=length;this.onlevel(peak);peak=0;
+      this.onlevel(peak,Math.sqrt(power/(length-last)));last=length;peak=0;power=0;
      }
     };
     this.watch=setTimeout(()=>this.onerror({error:'no-frames'}),3500);
