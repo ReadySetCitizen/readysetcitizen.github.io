@@ -771,6 +771,7 @@ const Recognition=[window.SpeechRecognition,window.webkitSpeechRecognition].find
 const browserSpeech=window.isSecureContext&&!!Recognition;
 let canRecognize=browserSpeech,moonEngine=null,moonLoading=false,moonFailed=false;
 const moonButton=$('moonButton'),moonStatus=$('moonStatus');
+if(!browserSpeech)moonStatus.textContent='Use Moonshine for on-device speech.';
 $('moonOption').hidden=!(window.isSecureContext&&window.AudioWorkletNode&&window.AudioContext&&window.OfflineAudioContext&&navigator.mediaDevices?.getUserMedia&&window.Worker&&window.WebAssembly);
 function setMoonMode(engine){
  moonEngine=engine;
@@ -779,6 +780,7 @@ function setMoonMode(engine){
  moonStatus.textContent=engine?'Moonshine is ready. Speech stays on this device. Speak for up to 15 seconds.':
    browserSpeech?'Browser speech may process audio online. Moonshine runs on this device.':'Use Moonshine for on-device speech.';
  $('moonBrowser').hidden=true;
+ $('microphoneSettings').querySelector('summary').textContent=engine?'Microphone settings · Moonshine active':'Microphone settings · On-device speech';
  syncVoicePanel();
 }
 function leaveMoon(){
@@ -794,7 +796,7 @@ function moonUnavailable(){
 moonButton.onclick=async()=>{
  if(voiceSession||micProbe||moonLoading)return;
  if(moonEngine){leaveMoon();return}
- moonLoading=true;micButtons();
+ moonLoading=true;$('moonBrowser').hidden=true;micButtons();
  moonStatus.textContent='Preparing Moonshine…';
  let engine;
  try{
@@ -818,7 +820,7 @@ function startMoonVoice(s){
   s.timer=setTimeout(()=>requestVoiceStop(s,false),15000);
  };
  rec.onlevel=(peak,rms)=>{
-  if(!voiceActive(s)||s.stopping)return;
+  if(!voiceActive(s)||s.stopping||!s.ready)return;
   const sample=quietSample(detector,rms,performance.now());
   s.soundPending=sample.pending;
   if(sample.speech){s.heardSound=true;activity(s)}
@@ -901,7 +903,7 @@ function syncVoicePanel(){
  $('voicePanel').hidden=!show;
  for(const row of $('voicePanel').querySelectorAll('.voice-actions,.recording-settings'))row.hidden=!canRecognize;
  $('voiceInstruction').hidden=!canRecognize;
- $('micStatus').textContent=!window.isSecureContext?'Open the secure HTTPS site to use your microphone.':canRecognize?'':'Browser speech unavailable. Type, dictate or check Microphone settings for on-device speech.';
+ $('micStatus').textContent=!window.isSecureContext?'Open the secure HTTPS site to use your microphone.':canRecognize?'':'This browser does not offer speech recognition through its built-in service. Type, dictate or open Microphone settings for on-device speech.';
  speechFallback(!canRecognize);
  micButtons();
 }

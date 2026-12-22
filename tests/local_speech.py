@@ -169,11 +169,14 @@ with sync_playwright() as pw:
             return new Promise(resolve=>{source.onended=resolve;source.start()});
           };
         }""")
-        p.evaluate("()=>prepare('a127')")
+        p.evaluate("""async()=>{
+          await prepare('a107');window.correctClip=clip;
+          await prepare('a127');window.wrongClip=clip;
+        }""")
         p.context.set_offline(True)
         for year,q in [(2008,'c7'),(2025,'c107')]:
             p.evaluate("""([year,q])=>{
-              changeVersion(year);saveSetup();startNotebook([q]);
+              changeVersion(year);saveSetup();startNotebook([q]);window.clip=wrongClip;
             }""",[year,q])
             p.click('#micStart')
             p.wait_for_function("voiceSession?.ready")
@@ -186,7 +189,14 @@ with sync_playwright() as pw:
             p.wait_for_function('voiceSession?.ready')
             p.click('#micCancel')
             assert p.evaluate("!checked && testInput.getTracks().every(t=>t.readyState==='ended')")
+            p.evaluate("()=>{window.clip=correctClip;$('answer').value='';micButtons()}")
+            p.click('#micStart')
+            p.wait_for_function('voiceSession?.ready')
+            p.evaluate('()=>playQuiet()')
+            p.wait_for_function('!voiceSession',timeout=24000)
+            assert p.evaluate('checked && lastOK'),p.input_value('#answer')
         p.context.set_offline(False)
+        p.evaluate("()=>{startNotebook(['c107']);}")
         p.evaluate("document.getElementById('microphoneSettings').open=true")
         p.click('#moonButton')
         assert p.evaluate("!moonEngine")
