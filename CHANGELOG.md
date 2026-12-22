@@ -1,5 +1,9 @@
 # Changes
 
+## On-device speech in Practice
+
+- Added optional Moonshine Base for both civics versions under Microphone settings. Kept browser recognition and typed answers. Local failures leave the transcript for review without online retry.
+
 ## Optional Moonshine microphone check
 
 - Added Moonshine Base alongside Whisper on the separate speech check. Both run locally after an explicit download. Practice and grading are unchanged.

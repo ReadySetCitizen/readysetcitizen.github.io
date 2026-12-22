@@ -19,3 +19,6 @@ jobs:
       - run: python3 tests/local_speech.py
       - run: python3 tools/prepare_moonshine.py
       - run: python3 tests/local_speech.py --moonshine
+      - run: python3 tests/speech_review.py
+      - run: python3 tests/speech_baseline.py
+      - run: python3 tests/feedback.py

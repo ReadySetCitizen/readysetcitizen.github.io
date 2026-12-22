@@ -132,4 +132,72 @@ with sync_playwright() as pw:
     listen()
     p.evaluate("window.dispatchEvent(new Event('pagehide'))")
     p.wait_for_function("testInput.getTracks().every(t=>t.readyState==='ended')")
+    if moon:
+        p.goto(origin)
+        p.click('#welcomeContinue')
+        p.evaluate("""()=>{
+          changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);
+          selectDistrict('39');saveSetup();startNotebook(['c7']);
+        }""")
+        p.set_viewport_size({'width':390,'height':840})
+        p.evaluate("document.documentElement.dataset.theme='dark'")
+        p.click('#microphoneSettings summary')
+        assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('moonshine/'))")
+        p.focus('#moonButton')
+        p.keyboard.press('Enter')
+        p.wait_for_function("!!moonEngine",timeout=60000)
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.evaluate("""()=>{
+          window.fixture=new AudioContext({sampleRate:48000});
+          window.prepare=async id=>{
+            const res=await fetch('/audio/jenny/'+id+'.mp3');
+            window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
+          };
+          navigator.mediaDevices.getUserMedia=async opts=>{
+            window.requested=opts.audio;
+            window.output=fixture.createMediaStreamDestination();
+            return window.testInput=output.stream;
+          };
+          window.playQuiet=async()=>{
+            await fixture.resume();
+            const source=fixture.createBufferSource(),gain=fixture.createGain();
+            source.buffer=clip;
+            let peak=0;
+            for(const v of clip.getChannelData(0))peak=Math.max(peak,Math.abs(v));
+            gain.gain.value=.24/peak;
+            source.connect(gain).connect(output);
+            return new Promise(resolve=>{source.onended=resolve;source.start()});
+          };
+        }""")
+        p.evaluate("""async()=>{
+          await prepare('a107');window.correctClip=clip;
+          await prepare('a127');window.wrongClip=clip;
+        }""")
+        p.context.set_offline(True)
+        for year,q in [(2008,'c7'),(2025,'c107')]:
+            p.evaluate("""([year,q])=>{
+              changeVersion(year);saveSetup();startNotebook([q]);window.clip=wrongClip;
+            }""",[year,q])
+            p.click('#micStart')
+            p.wait_for_function("voiceSession?.ready")
+            p.evaluate("()=>playQuiet()")
+            p.wait_for_function("!voiceSession",timeout=24000)
+            assert p.input_value('#answer').strip(' .').lower() in ('two','2')
+            assert not p.evaluate('checked')
+            assert p.evaluate("testInput.getTracks().every(t=>t.readyState==='ended')")
+            p.click('#micStart')
+            p.wait_for_function('voiceSession?.ready')
+            p.click('#micCancel')
+            assert p.evaluate("!checked && testInput.getTracks().every(t=>t.readyState==='ended')")
+            p.evaluate("()=>{window.clip=correctClip;$('answer').value='';micButtons()}")
+            p.click('#micStart')
+            p.wait_for_function('voiceSession?.ready')
+            p.evaluate('()=>playQuiet()')
+            p.wait_for_function('!voiceSession',timeout=24000)
+            assert p.evaluate('checked && lastOK'),p.input_value('#answer')
+        p.context.set_offline(False)
+        p.evaluate("()=>{startNotebook(['c107']);}")
+        p.evaluate("document.getElementById('microphoneSettings').open=true")
+        p.click('#moonButton')
+        assert p.evaluate("!moonEngine")
     b.close()

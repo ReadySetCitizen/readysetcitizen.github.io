@@ -94,3 +94,9 @@ Run once in a quiet room and once with typical background sound on the same devi
 The check uses Practice's en-US browser settings and primary final results, with manual stopping to isolate recognition from pause timing. Phrase matches allow punctuation, case and selected number formats. This is phrase accuracy, not word error rate. Three names check transcription only. Seven correct and two intentionally wrong examples use the civics grader. Missing finals count against phrase accuracy and are excluded from grading denominators. These outcomes measure what the grader would accept, not automatic saving. A zero denominator means no measurements.
 
 Repeat under matched conditions for any future candidate. Compare misses and false accepts separately. Never add misheard phrases to the answer key based on this exercise. The automated run uses mocked recognition only.
+
+## On-device civics answers
+
+Open Microphone settings in civics Practice and select Use Moonshine. The optional Base model and runtime total about 89 MB. The download starts separately from recording. Only software and model files are cached by the recognizer. Normal study progress and answer storage still apply. Reloading resets the selection. Switching back to browser speech may process voice online. A local error never sends the recording to browser speech.
+
+Moonshine uses the selected microphone, a 15-second limit and the existing quiet pause. Finish manually if a quiet voice does not trigger the countdown. Answers at the time limit and mismatches stay editable. Cancel releases the microphone. No expected answer is passed to the model. For offline recognition keep the loaded tab open. This does not make the whole site offline-capable.
