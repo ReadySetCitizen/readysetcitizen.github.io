@@ -20,6 +20,7 @@ BASE = 'whisper-base.en'
 SMALL = 'whisper-small.en'
 MOON = 'moonshine-base-ONNX'
 TINY = 'whisper-tiny.en'
+V2 = 'moonshine-streaming-small-ONNX'
 LOCK = json.loads(Path('tools/speech-models.json').read_text())
 CIVICS = ['a23','a29','a43','a40','a47','a82','a127','a39','a1','a3','a5','a15']
 NAMES = 5
@@ -38,7 +39,8 @@ def prepare(name, root):
         if (src/key).exists() and hashlib.sha256((src/key).read_bytes()).hexdigest() == digest:
             shutil.copyfile(src/key,target)
         else:
-            url = 'https://huggingface.co/onnx-community/'+name+'/resolve/'+LOCK[name]['revision']+'/'+key
+            owner = 'Workmind' if name == V2 else 'onnx-community'
+            url = 'https://huggingface.co/'+owner+'/'+name+'/resolve/'+LOCK[name]['revision']+'/'+key
             for retry in range(3):
                 try:
                     with urlopen(url, timeout=90) as response:
@@ -71,8 +73,8 @@ def run(name,server,cases):
         browser = pw.chromium.launch()
         page = browser.new_page()
         page.goto('http://127.0.0.1:'+str(server.server_port)+'/local-speech/assets.json')
-        page.evaluate("""async()=>{
-          const worker=new Worker('/local-speech/worker.js',{type:'module'});
+        page.evaluate("""async v2=>{
+          const worker=new Worker('/local-speech/worker.js'+(v2?'?v2=1':''),{type:'module'});
           window.run=data=>new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error('Timed out')),180000);
             worker.onerror=()=>reject(Error('Worker failed'));
@@ -84,7 +86,7 @@ def run(name,server,cases):
             worker.postMessage(data);
           });
           if((await run({init:true,gpu:false})).ready!=='wasm')throw Error('Expected CPU');
-        }""")
+        }""",name==V2)
         page.context.set_offline(True)
         out=[]
         for i,(_,case) in enumerate(cases,1):
@@ -141,7 +143,8 @@ def main():
             cases.append(('study',{'transcription':prompts[key],'audio':{'bytes':Path(f'audio/{voice}/{key}.mp3').read_bytes()}}))
     refs=[words(case['transcription']) for _,case in cases]
     # Each model uses a single WASM thread. Start the largest model first.
-    order=[SMALL,BASE,MOON,TINY,'moonshine-tiny-ONNX']
+    quick=os.getenv('MOONSHINE_ONLY')=='1'
+    order=[V2,MOON] if quick else [SMALL,BASE,MOON,TINY,'moonshine-tiny-ONNX']
     runs={}
     failed=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -152,7 +155,7 @@ def main():
             except Exception as exc:
                 print('FAILED',name,str(exc)[:300],flush=True)
                 failed.append(name)
-    if all(x in runs for x in order):
+    if not quick and all(x in runs for x in order):
         runs['Three-way']=combine(runs,[SMALL,BASE,MOON])
         runs['Five-way']=combine(runs,order)
         runs['Fast pair then Small']=combine(runs,[MOON,TINY,SMALL],True)

@@ -130,5 +130,46 @@
         "edaee394565d428ea98a663ae7209cdcfeefc5585c42d7a570ff7c986df2cd15"
       ]
     }
+  },
+  "moonshine-streaming-small-ONNX": {
+    "revision": "bfd8beba2893ce694f67ce7c7424843ba3ae91eb",
+    "files": {
+      "config.json": [
+        1745,
+        "849ca79b5af5603b1e7b8eeebf67265f931c70117434446fca6f35a26fc03df1"
+      ],
+      "generation_config.json": [
+        163,
+        "fd54ad15ad0a14f68db3c58a8d8e5e8f3791ef95e1ea92ee46cd71b4a5d7528c"
+      ],
+      "onnx/decoder_model_merged_quantized.onnx": [
+        90830447,
+        "3bd2e7a7e94c608b1988fa035be1f1b1f2acdbe059f7fe5cc70d85201c2835f5"
+      ],
+      "onnx/encoder_model_quantized.onnx": [
+        74923158,
+        "69c786908794eb9e2e50d7137c4e755abdde7b4bdebffd68fe0c292eee5ffc55"
+      ],
+      "preprocessor_config.json": [
+        284,
+        "58d5920c0d2ada22a7254d26727dede50aad3d5692cbe755c564a639d76af70a"
+      ],
+      "processor_config.json": [
+        340,
+        "41db69af4b4f77d88e3d9d403d3bda2d027547b8880cda6507f2ac23dc09f1c1"
+      ],
+      "special_tokens_map.json": [
+        96,
+        "7755e8a96f77dea5458262fb120decdd6a654be977f3540bc781a0a3443f5974"
+      ],
+      "tokenizer.json": [
+        3761754,
+        "7b913404bdd039af4756783218af4440bc07fb7d6d8258d677e34f95b3ec416f"
+      ],
+      "tokenizer_config.json": [
+        301,
+        "d84ef83190b3821f41de5cc1ee258925aff99d705d1019708c037d15829d85dd"
+      ]
+    }
   }
 }

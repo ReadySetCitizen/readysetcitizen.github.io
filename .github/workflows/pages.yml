@@ -29,13 +29,16 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: _site/local-speech
-          key: whisper-static-${{ hashFiles('local-speech/**', 'tools/prepare_whisper.py') }}
+          key: whisper-static-${{ hashFiles('local-speech/**', 'tools/prepare_whisper.py', 'tools/prepare_moonshine.py', 'tools/speech-models.json') }}
       - name: Verify optional local speech assets
         run: |
           cp -r local-speech/. _site/local-speech/
           if ! timeout 300 python3 tools/prepare_whisper.py; then
             echo "::warning::Local speech unavailable. Publishing study pages only."
             rm -rf _site/local-speech
+          elif ! timeout 300 python3 tools/prepare_moonshine.py; then
+            echo "::warning::Moonshine unavailable. Keeping Whisper and study pages."
+            rm -rf _site/local-speech/moonshine
           fi
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 # ReadySetCitizen roadmap
 
-Speech verification now includes a [matched model comparison](docs/whisper-trial.md#comparing-engines). Before changing Practice, verify short, unscripted civics answers from new consenting speakers, including close wrong answers and names, on target phones and desktops.
+Moonshine Base is available only in the separate [microphone check](https://readysetcitizen.github.io/speech-check.html?engine=moonshine). V2 Small remains a benchmark candidate. Medium requires a different runtime. Speech verification now includes a [matched model comparison](docs/whisper-trial.md#comparing-engines). Before changing Practice, verify short, unscripted civics answers from new consenting speakers, including close wrong answers and names, on target phones and desktops.
 
 Footer follow-up: remove the extra bottom attribution line at the owner’s request and keep the FAQ under About → More information. The remaining official-source, device and scheduled Google verification gates are unchanged.
 

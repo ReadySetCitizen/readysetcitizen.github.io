@@ -1,5 +1,10 @@
 # Changes
 
+## Optional Moonshine microphone check
+
+- Added Moonshine Base alongside Whisper on the separate speech check. Both run locally after an explicit download. Practice and grading are unchanged.
+- Added a matched browser comparison for Moonshine V2 Small with complete 5 ms input frames.
+
 ## Speech model comparison
 
 - Added a repeatable comparison of five local speech models and three ways to combine transcripts. The check runs outside Practice and uses public and bundled audio only.

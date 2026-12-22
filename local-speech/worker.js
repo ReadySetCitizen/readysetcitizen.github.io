@@ -1,17 +1,19 @@
 // Only static, integrity-checked resources enter this worker.
 const base=new URL('./',location.href);
+const moon=new URL(location.href).searchParams.get('engine')==='moonshine';
+const folder=moon?new URL('moonshine/',base):base;
 const request=self.fetch.bind(self);
 let model, device, library;
 async function load(){
- const response=await request(new URL('assets.json',base),{cache:'no-store'});
+ const response=await request(new URL('assets.json',folder),{cache:'no-store'});
  if(!response.ok)throw Error('Missing manifest');
  const files=await response.json();
  const total=Object.values(files).reduce((n,[size])=>n+size,0);
  let loaded=0,cache;
- try{cache=await caches.open('rsc-whisper-base-en-v1')}catch{}
+ try{cache=await caches.open(moon?'rsc-moonshine-v1':'rsc-whisper-base-en-v1')}catch{}
  const blobs=new Map();
  for(const [name,[size,hash]] of Object.entries(files)){
-  const url=new URL(name,base);
+  const url=new URL(name,/\.(m?js|wasm)$/.test(name)?base:folder);
   if(!url.href.startsWith(base.href))throw Error('Invalid asset');
   const key=url.href+'?sha256='+hash;
   let res;
@@ -104,7 +106,9 @@ self.onmessage=async ({data})=>{
   let last=frames.length-1;
   while(last>first&&frames[last]<threshold)last--;
   const clip=audio.subarray(Math.max(0,first-15)*320,(last+16)*320);
-  const samples=new Float32Array(Math.max(16000,clip.length+6400));
+  // Only the experimental V2 frontend needs complete 5 ms frames.
+  const length=new URL(location.href).searchParams.has('v2')?Math.ceil(clip.length/80)*80:clip.length;
+  const samples=new Float32Array(Math.max(16000,length+6400));
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
   let text;

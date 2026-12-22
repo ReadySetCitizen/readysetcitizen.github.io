@@ -57,3 +57,13 @@ Rank by word edit errors divided by reference words across 48 public English cli
 Three-way consensus picks the nonempty transcript with the lowest total word edit distance to the others. Ties favor Whisper Small English, Whisper Base English, then Moonshine Base. Five-way adds Whisper Tiny English and Moonshine Tiny in that order. The fast pair uses Moonshine Base and Whisper Tiny English when they agree on a nonempty result. Otherwise it includes Whisper Small English and uses the same distance rule in fast-pair-first order. No combination sees the reference.
 
 Times are median seconds after loading. Models share runner resources. Combination times sum the component times per clip and simulate skipping Small on agreement. Measure actual device latency, memory and download costs before rollout.
+
+## Moonshine comparison
+
+[Try Moonshine Base](https://readysetcitizen.github.io/speech-check.html?engine=moonshine) on CPU. Choose Load Moonshine for an optional 89,422,925 bytes including the shared runtime. Start the microphone separately. Switch engines between sessions. Each switch clears the check. The browser may evict cached model assets. To clear only this model, delete rsc-moonshine-v1 from Cache Storage.
+
+Pages assembles the pinned Base export from onnx-community at build time. If its host is unavailable and no verified cache is available, Whisper and typed practice remain independent. The worker verifies every file before inference. No user audio is sent to the model host.
+
+Speech comparison also runs tools/compare_speech.py with MOONSHINE_ONLY=1 to compare Base and Workmind's V2 Small batch export on identical recordings. Only V2 needs padding to 80-sample frames. The [initial screening](https://github.com/ReadySetCitizen/readysetcitizen.github.io/actions/runs/50929336127/job/157217417454) padded both candidates. Base had 28 exact public matches and Small had 24. Both matched all 24 synthetic study clips. Small requires about 192 MB with runtime. The Medium export reviewed uses five separate graphs and needs a different decoder. No Medium accuracy is inferred from these tests.
+
+Do not use these figures to estimate performance by accent. Check unscripted civics speech, live microphone conditions, wrong answers, device memory and latency before considering changes to Practice.
