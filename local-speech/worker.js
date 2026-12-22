@@ -109,20 +109,22 @@ self.onmessage=async ({data})=>{
   const clip=audio.subarray(Math.max(0,first-15)*320,(last+16)*320);
   // Only the experimental V2 frontend needs complete 5 ms frames.
   const length=new URL(location.href).searchParams.has('v2')?Math.ceil(clip.length/80)*80:clip.length;
-  const samples=new Float32Array(Math.max(16000,length+6400));
+  let samples=new Float32Array(Math.max(16000,length+6400));
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
-  if(moon && data.sweep){
-   const start=audio.findIndex(v=>Math.abs(v)>threshold);
-   const end=audio.findLastIndex(v=>Math.abs(v)>threshold);
-   const rows=[];
-   for(const margin of [80,120,160,200,240,300,360,420,500,600]){
-    const offset=margin*16;
-    const buf=new Float32Array(Math.max(16000,end-start+offset+4000));
-    for(let j=-1120;j<end-start+2400;j++)buf[j+offset]=(audio[start+j]||0)*gain;
-    rows.push(await transcribe(buf));
+  // Short utterances are sensitive to their position in Moonshine's
+  // input. Align on the first above-threshold sample inside the voiced
+  // frames. Preserve quiet consonants and avoid arbitrary leading silence.
+  if(moon&&last-first<100){
+   const region=audio.subarray(first*320,(last+1)*320);
+   const onset=first*320+Math.max(0,region.findIndex(v=>Math.abs(v)>threshold));
+   const end=first*320+region.findLastIndex(v=>Math.abs(v)>threshold);
+   const offset=3200;
+   const aligned=new Float32Array(Math.max(16000,end-onset+offset+4000));
+   for(let j=-1120;j<end-onset+2400;j++){
+    aligned[j+offset]=Math.max(-1,Math.min(1,(audio[onset+j]||0)*gain));
    }
-   postMessage({rows});return
+   samples=aligned;
   }
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
