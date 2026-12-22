@@ -67,3 +67,19 @@ Pages assembles the pinned Base export from onnx-community at build time. If its
 Speech comparison also runs tools/compare_speech.py with MOONSHINE_ONLY=1 to compare Base and Workmind's V2 Small batch export on identical recordings. Only V2 needs padding to 80-sample frames. The [initial screening](https://github.com/ReadySetCitizen/readysetcitizen.github.io/actions/runs/50929336127/job/157217417454) padded both candidates. Base had 28 exact public matches and Small had 24. Both matched all 24 synthetic study clips. Small requires about 192 MB with runtime. The Medium export reviewed uses five separate graphs and needs a different decoder. No Medium accuracy is inferred from these tests.
 
 Do not use these figures to estimate performance by accent. Check unscripted civics speech, live microphone conditions, wrong answers, device memory and latency before considering changes to Practice.
+
+### Independent Moonshine check
+
+Run from the repository root with Python Playwright, Chromium and PyArrow installed. Prepare the shared runtime and pinned model files first.
+
+```sh
+mkdir -p _site
+cp -r local-speech _site/
+python3 tools/prepare_whisper.py
+python3 tools/prepare_moonshine.py
+python3 tools/evaluate_speech.py --engine moonshine --held-out
+```
+
+The default command still runs Whisper on the original sample. The Moonshine option selects the same worker query as Practice, including its short-clip alignment and retry. The held-out option continues the deterministic selection after the original 48, retaining all speaker and normalized sentence exclusions. It scores up to 48 additional recordings. Independence here applies to the original benchmark. Model training overlap is unknown. Treat this batch as a regression set once reviewed.
+
+With the worker at `cf44438` and digest-verified Moonshine Base assets from Pages, Chromium 156 on Linux (CPU WASM) matched 13 of 31 normalized sentences exactly. There were 63 word edits across 283 reference words (22.3% WER), including two empty transcripts. The capture gate rejected zero clips. Median worker time was 0.96 seconds after initialization and decoding. A separate check confirmed no shared IDs or normalized sentences with the original 48. Label counts were 27, 2 and 2. This distribution cannot establish performance across accents. These scripted English recordings do not measure civics grading, live microphone capture or end-to-end response time.
