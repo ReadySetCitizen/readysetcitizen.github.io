@@ -4,7 +4,7 @@ const moon=new URL(location.href).searchParams.get('engine')==='moonshine';
 const folder=moon?new URL('moonshine/',base):base;
 const request=self.fetch.bind(self);
 let model, device, library;
-async function load(){
+async function load(cacheOnly){
  const response=await request(new URL('assets.json',folder),{cache:'no-store'});
  if(!response.ok)throw Error('Missing manifest');
  const files=await response.json();
@@ -19,6 +19,7 @@ async function load(){
   let res;
   try{res=await cache?.match(key)}catch{}
   const cached=!!res;
+  if(cacheOnly&&!cached)throw Error("Saved model incomplete");
   res??=await request(url,{redirect:'error',credentials:'omit'});
   if(!res.ok)throw Error('Unavailable asset');
   const reader=res.body.getReader(),bytes=new Uint8Array(size);
@@ -70,7 +71,7 @@ async function transcribe(audio){
 self.onmessage=async ({data})=>{
  try{
   if(data.init){
-   await load();
+   await load(data.cacheOnly);
    if(data.gpu&&navigator.gpu){
     try{await init('webgpu')}catch{await init('wasm')}
    }else await init('wasm');

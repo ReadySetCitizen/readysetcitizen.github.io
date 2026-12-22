@@ -97,10 +97,14 @@ Repeat under matched conditions for any future candidate. Compare misses and fal
 
 ## On-device civics answers
 
-Open Microphone settings in civics Practice and select Use Moonshine. The optional Base model and runtime total about 89 MB. The download starts separately from recording. Only software and model files are cached by the recognizer. Normal study progress and answer storage still apply. Reloading resets the selection. Switching back to browser speech may process voice online. A local error never sends the recording to browser speech.
+Open Microphone settings in civics Practice and select Use Moonshine. The optional Base model and runtime total about 89 MB. The download starts separately from recording. Only software and model files are cached by the recognizer. Normal study progress and answer storage still apply. The browser remembers the selection. Practice checks the manifest and restores verified cached files. Missing model assets require explicit reload via Use Moonshine. Switching back removes the saved preference. Switching back to browser speech may process voice online. A local error never sends the recording to browser speech.
 
 Moonshine uses the selected microphone, a 15-second limit and the existing quiet pause. Finish manually if a quiet voice does not trigger the countdown. Answers at the time limit and mismatches stay editable. Cancel releases the microphone. No expected answer is passed to the model. For offline recognition keep the loaded tab open. This does not make the whole site offline-capable.
 
 Short words can start the pause after two consecutive input frames followed by a clear drop. Browser speech-end events can also start the pause when no transcript or meter activity arrived. Finishing requests the real transcript. Audio levels alone cannot supply an answer or earn credit.
 
 For automatic single-digit questions, browser speech uses one utterance and keeps a withdrawn draft for review without grading it. Moonshine requests less filtering on these questions. If a short clip returns an empty string, Moonshine tries once with extra silence on the same device. Any retry transcript requires manual review. No number is inferred from the question.
+
+### Early transcription and optional drafts
+
+After about 320 ms of quiet, automatic mode starts processing a snapshot. Speaking again invalidates it. The selected quiet pause still controls checking. When a compatible desktop browser offers speech recognition from a microphone track, you may enable live drafts under Microphone settings. This sends microphone input to the browser recognizer, which may process it online. This checkbox starts off on every load. Local-only mode never starts the browser recognizer. The browser draft can appear before the local result. Browser-only fallback text and conflicting final transcripts require review. Cancel and navigation stop both inputs.

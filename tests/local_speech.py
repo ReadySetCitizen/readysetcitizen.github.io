@@ -133,6 +133,16 @@ with sync_playwright() as pw:
     p.evaluate("window.dispatchEvent(new Event('pagehide'))")
     p.wait_for_function("testInput.getTracks().every(t=>t.readyState==='ended')")
     if moon:
+        p.add_init_script("""()=>{
+          window.workers=[];
+          window.Worker=class extends window.Worker{
+            constructor(url,opts){super(url,opts);workers.push(String(url))}
+          };
+          window.SpeechRecognition=class{
+            start(track){window.draftTrack=track;window.draftRec=this}
+            abort(){window.draftAborted=true}
+          };
+        }""")
         p.goto(origin)
         p.click('#welcomeContinue')
         p.evaluate("""()=>{
@@ -147,6 +157,18 @@ with sync_playwright() as pw:
         p.keyboard.press('Enter')
         p.wait_for_function("!!moonEngine",timeout=60000)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert p.evaluate("workers.some(url=>url.includes('engine=moonshine'))"),p.evaluate('workers')
+        assert not p.evaluate('liveSpeech.checked')
+        p.check('#liveSpeech')
+        requests=[]
+        p.on('request',lambda req:requests.append(req.url))
+        p.reload()
+        p.evaluate("()=>{startNotebook(['c7'])}")
+        p.wait_for_function('!!moonEngine',timeout=60000)
+        assert not p.evaluate('liveSpeech.checked')
+        assert p.evaluate("workers.some(url=>url.includes('engine=moonshine'))")
+        assert not any('local-speech/' in url and url.split('?')[0].endswith(('.wasm','.onnx','transformers.min.js')) for url in requests),requests
+        print('Practice restored Moonshine without model downloads')
         p.evaluate("""()=>{
           window.fixture=new AudioContext({sampleRate:48000});
           window.prepare=async id=>{
@@ -195,7 +217,10 @@ with sync_playwright() as pw:
             }""",[year,q])
             p.click('#micStart')
             p.wait_for_function("voiceSession?.ready")
+            assert not p.evaluate("!!window.draftRec")
             p.evaluate("()=>playQuiet()")
+            p.wait_for_function("voiceSession?.rec.snapshot || !voiceSession",timeout=8000)
+            assert p.evaluate("!!voiceSession?.rec.snapshot && !voiceSession.stopping && !checked")
             p.wait_for_function("!voiceSession",timeout=24000)
             assert p.input_value('#answer').strip(' .').lower() in ('two','2')
             assert not p.evaluate('checked')
@@ -229,6 +254,20 @@ with sync_playwright() as pw:
             p.wait_for_function('!voiceSession',timeout=9000)
             assert p.input_value('#answer').strip(' .').lower() in ('nine','9'),p.input_value('#answer')
             assert p.evaluate('checked && lastOK')
+        p.evaluate("()=>{startNotebook(['c153']);$('microphoneSettings').open=true}")
+        p.check('#liveSpeech')
+        p.click('#micStart')
+        p.wait_for_function('voiceSession?.ready')
+        p.evaluate("""()=>{
+          const row=Object.assign([{transcript:'two'}],{isFinal:true});
+          draftRec.onresult({results:[row]});
+        }""")
+        assert p.input_value('#answer')=='two' and not p.evaluate('checked')
+        p.evaluate('()=>playQuiet()')
+        p.wait_for_function('!voiceSession',timeout=12000)
+        assert p.input_value('#answer').strip(' .').lower() in ('nine','9')
+        assert not p.evaluate('checked')
+        assert p.evaluate("draftAborted&&draftTrack.readyState==='ended'")
         p.context.set_offline(False)
         p.evaluate("()=>{startNotebook(['c153']);}")
         p.evaluate("document.getElementById('microphoneSettings').open=true")
