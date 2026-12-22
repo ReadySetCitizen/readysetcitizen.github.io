@@ -113,13 +113,14 @@ self.onmessage=async ({data})=>{
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
   // Short utterances are sensitive to their position in Moonshine's
-  // input. Align on the first above-threshold sample inside the voiced
+  // input. Align on the first above-threshold sample near the voiced
   // frames. Preserve quiet consonants and avoid arbitrary leading silence.
   if(moon&&last-first<100){
-   const region=audio.subarray(first*320,(last+1)*320);
-   const onset=first*320+Math.max(0,region.findIndex(v=>Math.abs(v)>threshold));
-   const end=first*320+region.findLastIndex(v=>Math.abs(v)>threshold);
-   const offset=3200;
+   const left=Math.max(0,(first-3)*320);
+   const region=audio.subarray(left,(last+4)*320);
+   const onset=left+Math.max(0,region.findIndex(v=>Math.abs(v)>threshold));
+   const end=left+region.findLastIndex(v=>Math.abs(v)>threshold);
+   const offset=1920;
    const aligned=new Float32Array(Math.max(16000,end-onset+offset+4000));
    for(let j=-1120;j<end-onset+2400;j++){
     aligned[j+offset]=Math.max(-1,Math.min(1,(audio[onset+j]||0)*gain));

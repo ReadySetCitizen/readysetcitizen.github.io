@@ -243,14 +243,16 @@ with sync_playwright() as pw:
             p.evaluate('()=>playQuiet()')
             p.wait_for_function('!voiceSession',timeout=24000)
             verify_answer(p.evaluate('deck[i].id'))
-        p.evaluate("""()=>{
-          changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
-        }""")
-        p.click('#micStart')
-        p.wait_for_function('voiceSession?.ready')
-        p.evaluate('()=>playQuiet()')
-        p.wait_for_function('!voiceSession',timeout=9000)
-        verify_answer(p.evaluate('deck[i].id'))
+        for delay in [0,230,510]:
+            p.evaluate("""()=>{
+              changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;
+            }""")
+            p.click('#micStart')
+            p.wait_for_function('voiceSession?.ready')
+            p.wait_for_timeout(delay)
+            p.evaluate('()=>playQuiet()')
+            p.wait_for_function('!voiceSession',timeout=9000)
+            verify_answer(p.evaluate('deck[i].id'))
         for year,q in [(2008,'c39'),(2025,'c153')]:
             p.evaluate("""([year,q])=>{
               changeVersion(year);saveSetup();startNotebook([q]);window.clip=nineClip;
