@@ -1,5 +1,9 @@
 # Changes
 
+## Moonshine retry
+
+- Practice retries empty or discarded Moonshine results once. Longer clips use the original filtered speech without extra gain or padding. Recovered text requires review.
+
 ## Independent speech evaluation
 
 - Added a Moonshine worker option and a separate Common Voice sample to the offline evaluation tool. The study site and grading logic are unchanged.

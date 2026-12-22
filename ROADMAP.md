@@ -1,5 +1,7 @@
 # ReadySetCitizen roadmap
 
+[Moonshine retry results](docs/whisper-trial.md#moonshine-retry) remain below the 90% exact-sentence target. Verify live capture and review latency on physical devices before drawing conclusions about spoken civics accuracy.
+
 The [independent Moonshine check](docs/whisper-trial.md#independent-moonshine-check) uses a separate scripted English sample. Keep short civics answers, near misses, names and device testing open.
 
 Practice now selects the correct Moonshine worker. Measure time to first text and time after the quiet pause on physical devices. Verify voluntary browser drafts and cold cache behavior across supported browsers.

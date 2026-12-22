@@ -83,3 +83,14 @@ python3 tools/evaluate_speech.py --engine moonshine --held-out
 The default command still runs Whisper on the original sample. The Moonshine option selects the same worker query as Practice, including its short-clip alignment and retry. The held-out option continues the deterministic selection after the original 48, retaining all speaker and normalized sentence exclusions. It scores up to 48 additional recordings. Independence here applies to the original benchmark. Model training overlap is unknown. Treat this batch as a regression set once reviewed.
 
 With the worker at `cf44438` and digest-verified Moonshine Base assets from Pages, Chromium 156 on Linux (CPU WASM) matched 13 of 31 normalized sentences exactly. There were 63 word edits across 283 reference words (22.3% WER), including two empty transcripts. The capture gate rejected zero clips. Median worker time was 0.96 seconds after initialization and decoding. A separate check confirmed no shared IDs or normalized sentences with the original 48. Label counts were 27, 2 and 2. This distribution cannot establish performance across accents. These scripted English recordings do not measure civics grading, live microphone capture or end-to-end response time.
+
+### Moonshine retry
+
+With the same Chromium CPU setup, a single retry after an empty or discarded result recovered one exact sentence. Clips longer than two seconds reuse the filtered clip without the additional silence or gain. Short clips use the padded retry. Every retry is review-only. Run `node tests/moonshine_retry.mjs` to check worker decisions independently of model downloads.
+
+| Sample | Before exact | Retry exact | Word edits before → after | Empty before → after |
+|---|---:|---:|---:|---:|
+| Original held-out batch | 13/31 | 14/31 | 63 → 55 of 283 | 2 → 1 |
+| Additional check | 14/32 | 14/32 | 36 → 36 of 292 | 1 → 1 |
+
+For the additional check, exclude speaker IDs and normalized sentences from both earlier batches. Sort the same corpus by ascending SHA-256 of clip ID. Take the first 32 distinct speakers and sentences satisfying the same length and duration limits with a nonempty speaker ID, allowing missing accent labels. This sample was also used to compare a broader change that removed gain and padding on long speech. That change increased word edits on the additional check from 36 to 38, so it was dropped. These exploratory results do not establish a general accuracy gain. An extra inference adds delay on failed clips. No microphone, GPU or phone measurements are included.
