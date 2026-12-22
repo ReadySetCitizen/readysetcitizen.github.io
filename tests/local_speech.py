@@ -133,7 +133,7 @@ with sync_playwright() as pw:
     p.evaluate("window.dispatchEvent(new Event('pagehide'))")
     p.wait_for_function("testInput.getTracks().every(t=>t.readyState==='ended')")
     if moon:
-        p.add_init_script("""()=>{
+        p.add_init_script("""{
           window.workers=[];
           window.Worker=class extends window.Worker{
             constructor(url,opts){super(url,opts);workers.push(String(url))}
@@ -161,7 +161,7 @@ with sync_playwright() as pw:
         assert not p.evaluate('liveSpeech.checked')
         p.check('#liveSpeech')
         requests=[]
-        p.on('request',lambda req:requests.append(req.url))
+        p.context.on('request',lambda req:requests.append(req.url))
         p.reload()
         p.evaluate("()=>{startNotebook(['c7'])}")
         p.wait_for_function('!!moonEngine',timeout=60000)
