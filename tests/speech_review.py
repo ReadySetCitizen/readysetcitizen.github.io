@@ -21,6 +21,15 @@ with sync_playwright() as pw:
     p.evaluate("()=>{changeVersion(2008);$('profileZip').value='92508';selectState('CA',false);selectDistrict('39');saveSetup()}")
     assert p.input_value('#voicePause')=='2'
     assert p.locator('#voicePause option').evaluate_all("els=>els.map(e=>e.value)")==['1','2','4','5','8']
+    # This fixture blocks all assets. First Speak must fail locally until the user opts in.
+    p.evaluate("startNotebook(['c7'])")
+    assert p.is_visible('#voiceSetup')
+    p.click('#micStart')
+    p.wait_for_function('moonFailed && !moonLoading')
+    assert not p.evaluate('window.recognizer || voiceSession')
+    assert p.is_editable('#answer')
+    p.click('#moonBrowser')
+    assert p.evaluate("localStorage.getItem(moonKey)==='browser'")
     # Preserve supported explicit preferences, including disabled auto-check;
     # migrate a removed twelve-second selection to the nearest supported pause.
     for old,expected in [('5','5'),('8','8'),('12','8')]:
@@ -31,6 +40,7 @@ with sync_playwright() as pw:
     p.evaluate("localStorage.removeItem('citizenship-auto-voice-v1')")
     p.reload()
     assert p.input_value('#voicePause')=='2' and p.is_checked('#autoVoiceCheck')
+    assert p.evaluate("!firstSpeak && !restoreMoon")
     # Manual fixture sessions avoid real microphone monitoring; feed actual recognition callbacks.
     def begin(q,previous=''):
         p.evaluate("""([q,previous])=>{

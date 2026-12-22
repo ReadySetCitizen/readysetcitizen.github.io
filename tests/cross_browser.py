@@ -30,6 +30,13 @@ with sync_playwright() as pw:
       Object.defineProperty(window,key,{value:undefined,configurable:true});
     }""")
     p.goto(os.environ.get('TEST_URL', 'http://localhost:3000/') + '#practicePanel')
+    # No browser recognizer is needed for first Speak when local capture is supported.
+    p.evaluate("()=>{changeVersion(2008);saveSetup();startNotebook(['c1']);showPage('practicePanel')}")
+    if p.evaluate("!$('moonOption').hidden"):
+        assert p.is_visible('#voiceSetup') and p.is_enabled('#micStart')
+    # Exercise the original no-engine fallback in both banks.
+    p.add_init_script("Object.defineProperty(window,'AudioWorkletNode',{value:undefined,configurable:true})")
+    p.reload()
     stamp='2026-12-19T02:20:12.537041+00:00'
     assert p.evaluate("s=>cleanProfile({state:'CA',district:'39',zip:'92508',lastFetch:s,verified:{20:s}}).lastFetch",stamp)==stamp
     for year, ids in [(2008, ['c1','c2']), (2025, ['c101','c102'])]:
