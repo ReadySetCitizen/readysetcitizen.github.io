@@ -1,5 +1,9 @@
 # Changes
 
+## Independent speech evaluation
+
+- Added a Moonshine worker option and a separate Common Voice sample to the offline evaluation tool. The study site and grading logic are unchanged.
+
 ## Simpler voice setup
 
 - First Speak sets up local recognition automatically on supported devices. Remember explicit browser speech choices.

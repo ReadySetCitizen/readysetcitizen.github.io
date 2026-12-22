@@ -1,4 +1,5 @@
 """Independent browser ASR smoke test. Only aggregate results leave this process."""
+import argparse
 import base64
 from collections import Counter, defaultdict
 from functools import partial
@@ -30,7 +31,7 @@ def distance(ref, hyp):
         row = nxt
     return row[-1]
 
-def sample():
+def sample(held_out=False):
     with urlopen(SOURCE, timeout=60) as response:
         raw = response.read(20444205)
     if hashlib.sha256(raw).hexdigest() != SHA256:
@@ -46,7 +47,8 @@ def sample():
     for group in groups.values():
         group.sort(key=lambda r: hashlib.sha256(r['id'].encode()).digest())
     picked, speakers, texts = [], set(), set()
-    while len(picked) < 48:
+    limit = 96 if held_out else 48
+    while len(picked) < limit:
         count = len(picked)
         for label in sorted(groups):
             while groups[label]:
@@ -58,10 +60,13 @@ def sample():
                 texts.add(key)
                 picked.append((label,row))
                 break
-            if len(picked) == 48:
+            if len(picked) == limit:
                 break
         if count == len(picked):
             break
+    if held_out:
+        # Keep both exclusion sets intact across the original 48 and the next batch.
+        picked = picked[48:]
     counts = Counter(label for label,_ in picked)
     print('Coverage', len(picked), 'speaker IDs,',len(counts),'labels, group sizes',sorted(counts.values()),flush=True)
     if len(picked) < 12 or len(counts) < 3:
@@ -72,16 +77,19 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):
         pass
 
-def evaluate():
-    cases = sample()
+def evaluate(engine, held_out):
+    cases = sample(held_out)
+    worker = '/local-speech/worker.js'
+    if engine == 'moonshine':
+        worker += '?engine=moonshine'
     server = ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory='_site'))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page()
         page.goto('http://127.0.0.1:'+str(server.server_port)+'/local-speech/assets.json')
-        page.evaluate("""async()=>{
-          const worker=new Worker('/local-speech/worker.js',{type:'module'});
+        page.evaluate("""async url=>{
+          const worker=new Worker(url,{type:'module'});
           window.run=data=>new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error('Timed out')),90000);
             worker.onerror=()=>reject(Error('Worker failed'));
@@ -93,7 +101,7 @@ def evaluate():
             worker.postMessage(data);
           });
           if((await run({init:true,gpu:false})).ready!=='wasm')throw Error('Expected CPU');
-        }""")
+        }""", worker)
         page.context.set_offline(True)
         total = errors = exact = missing = rejected = 0
         times = []
@@ -119,9 +127,11 @@ def evaluate():
         browser.close()
     server.shutdown()
     labels = len(set(label for label,_ in cases))
-    report = (f'{len(cases)} unique speaker IDs across {labels} labels. '
+    batch = 'held-out' if held_out else 'original'
+    latency = f'{statistics.median(times)/1000:.2f} s' if times else 'unavailable'
+    report = (f'{engine} ({batch}) · {len(cases)} unique speaker IDs across {labels} labels. '
               f'Exact sentences {exact}/{len(cases)}. Word errors {errors}/{total} ({errors/total:.1%}). '
-              f'Empty {missing}, including {rejected} gated clips. Median CPU {statistics.median(times)/1000:.2f} s.')
+              f'Empty {missing}, including {rejected} gated clips. Median CPU {latency}.')
     print('RESULT',report)
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
@@ -130,4 +140,8 @@ def evaluate():
         raise RuntimeError('Recognition smoke test failed')
 
 if __name__ == '__main__':
-    evaluate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--engine', choices=['whisper', 'moonshine'], default='whisper')
+    parser.add_argument('--held-out', action='store_true', help='Exclude original speakers and sentences')
+    args = parser.parse_args()
+    evaluate(args.engine, args.held_out)

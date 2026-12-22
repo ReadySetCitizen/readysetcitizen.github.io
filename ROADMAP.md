@@ -1,5 +1,7 @@
 # ReadySetCitizen roadmap
 
+The [independent Moonshine check](docs/whisper-trial.md#independent-moonshine-check) uses a separate scripted English sample. Keep short civics answers, near misses, names and device testing open.
+
 Practice now selects the correct Moonshine worker. Measure time to first text and time after the quiet pause on physical devices. Verify voluntary browser drafts and cold cache behavior across supported browsers.
 
 Short spoken answers have automated pause checks, including standalone nine in both banks and withdrawn browser drafts. Verify standalone digits on physical microphones across browsers and accents.
