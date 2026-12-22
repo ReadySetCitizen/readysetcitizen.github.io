@@ -112,6 +112,18 @@ self.onmessage=async ({data})=>{
   const samples=new Float32Array(Math.max(16000,length+6400));
   const gain=Math.min(128,Math.max(1,.05/sustained));
   for(let i=0;i<clip.length;i++)samples[i+3200]=Math.max(-1,Math.min(1,clip[i]*gain));
+  if(moon && data.sweep){
+   const start=audio.findIndex(v=>Math.abs(v)>threshold);
+   const end=audio.findLastIndex(v=>Math.abs(v)>threshold);
+   const rows=[];
+   for(const margin of [80,120,160,200,240,300,360,420,500,600]){
+    const offset=margin*16;
+    const buf=new Float32Array(Math.max(16000,end-start+offset+4000));
+    for(let j=-1120;j<end-start+2400;j++)buf[j+offset]=(audio[start+j]||0)*gain;
+    rows.push(await transcribe(buf));
+   }
+   postMessage({rows});return
+  }
   let text;
   try{text=await transcribe(samples);if(text===null&&device==='webgpu')throw Error('GPU output')}catch(e){
    if(device!=='webgpu')throw e;

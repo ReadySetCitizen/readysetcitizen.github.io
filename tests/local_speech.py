@@ -211,6 +211,22 @@ with sync_playwright() as pw:
           await prepare('a127');window.wrongClip=clip;
         }""")
         p.context.set_offline(True)
+        p.context.set_offline(False)
+        print('MARGINS',p.evaluate("""async()=>{
+          const w=new Worker('/local-speech/worker.js?engine=moonshine',{type:'module'});
+          const run=data=>new Promise(resolve=>{w.onmessage=e=>{if(e.data.progress===undefined)resolve(e.data)};w.postMessage(data)});
+          await run({init:true});const rows=[];
+          for(const c of [correctClip,fourClip,nineClip,wrongClip]){
+            const ctx=new OfflineAudioContext(1,Math.ceil(c.duration*16000)+16000,16000);
+            const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=c;
+            let peak=0;for(const v of c.getChannelData(0))peak=Math.max(peak,Math.abs(v));
+            g.gain.value=.24/peak;src.connect(g).connect(ctx.destination);src.start(.28);
+            const buf=await ctx.startRendering();
+            rows.push((await run({sweep:true,audio:buf.getChannelData(0)})).rows);
+          }
+          w.terminate();return rows
+        }"""),flush=True)
+        p.context.set_offline(True)
         failures=[]
         def verify_answer(q):
             state=p.evaluate("""()=>({text:$('answer').value,status:$('micStatus').textContent,checked,lastOK})""")
