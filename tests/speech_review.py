@@ -89,6 +89,14 @@ with sync_playwright() as pw:
     for q,word in [('c26','4'),('c26','four years'),('c19','six'),('c22','two'),('c39','nine')]:
         timed(q,[[True,[[word,.95]]]],True)
     timed('c26',[[True,[['five',.95]]]],False)
+    # Continuation before the quiet pause replaces the partial result.
+    begin('c26')
+    p.evaluate("()=>{voiceSession.pause=500;recognizer.onstart();recognizer.onspeechend();runQuietClock(voiceSession)}")
+    result([[False,[['four',.9]]]])
+    p.wait_for_timeout(150)
+    result([[True,[['four years',.95]]]])
+    p.wait_for_function('!voiceSession',timeout=3000)
+    assert p.evaluate("checked && lastOK && $('answer').value==='four years'")
     for q,good,bad in [('c7','twenty seven','twenty eight'),('c107','twenty seven','twenty eight')]:
         timed(q,[[True,[[good,.91]]]],True)
         timed(q,[[True,[[bad,.99]]]],False)
