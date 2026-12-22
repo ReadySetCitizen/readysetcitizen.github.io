@@ -18,6 +18,7 @@ with sync_playwright() as pw:
       localStorage.setItem('citizenship-studio-civics-profile-v1',JSON.stringify({state:'CA',district:'39',zip:'92508'}));
       localStorage.setItem('readysetcitizen-setup-v1',JSON.stringify({exam:2008,state:'CA',district:'39',zip:'92508'}));
       localStorage.setItem('readysetcitizen-setup-exam-v1','2008');
+      localStorage.setItem('rsc-moonshine-enabled','browser');
       window.SpeechRecognition=class {start(){this.onstart?.()}stop(){this.onend?.()}abort(){}};
       window.deviceSpeech=[];
       Object.defineProperty(window,'speechSynthesis',{value:Object.assign(new EventTarget(),{

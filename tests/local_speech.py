@@ -152,7 +152,6 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':390,'height':840})
         p.evaluate("document.documentElement.dataset.theme='dark'")
         assert p.is_visible('#voiceSetup')
-        p.click('#microphoneSettings summary')
         assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('moonshine/'))")
         p.focus('#micStart')
         p.keyboard.press('Enter')
