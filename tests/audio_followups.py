@@ -137,7 +137,7 @@ with sync_playwright() as pw:
     # Capture ignores cancellation to simulate a very late cache response.
     p.evaluate("""()=>{
       stopPlayback();window.nativeFetch=fetch;
-      window.fetch=(url,options)=>String(url).includes('audio/jenny/w2.mp3')?
+      window.fetch=(url,options)=>String(url).includes('audio/heart/w2.mp3')?
         new Promise(resolve=>{window.lateAudio=resolve;window.preparationSignal=options.signal}):nativeFetch(url,options);
       $('speechVoice').value='auto';startNotebook(['w1','w2']);
     }""")
@@ -169,8 +169,8 @@ with sync_playwright() as pw:
         for _ in range(2):
             p.click('#themeToggle')
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    # Real local-edition branch: no static-site marker. An unresponsive neural
-    # service must not delay normal Listen; Test voice is still an explicit request.
+    # Even a stale launcher status must never trigger remote synthesis.
+    requests = []
     local = browser.new_page()
     local.on('pageerror', lambda e: errors.append(str(e)))
     local.route('**/', lambda r: r.fulfill(body=Path('index.html').read_text(), content_type='text/html'))
@@ -187,22 +187,16 @@ with sync_playwright() as pw:
     }""")
     local.goto(os.environ.get('TEST_URL', 'http://localhost:3000/') + '#practicePanel')
     local.click('#welcomeContinue')
-    local.wait_for_function('neuralReady && !hosted')
+    local.on('request', lambda r: requests.append(r.url))
+    assert local.evaluate('!hosted')
     local.evaluate("startNotebook(['w1','w2'])")
     local.click('#listen')
     local.wait_for_function("!audioPlayer.paused && audioPlayer.currentTime>0", timeout=3000)
-    assert local.evaluate("!activeRequest && audioPlayer.getAttribute('src').includes('audio/jenny/w1.mp3')")
+    assert local.evaluate("!activeRequest && audioPlayer.getAttribute('src').includes('audio/heart/w1.mp3')")
     local.evaluate("$('previewVoice').click()")
-    assert local.evaluate('!!activeRequest')
+    local.wait_for_function("audioPlayer.src.includes('audio/heart/preview.mp3') && !audioPlayer.paused")
     local.evaluate('stopPlayback()')
-    assert local.evaluate('!activeRequest && audioPlayer.paused')
-    # A local installation missing both recordings retains neural as a last resort.
-    local.route('**/audio/jenny/w3.mp3*',lambda r:r.abort())
-    local.route('**/audio/w3.mp3*',lambda r:r.abort())
-    local.evaluate("startNotebook(['w3','w4'])")
-    local.click('#listen')
-    local.wait_for_function('!!activeRequest')
-    local.evaluate('stopPlayback()')
+    assert not any('/api/speech?' in u or '/api/library/speech?' in u for u in requests)
     assert local.evaluate('!activeRequest && audioPlayer.paused')
     assert not errors, errors
     browser.close()

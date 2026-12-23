@@ -1,5 +1,9 @@
 # Changes
 
+## Narration replacement
+
+Replace three Edge-generated narration packs with local Kokoro recordings. Retire online launcher synthesis and preserve saved voice choices.
+
 ## Integrated candidate — review only
 
 - Combined the Phase A release fixes and Phase B portability changes. See the [release review](docs/release-candidate.md).

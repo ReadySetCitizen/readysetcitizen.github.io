@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Narration replacement
+
+Use the [Kokoro recording procedure](docs/narration.md) for future public study narration. Recheck spoken content whenever prompts change.
+
 ## Integrated candidate
 
 Review [combined verification and outstanding device checks](docs/release-candidate.md) before release. Keep research branches separate.

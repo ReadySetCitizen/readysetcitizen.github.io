@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-echo Natural voices are now set up automatically by Start_Practice.cmd.
+echo Natural voice recordings are included. No installation needed.
 call Start_Practice.cmd

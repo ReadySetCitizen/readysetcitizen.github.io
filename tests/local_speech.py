@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p=b.new_page()
     p.on('console',lambda m:print(m.text[:240]))
     p.goto(origin+('/?engine=moonshine' if moon else ''))
-    p.route('**/audio/jenny/*.mp3',lambda r:r.fulfill(path='audio/jenny/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
+    p.route('**/audio/heart/*.mp3',lambda r:r.fulfill(path='audio/heart/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
     p.evaluate("""async()=>{
       const Native=window.Worker;
       const boots=[];
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         engine.dispose();
       }finally{window.Worker=Native}
     }""")
-    pcm=open('audio/jenny/preview.mp3','rb').read()
+    pcm=open('audio/heart/preview.mp3','rb').read()
     import base64
     p.evaluate("""async clip=>{
       const w=new Worker('local-speech/worker.js'+location.search,{type:'module'});
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
       console.log('Synthetic',JSON.stringify(result));
       if(!result.text.toLowerCase().includes('supreme law'))throw Error('Empty synthetic transcript');
       for(const name of ['a14','a127']){
-        const data=await (await fetch('/audio/jenny/'+name+'.mp3')).arrayBuffer();
+        const data=await (await fetch('/audio/heart/'+name+'.mp3')).arrayBuffer();
         const samples=(await context.decodeAudioData(data)).getChannelData(0);
         if(name==='a127'){
           const scale=.008/Math.max(...samples.map(Math.abs));
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       window.fixture=new AudioContext({sampleRate:48000});
       window.prepare=async id=>{
-        const res=await fetch('/audio/jenny/'+id+'.mp3');
+        const res=await fetch('/audio/heart/'+id+'.mp3');
         window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
       };
       navigator.mediaDevices.getUserMedia=async opts=>{
@@ -177,7 +177,7 @@ with sync_playwright() as pw:
         p.evaluate("""()=>{
           window.fixture=new AudioContext({sampleRate:48000});
           window.prepare=async id=>{
-            const res=await fetch('/audio/jenny/'+id+'.mp3');
+            const res=await fetch('/audio/heart/'+id+'.mp3');
             window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
           };
           navigator.mediaDevices.getUserMedia=async opts=>{

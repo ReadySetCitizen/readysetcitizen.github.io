@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import launch
 
 URL = os.environ.get('TEST_URL', 'http://localhost:3000/')
-RETIRED = ['interview/bank.json', 'interview/view.mjs', 'interview/coaching.mjs',
+RETIRED = ['audio/jenny/preview.mp3', 'audio/guy/c1.mp3', 'audio/aria/w1.mp3', 'interview/bank.json', 'interview/view.mjs', 'interview/coaching.mjs',
            'interview/jenny/greeting-01.mp3', 'guides/interview.html']
 def absent(base):
     for path in RETIRED:

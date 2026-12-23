@@ -40,9 +40,9 @@ async def main():
                 async def audio(route):
                     if delay:
                         await asyncio.sleep(delay / 1000)
-                    await route.fulfill(body=(ROOT / 'audio/jenny/w2.mp3').read_bytes(), content_type='audio/mpeg')
+                    await route.fulfill(body=(ROOT / 'audio/heart/w2.mp3').read_bytes(), content_type='audio/mpeg')
 
-                await page.route('**/audio/jenny/w2.mp3*', audio)
+                await page.route('**/audio/heart/w2.mp3*', audio)
                 await page.goto(os.environ.get('TEST_URL', 'http://localhost:3000/') + '#practicePanel')
                 await page.click('#welcomeContinue')
                 await page.evaluate("""()=>{
