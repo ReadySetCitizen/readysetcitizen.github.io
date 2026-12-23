@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Integrated candidate
+
+Review [combined verification and outstanding device checks](docs/release-candidate.md) before release. Keep research branches separate.
+
 ## Phase B - release checks
 
 [Local results and remaining hardware checks](docs/phase-b.md). Recheck the integrated release before publishing.

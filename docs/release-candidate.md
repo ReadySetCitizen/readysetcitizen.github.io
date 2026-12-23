@@ -1,0 +1,16 @@
+# Integrated release review
+
+Review the candidate against main at 99b4d54. It contains Phase A (76e9cac, #58, including #55) followed by Phase B (ce77078, #59). Use the integrated PR as the single review target. The fallback and GPU experiments in #56 and #57 are excluded. No model switch, new provider, storage migration or deployment is required for review.
+
+## Checks and evidence
+
+- [Phase A](phase-a.md) documents the booklet editions, grading controls, contrast measurements, and reserved validation results. Speech review remains ungraded until confirmation. Keep microphone retry and typing available. Do not interpret digit accuracy as interview accuracy.
+- [Phase B](phase-b.md) documents Windows findings. In a fresh Git checkout with core.autocrlf=true, README.md had CRLF endings while data/districts120.json retained SHA-256 `1096cfac6dc227ae14ceb2be0424aef715716ed02ee882c4ad4d30630a6a2dd7`. All seven converter tests passed. Keep the -text rule on this artifact. The [district rollover](zip-lookup.md) is independent of officeholder refresh.
+- The production build generated both 33,585-area maps. Both unchanged speech preparation scripts completed. All files referenced by the two speech manifests passed size and SHA-256 verification. The live deployment served all 31 sampled paths, including both sets of weights. Candidate HTML, generated speech trial, revised Q94 audio and refreshed directory snapshots can differ before deployment. The successor map was checked locally.
+- The existing Chromium flow ran against Microsoft Edge 159.0.4402.72 on Linux by substituting its executable path. The package was checked against the Microsoft repository digest. The test required advancing playback, both exam banks, writing, notebook, backup, keyboard and responsive themes. No relaxed audio assertions. Use the integrated PR's Firefox and WebKit jobs for Linux engine results. These checks cannot reproduce Windows driver or macOS and iOS playback behavior.
+- The 17 Python unit tests and both Node suites passed, including request boundaries, quota enforcement, rollback and migration. The optional benchmark can import on Windows without the Unix resource module. No new production dependencies. Only regenerating the reviewed geographic data requires the offline geographic tooling.
+- PR workflows request read-only repository contents. The Pages workflow separately requests contents and Actions read access, Pages write and OIDC token write. The last three observed main publication runs succeeded. The integration could not read repository-level permission settings (HTTP 403). Account policies and private Cloudflare settings remain outside this review. No publication workflow was dispatched.
+
+## Remaining checks before release
+
+The USCIS federal feed returned 403 during the build. Verify current officeholders against official sources and check the new House roster after seating. Confirm the original Windows Edge and Firefox launch environment, WebKit audio on affected hardware, and actual microphone permissions, denial, stop and retry in Opera GX and iPhone Safari. Keep production checks separate from candidate CI. After an authorized release, verify the deployed revision, updated audio, district assets and directories.

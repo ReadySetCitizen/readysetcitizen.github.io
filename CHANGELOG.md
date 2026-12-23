@@ -1,5 +1,9 @@
 # Changes
 
+## Integrated candidate — review only
+
+- Combined the Phase A release fixes and Phase B portability changes. See the [release review](docs/release-candidate.md).
+
 ## Phase B portability
 
 - Preserve the verified district file on Windows and allow benchmark tests without Unix memory reporting.
