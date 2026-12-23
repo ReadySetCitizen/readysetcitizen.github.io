@@ -108,3 +108,11 @@ For automatic single-digit questions, browser speech uses one utterance and keep
 ### Early transcription and optional drafts
 
 After about 320 ms of quiet, automatic mode starts processing a snapshot. Speaking again invalidates it. The selected quiet pause still controls checking. When a compatible desktop browser offers speech recognition from a microphone track, you may enable live drafts under Microphone settings. This sends microphone input to the browser recognizer, which may process it online. This checkbox starts off on every load. Local-only mode never starts the browser recognizer. The browser draft can appear before the local result. Browser-only fallback text and conflicting final transcripts require review. Cancel and navigation stop both inputs.
+
+## Civics answer evaluation
+
+Practice normalizes a comparison copy of the transcript. The original stays editable. A fresh, final, confident match can earn automatic credit. A conflicting value or name can be classified as incorrect, but speech errors still get a chance to review before any miss is saved. Uncertain results include unclear quantities, alternative guesses and similar names. The similarity check compares spelling and a consonant key only after ordinary grading fails. Confirmation checks the visible words with the normal grader. Editing and retrying save no grade.
+
+Run `python tests/grading_coverage.py` for all 228 questions (739 accepted variants, 785 negative controls). Run `python tests/civics_evaluation.py` for targeted text, classification and narrow-screen confirmation checks. To compare an older page, set GRADER_SOURCE to its HTML path. This reports differences without requiring the older version to pass new assertions. Timing is mean in-page evaluation time over 20 passes, excluding recognition and interaction.
+
+The targeted suite deliberately includes previous failures. Against 99b4d54, valid matches moved from 36/45 to 45/45 and incorrect matches from 24/74 to 0/74. A typed submission would reject 9/45 valid cases before and 0/45 after. For fresh confident speech these would instead go to review. Total review on these mixed controls moves from 59/119 to 74/119 because more incorrect answers are intercepted. These are regression cases, not an estimate of learner accuracy.

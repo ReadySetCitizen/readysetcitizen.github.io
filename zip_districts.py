@@ -50,6 +50,10 @@ def build_index(stream, congress):
 
 SOURCE_119 = 'https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_zcta520_natl.txt'
 VALID_UNTIL = '2027-01-03T17:00:00Z'
+START_120 = datetime(2027, 1, 3, 17, tzinfo=timezone.utc)
+END_120 = datetime(2029, 1, 3, 17, tzinfo=timezone.utc)
+MAP_120 = Path(__file__).with_name('data') / 'districts120.json'
+SHA_120 = '1096cfac6dc227ae14ceb2be0424aef715716ed02ee882c4ad4d30630a6a2dd7'
 MAX_BYTES = 40_000_000
 
 def validate_national(result):
@@ -65,21 +69,34 @@ def prepare_site(output, cache=Path('.zip-cache/119.txt'), *, now=None):
     now = now or datetime.now(timezone.utc)
     output = Path(output)
     output.unlink(missing_ok=True)
-    if now >= datetime.fromisoformat(VALID_UNTIL.replace('Z', '+00:00')):
-        raise ValueError('119th Congress expired; review 120th district boundaries before enabling ZIP lookup')
-    if cache.exists():
-        raw = cache.read_bytes()
+    if now < datetime(2025, 1, 3, 17, tzinfo=timezone.utc) or now >= END_120:
+        raise ValueError('No verified map for this term')
+    if now >= START_120:
+        raw = MAP_120.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != SHA_120:
+            raise ValueError('Unverified 120th map')
+        result = json.loads(raw)
+        if result['congress'] != 120:
+            raise ValueError('Wrong Congress')
+        validate_national(result)
+        result.update(source='2026 Census TIGER/Line CD120 and ZCTA520',
+                      kind='Area overlaps, not address confirmation',
+                      sourceUrl='https://www2.census.gov/geo/tiger/TIGER2026/',
+                      sourceSha256=SHA_120, validUntil='2029-01-03T17:00:00Z')
     else:
-        with urlopen(Request(SOURCE_119, headers={'User-Agent': 'ReadySetCitizen/1.0'}), timeout=35) as response:
-            raw = response.read(MAX_BYTES + 1)
-    if not raw or len(raw) > MAX_BYTES:
-        raise ValueError('Unexpected Census file size')
-    result = build_index(io.StringIO(raw.decode('utf-8-sig')), 119)
-    validate_national(result)
-    result.update(sourceUrl=SOURCE_119, sourceSha256=hashlib.sha256(raw).hexdigest(),
-                  validUntil=VALID_UNTIL)
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_bytes(raw)
+        if cache.exists():
+            raw = cache.read_bytes()
+        else:
+            with urlopen(Request(SOURCE_119, headers={'User-Agent': 'ReadySetCitizen/1.0'}), timeout=35) as response:
+                raw = response.read(MAX_BYTES + 1)
+        if not raw or len(raw) > MAX_BYTES:
+            raise ValueError('Unexpected Census file size')
+        result = build_index(io.StringIO(raw.decode('utf-8-sig')), 119)
+        validate_national(result)
+        result.update(sourceUrl=SOURCE_119, sourceSha256=hashlib.sha256(raw).hexdigest(),
+                      validUntil=VALID_UNTIL)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(raw)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f'ZIP index: {len(result["matches"])} areas, {output.stat().st_size} bytes, source SHA-256 {result["sourceSha256"]}')

@@ -1,6 +1,7 @@
 """Audit every civics question, listed answers, distinct counts and semantic edge cases.
 Synthetic fixed profile: no real learner data, network, or current-officeholder claims.
 """
+import itertools
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -49,6 +50,28 @@ REPORTS = [
  ('547 rights', ['c85','c213']),
 ]
 CASES += [[qid,text,False] for text,ids in REPORTS for qid in ids]
+# Independent booklet fixtures. Each inner list represents ONE concept.
+cases=[]
+variants = json.loads(Path('tests/uscis-variants.json').read_text(encoding='utf8'))
+assert len(variants) == 210  # The other 18 use location or current-official fixtures.
+for key,groups in variants.items():
+    need={'c9':2,'c36':2,'c51':2,'c55':2,'c64':3,'c100':2,'c110':2,'c148':2,'c165':3,'c167':2,'c169':2,'c181':5,'c226':3}.get(key,1)
+    for combo in itertools.combinations(groups,need):
+        for parts in itertools.product(*combo):
+            cases.append([key,', '.join(parts),True])
+for branches in itertools.product(('Legislative','Congress'),('Executive','President'),('Judicial','Courts')):
+    cases.append(['c116',', '.join(branches),True])
+CASES.extend(cases)
+for key in ('c75','c194'):
+    for text in ('He preserved the Union','He saved the Union'):
+        CASES.append([key,text,True])
+    for text in ('He did not preserve the Union','He preserved the Confederacy',
+                 'He never saved the Union','He failed to preserve the Union',
+                 'He preserved the Union or destroyed it','He preserved the Union and lost it'):
+        CASES.append([key,text,False])
+CASES += [['c167','Help the nation and serve the nation',False],
+          ['c169','Support an issue and oppose a policy',False],
+          ['c194','He did not sign the Emancipation Proclamation',False]]
 source=Path('index.html').read_text(encoding='utf-8').replace('<head>', '<head><meta name="static-site">')
 with sync_playwright() as pw:
     b=pw.chromium.launch()

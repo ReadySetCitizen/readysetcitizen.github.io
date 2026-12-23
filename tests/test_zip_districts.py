@@ -1,6 +1,8 @@
 import io
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from unittest.mock import patch
+from zip_districts import START_120, END_120
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zip_districts import build_index, prepare_site, validate_national
@@ -28,12 +30,30 @@ class IndexTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_national(build_index(self.fixture(), 119))
 
+    def test_transition(self):
+        with TemporaryDirectory() as folder:
+            target = Path(folder) / 'index.json'
+            cache = Path(folder) / '119.txt'
+            cache.write_text(self.fixture().getvalue())
+            with patch('zip_districts.validate_national'):
+                self.assertEqual(prepare_site(target, cache, now=START_120-timedelta(seconds=1))['congress'],119)
+            result = prepare_site(target, cache, now=START_120)
+            self.assertEqual(result['congress'], 120)
+            self.assertEqual(result['matches']['92508'], ['CA-39','CA-40'])
+            self.assertEqual(result['matches']['33125'], ['FL-24','FL-27'])
+            self.assertEqual(result['matches']['99501'], ['AK-0'])
+            self.assertEqual(result['matches']['01001'], ['MA-1'])
+            self.assertEqual(len(result['archives']), 51)
+            with patch('zip_districts.MAP_120', cache), self.assertRaises(ValueError):
+                prepare_site(target, cache, now=START_120)
+            self.assertFalse(target.exists())
+
     def test_expired_removes_previous_index(self):
         with TemporaryDirectory() as folder:
             target = Path(folder) / 'zip-districts.json'
             target.write_text('{}')
             with self.assertRaises(ValueError):
-                prepare_site(target, now=datetime(2027, 1, 3, 17, tzinfo=timezone.utc))
+                prepare_site(target, now=END_120)
             self.assertFalse(target.exists())
 
     def test_empty(self):

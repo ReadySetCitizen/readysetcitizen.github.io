@@ -16,6 +16,8 @@ with sync_playwright() as pw:
         url = route.request.url
         if url == 'https://study.test/':
             route.fulfill(body=html, content_type='text/html')
+        elif url.endswith('/zip-districts-120.json'):
+            route.fulfill(json=successor)
         elif url.endswith('/zip-districts.json'):
             route.fulfill(json=fixture)
         elif '/officials/' in url:
@@ -83,6 +85,21 @@ with sync_playwright() as pw:
     page.click('#saveSetup')
     assert page.evaluate('setupReady()')
     page.wait_for_function('!refreshBusy')
+    # Keep this tab open through the change of Congress.
+    successor = dict(fixture)
+    page.clock.set_fixed_time(datetime(2027,1,3,16,59,59,tzinfo=timezone.utc))
+    lookup = "async()=>{try{return await zipCandidates('01001')}catch{return null}}"
+    assert len(page.evaluate(lookup)) == 2
+    page.clock.set_fixed_time(datetime(2027,1,3,17,tzinfo=timezone.utc))
+    assert page.evaluate(lookup) is None  # Wrong vintage
+    successor = {'congress':120,'validUntil':'2029-01-03T17:00:00Z','matches':{'01001':['MA-1']}}
+    assert page.evaluate(lookup) == [{'state':'MA','district':'1'}]
+    page.clock.set_fixed_time(datetime(2029,1,3,17,tzinfo=timezone.utc))
+    assert page.evaluate(lookup) is None
+    page.click('nav [data-nav=settingsPanel]')
+    page.click('#lookupZip')
+    page.wait_for_function("document.getElementById('zipStatus').textContent.includes('manually')")
+    assert page.is_visible('#stateField')
     assert not errors, errors
     browser.close()
 print('ZIP lookup fixtures passed')

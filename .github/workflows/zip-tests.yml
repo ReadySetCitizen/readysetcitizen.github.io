@@ -3,7 +3,7 @@ on:
   push:
     branches: [chatgpt/zip-lookup-integration, chatgpt/required-onboarding, chatgpt/onboarding-polish, chatgpt/speech-review, chatgpt/grading-coverage, chatgpt/interview-content-review, chatgpt/search-guides, chatgpt/interview-coaching-polish]
   pull_request:
-    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/audio*.py', 'tests/playback.py', 'tests/grading*.py', 'tests/*audit*.py', 'tests/test_launcher_security.py', 'tests/content_links.py', 'tests/cross_browser.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
+    paths: ['index.html', 'build.py', 'zip_districts.py', 'tests/*zip*', 'tests/onboarding.py', 'tests/speech*.py', 'tests/audio*.py', 'tests/playback.py', 'tests/grading*.py', 'tests/civics_evaluation.py', 'tests/phase_a.py', 'tests/uscis-variants.json', 'data/districts120.json', 'tools/census120.py', 'tests/*audit*.py', 'tests/test_launcher_security.py', 'tests/content_links.py', 'tests/cross_browser.py', 'tests/removed_feature.py', 'launch.py', 'guides/**', 'favicon*', 'sitemap.xml', 'robots.txt', 'tests/search_pages.py', '.github/workflows/zip-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,8 @@ jobs:
       - run: python tests/onboarding.py
       - run: python tests/speech_review.py
       - run: python tests/grading_coverage.py
+      - run: python tests/civics_evaluation.py
+      - run: python tests/phase_a.py
   regression:
     # Pin browser jobs to avoid unplanned runner OS migrations and APT breakage.
     runs-on: ubuntu-24.04

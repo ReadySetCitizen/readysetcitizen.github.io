@@ -1,5 +1,22 @@
 # Changes
 
+## Integrated candidate — review only
+
+- Combined the Phase A release fixes and Phase B portability changes. See the [release review](docs/release-candidate.md).
+
+## Phase B portability
+
+- Preserve the verified district file on Windows and allow benchmark tests without Unix memory reporting.
+
+## Phase A — review pending
+
+- Prepared the Census district transition, corrected Lincoln grading and narration in all three voices, expanded civics answer tests and fixed notebook contrast.
+
+## Civics answer review
+
+- Both exams recognize more spoken dates, harmless fillers and equivalent civics answers. Conflicting names, numbers and denials have additional checks.
+- Review a transcript, edit it or try again before saving a grade. Name similarity alone never earns credit.
+
 ## Moonshine retry
 
 - Practice retries empty or discarded Moonshine results once. Longer clips use the original filtered speech without extra gain or padding. Recovered text requires review.
