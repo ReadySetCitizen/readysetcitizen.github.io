@@ -1,4 +1,5 @@
 """Build the static edition with one download per public directory."""
+from datetime import datetime, timezone
 import hashlib
 import json
 import shutil
@@ -6,7 +7,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import civics_live as live
 from tools.speech_page import render as speech_page
-from zip_districts import prepare_site
+from zip_districts import START_120, END_120, prepare_site
 
 site = Path('_site')
 (site / 'officials').mkdir(parents=True, exist_ok=True)
@@ -31,6 +32,15 @@ html = html.replace(script, f'src="{feedback_name}"')
 (site / 'index.html').write_text(html.replace('<head>', '<head><meta name="static-site">'), encoding='utf8')
 
 (site / 'speech-check.html').write_text(speech_page(), encoding='utf8')
+
+# Publish the reviewed successor in advance for tabs spanning the term change.
+successor = site / 'zip-districts-120.json'
+successor.unlink(missing_ok=True)
+if datetime.now(timezone.utc) < END_120:
+    try:
+        prepare_site(successor, now=START_120)
+    except Exception as error:
+        print('120th district map unavailable:', error)
 
 # ZIP lookup is optional; a Census outage must not prevent other study updates.
 try:
