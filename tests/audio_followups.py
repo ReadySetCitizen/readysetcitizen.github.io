@@ -152,7 +152,7 @@ with sync_playwright() as pw:
     session()
     p.evaluate("()=>{captureInput=async()=>null;startVoiceMeter=()=>{};speak()}")
     p.click('#micStart')
-    assert p.evaluate('!!voiceSession && audioPlayer.paused && !bundledController && !warmController')
+    assert p.evaluate('!!voiceSession && audioPlayer.paused && !bundledController && !activeRequest')
     assert p.is_disabled('#listen') and p.is_hidden('#playerWrap')
     p.click('#micCancel')
     assert not p.evaluate('voiceSession')
