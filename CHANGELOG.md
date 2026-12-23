@@ -1,5 +1,9 @@
 # Changes
 
+## Phase A — review pending
+
+- Prepared the Census district transition, corrected Lincoln grading and narration in all three voices, expanded civics answer tests and fixed notebook contrast.
+
 ## Civics answer review
 
 - Both exams recognize more spoken dates, harmless fillers and equivalent civics answers. Conflicting names, numbers and denials have additional checks.

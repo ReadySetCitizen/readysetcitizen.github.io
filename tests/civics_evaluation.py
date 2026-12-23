@@ -72,6 +72,7 @@ with sync_playwright() as pw:
         assert not result['errors']
         assert p.evaluate("soundsClose('linkin','lincoln')")
         for q, text, expected in [
+            (194,'He preserved the Union','correct'), (194,'Preserved the Union','correct'),
             (23,'Mark Taccano','uncertain'), (23,'Mexicano','uncertain'),
             (43,'Gavin Nissan','uncertain'), (43,'Definition','uncertain'),
             (29,'Katie Vance','uncertain'), (82,'Broadway to','uncertain'),

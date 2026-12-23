@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Phase A — release review
+
+See [audit and validation](docs/phase-a.md). Confirm the new House roster after seating and verify Opera GX on hardware. Keep combined recognition and GPU trials separate.
+
 ## Step 15.4 — Civics answer evaluation
 
 Review the [grading and clarification tests](docs/speech.md#civics-answer-evaluation) before Step 15.5. Keep independent validation recordings reserved for 15.7. The target remains 90–95% correct grading with under 1% false acceptance.
