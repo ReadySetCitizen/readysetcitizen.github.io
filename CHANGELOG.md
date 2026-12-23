@@ -1,5 +1,9 @@
 # Changes
 
+## Phase B portability
+
+- Preserve the verified district file on Windows and allow benchmark tests without Unix memory reporting.
+
 ## Phase A — review pending
 
 - Prepared the Census district transition, corrected Lincoln grading and narration in all three voices, expanded civics answer tests and fixed notebook contrast.
