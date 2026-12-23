@@ -12,7 +12,10 @@ from pathlib import Path
 import platform
 import random
 import re
-import resource
+try:
+    import resource
+except ModuleNotFoundError:  # Windows has no Unix resource module.
+    resource = None
 import struct
 import subprocess
 import time
@@ -161,7 +164,8 @@ def main():
                   model_bytes=sum(p.stat().st_size for p in args.model.rglob('*')
                                   if p.is_file() and '.cache' not in p.parts),
                   model_load_seconds=load_seconds, first_inference_seconds=rows[0]['seconds'],
-                  peak_process_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                  peak_process_rss_kib=(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                                        if resource is not None else None),
                   platform=platform.platform(), python=platform.python_version(),
                   source_commit=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                   prompts_sha256=file_hash(ROOT / 'prompts.json'),

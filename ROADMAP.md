@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Phase B - release checks
+
+[Local results and remaining hardware checks](docs/phase-b.md). Recheck the integrated release before publishing.
+
 ## Phase A — release review
 
 See [audit and validation](docs/phase-a.md). Confirm the new House roster after seating and verify Opera GX on hardware. Keep combined recognition and GPU trials separate.
