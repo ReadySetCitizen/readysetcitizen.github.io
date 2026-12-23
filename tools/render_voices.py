@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import re
 from urllib.request import urlopen
 
 import lameenc
@@ -39,6 +40,9 @@ def render(pack):
         if not key.isalnum():
             raise ValueError(key)
         text = text.replace("World War II", "World War Two").replace("World War I", "World War One")
+        # Printed answers include a second, parenthesized copy of the number.
+        if key in {"a7", "a18", "a19", "a21", "a22", "a26"}:
+            text = re.sub(r" \(\d+\)\.$", ".", text)
         samples, rate = engine.create(text, voice=voice, speed=0.94, lang="en-us")
         if len(samples) < rate / 6 or not np.isfinite(samples).all() or abs(samples).max() < 0.01:
             raise ValueError(key)

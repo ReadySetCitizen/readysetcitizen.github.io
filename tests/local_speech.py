@@ -197,21 +197,8 @@ with sync_playwright() as pw:
           };
         }""")
         p.evaluate("""async()=>{
-          // The bundled "four (4)" narration says the number twice. Cut at
-          // the quietest 40 ms gap in the middle of the voiced span.
-          await prepare('a26');
-          const pcm=clip.getChannelData(0),step=Math.round(clip.sampleRate*.01);
-          const start=pcm.findIndex(v=>Math.abs(v)>.025);
-          const end=pcm.findLastIndex(v=>Math.abs(v)>.025);
-          let cut=0,best=Infinity;
-          for(let i=start+Math.floor((end-start)*.32);i<start+(end-start)*.68;i+=step){
-            let energy=0;
-            for(let j=i-2*step;j<i+2*step;j++)energy+=pcm[j]**2;
-            if(energy<best){best=energy;cut=i}
-          }
-          // Retain the quiet initial fricative, which precedes the loud vowel.
-          window.fourClip=fixture.createBuffer(1,cut,clip.sampleRate);
-          fourClip.copyToChannel(pcm.subarray(0,cut),0);
+          // Kokoro reads each numeric answer once. Use the complete clip.
+          await prepare('a26');window.fourClip=clip;
           await prepare('a39');window.nineClip=clip;
           await prepare('a107');window.correctClip=clip;
           await prepare('a127');window.wrongClip=clip;
