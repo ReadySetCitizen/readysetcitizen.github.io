@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Step 15.6 — Device performance
+
+[Device benchmark](docs/device-bench.md) covers local CPU timing and fallback testing. Physical GPU and low-memory phone measurements remain open. Keep 15.7 recordings reserved.
+
 ## Step 15.5 — Combined recognition
 
 [Paired replay](docs/combined-replay.md) compares additional local recognizers. Measure cold load, memory and response time on physical devices in Step 15.6 before enabling any fallback. Keep the independent validation set reserved.

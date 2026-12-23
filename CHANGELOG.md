@@ -1,5 +1,9 @@
 # Changes
 
+## Speech device testing
+
+- Added a separate browser test for paired local model loading, cached startup and WebGPU availability. Practice remains unchanged.
+
 ## Combined speech research
 
 - Added offline comparisons of second recognizers for unanswered civics speech. Practice and its downloads are unchanged.
