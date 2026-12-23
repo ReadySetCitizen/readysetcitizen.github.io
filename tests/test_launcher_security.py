@@ -20,8 +20,6 @@ class LauncherBoundaries(unittest.TestCase):
         cls.server = launch.ThreadingHTTPServer(('127.0.0.1', 0), QuietHandler)
         launch.PORT = cls.server.server_address[1]
         launch.URL = f'http://127.0.0.1:{launch.PORT}/'
-        # A truthy stub exercises validation, without installing or contacting TTS.
-        launch.edge_tts = object()
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
@@ -58,14 +56,14 @@ class LauncherBoundaries(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path)[0], 404)
 
-    def test_neural_arguments_rejected_before_synthesis(self):
-        for query in ['id=unknown&voice=en-US-JennyNeural&rate=0',
+    def test_retired_synthesis_is_unavailable(self):
+        for query in ['id=w1&voice=en-US-JennyNeural&rate=0', 'id=unknown&voice=en-US-JennyNeural&rate=0',
                       'id=w1&voice=unknown&rate=0',
                       'id=w1&voice=en-US-JennyNeural&rate=999',
                       'id=w1&id=w2&voice=en-US-JennyNeural&rate=0']:
             with self.subTest(query=query):
-                self.assertEqual(self.request('/api/speech?' + query)[0], 400)
-        self.assertEqual(self.request('/api/library/speech?text=arbitrary&voice=en-US-JennyNeural&rate=0')[0], 400)
+                self.assertEqual(self.request('/api/speech?' + query)[0], 410)
+        self.assertEqual(self.request('/api/library/speech?text=arbitrary&voice=en-US-JennyNeural&rate=0')[0], 410)
         self.assertEqual(self.request('/api/speech', method='POST')[0], 501)
 
 

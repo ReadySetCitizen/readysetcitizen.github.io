@@ -52,9 +52,9 @@ Feedback currently copies a local draft. It does not send reports. See [private 
 
 ## Playback voices
 
-[Practice with Jenny](https://readysetcitizen.github.io/?voice=jenny#practicePanel) or choose **Practice → Voice settings → Natural voices**. Automatic (recommended) uses Microsoft Jenny. Select Jenny, Guy or Aria and press **Test voice**. The direct link temporarily chooses Jenny without overwriting a previously saved narrator. Selecting a voice in the menu saves it.
+[Practice with Heart](https://readysetcitizen.github.io/?voice=heart#practicePanel) or pick Heart, Michael or Bella in Voice settings. Existing voice preferences and practice links map to these recordings automatically.
 
-The web edition serves static MP3s generated from the 509 public prompts using the same Microsoft US English neural IDs as the original launcher (edge-tts 7.4.2, default pitch and rate). The site loads individual recordings on demand. No microphone or learner data was used to create them. The local Windows launcher can also synthesize live speech. Davis is available only if the browser provides that Microsoft voice. Changing answers without a matching clip use an available browser voice. Browser voices may use network speech services. Original and RMS remain selectable standard recordings. RMS uses CMU Flite via FFmpeg.
+All three packs use the same 509 public prompts, rendered offline with Kokoro. Both web and Windows editions play static MP3s. No synthesis account, voice model download or online synthesis installation is needed for recorded playback. Browser voices remain optional for changing answers and may use network services. See [recording sources and regeneration](docs/narration.md).
 
 Run `python3 tests/recordings.py` to check the neural packs. Run `python3 tests/playback.py` against the static build for recording playback, simulated browser selections and saved voice checks.
 

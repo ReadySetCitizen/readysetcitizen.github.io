@@ -3,7 +3,7 @@ export function localEngine(report,moon=false,cacheOnly=false){
  let worker,pending,device,closed=false;
  async function verifyGPU(){
   report('Testing WebGPU with a sample question…');
-  const response=await fetch(new URL('../audio/jenny/preview.mp3',import.meta.url),{redirect:'error',signal:AbortSignal.timeout(10000)});
+  const response=await fetch(new URL('../audio/heart/preview.mp3',import.meta.url),{redirect:'error',signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('Missing sample');
   const context=new OfflineAudioContext(1,16000,16000);
   const audio=(await context.decodeAudioData(await response.arrayBuffer())).getChannelData(0).slice();

@@ -32,7 +32,7 @@ def snapshot(page, cdp):
                 listeners=metrics['JSEventListeners'], documents=metrics['Documents'],
                 dom_nodes=page.locator('*').count(),
                 prepared_bundled=page.evaluate('readyBundled.size'),
-                prepared_neural=page.evaluate('readyNeural.size'))
+                prepared_neural=0)  # Retained for comparison to prior runs
 
 
 def main():

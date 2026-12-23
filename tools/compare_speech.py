@@ -138,7 +138,7 @@ def main():
     cases=sample()
     n=len(cases)
     prompts=json.loads(Path('prompts.json').read_text())
-    for voice in ['jenny','guy']:
+    for voice in ['heart','michael']:
         for key in CIVICS:
             cases.append(('study',{'transcription':prompts[key],'audio':{'bytes':Path(f'audio/{voice}/{key}.mp3').read_bytes()}}))
     refs=[words(case['transcription']) for _,case in cases]
