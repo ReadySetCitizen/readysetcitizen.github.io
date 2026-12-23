@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local speech device test</title>
+<style>body{max-width:48rem;margin:2rem auto;padding:1rem;font:1rem/1.5 system-ui}pre{white-space:pre-wrap}button{font:inherit;padding:.6rem}</style>
+<h1>Local speech device test</h1>
+<p>Loads about 155 MB of local model files into browser storage. Uses bundled speech only. No microphone or upload. Use a fresh browser profile for cold measurements.</p>
+<label><input id="gpu" type="checkbox" checked> Request WebGPU with CPU fallback</label>
+<button id="run">Run test</button>
+<pre id="result" role="status"></pre>
+<script>
+async function adapterInfo() {
+  try {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) return {available:false};
+    const info = adapter.info;
+    return {available:true, fallback:info?.isFallbackAdapter ?? adapter.isFallbackAdapter ?? null,
+            vendor:info?.vendor, architecture:info?.architecture};
+  } catch { return {available:false, error:true}; }
+}
+function ask(worker, message) {
+  return new Promise((resolve,reject)=>{
+    const timer = setTimeout(()=>reject(Error('Worker timeout')),120000);
+    worker.onerror = event=>{clearTimeout(timer); reject(Error(event.message))};
+    worker.onmessage = ({data})=>{
+      if (data.progress !== undefined) return;
+      clearTimeout(timer);
+      if (data.error) reject(Error(data.error));
+      else resolve(data);
+    };
+    worker.postMessage(message);
+  });
+}
+async function benchmark(gpu) {
+  const report = {gpu, adapter:await adapterInfo(), runs:[]};
+  const show = ()=>document.querySelector('#result').textContent=JSON.stringify(report,null,2);
+  const context = new OfflineAudioContext(1,1,16000);
+  const clips = [];
+  for (const name of ['a1','a21','a70']) {
+    const bytes = await (await fetch(name+'.mp3')).arrayBuffer();
+    clips.push((await context.decodeAudioData(bytes)).getChannelData(0));
+  }
+  for (const cacheOnly of [false,true]) {
+    const workers = [];
+    try {
+      for (const engine of ['moonshine','whisper']) {
+        const row = {engine,cacheOnly,samples:[]};
+        report.runs.push(row);
+        show();
+        const start = performance.now();
+        function spawn() {
+          const worker = new Worker('local-speech/worker.js?engine='+engine,{type:'module'});
+          workers.push(worker);
+          return worker;
+        }
+        let worker = spawn();
+        row.requestGPU = gpu && report.adapter.available;
+        try {
+          row.ready = (await ask(worker,{init:true,gpu:row.requestGPU,cacheOnly})).ready;
+        } catch (error) {
+          if (!row.requestGPU) throw error;
+          worker.terminate();
+          row.restartedOnCPU = true;
+          worker = spawn();
+          row.ready = (await ask(worker,{init:true,gpu:false,cacheOnly})).ready;
+        }
+        row.loadMs = Math.round(performance.now()-start);
+        show();
+        // Keep Moonshine resident while loading and timing the fallback.
+        for (const audio of [clips[0], ...clips, ...clips]) {
+          const t = performance.now();
+          const reply = await ask(worker,{audio});
+          row.samples.push({ms:Math.round(performance.now()-t), device:reply.device,
+                            empty:!reply.text, review:!!reply.reviewOnly});
+          show();
+        }
+      }
+    } finally { for (const worker of workers) worker.terminate(); }
+  }
+  return report;
+}
+document.querySelector('#run').onclick=async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;
+  try { await benchmark(document.querySelector('#gpu').checked); }
+  catch (e) { document.querySelector('#result').textContent+='\nFailed: '+e.message; }
+  finally { button.disabled=false; }
+};
+</script></html>
