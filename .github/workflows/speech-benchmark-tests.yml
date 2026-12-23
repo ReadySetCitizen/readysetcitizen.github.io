@@ -1,10 +1,10 @@
 name: Speech benchmark metrics
 on:
   pull_request:
-    paths: ['tools/speech_benchmark.py', 'tools/speech-benchmark-requirements.txt', 'tests/test_speech_benchmark.py', 'docs/speech-benchmark-results.json', '.github/workflows/speech-benchmark-tests.yml']
+    paths: ['tools/combined_replay.py', 'tests/test_combined_replay.py', 'docs/combined-replay.json', 'tools/speech_benchmark.py', 'tools/speech-benchmark-requirements.txt', 'tests/test_speech_benchmark.py', 'docs/speech-benchmark-results.json', '.github/workflows/speech-benchmark-tests.yml']
   push:
     branches: [main]
-    paths: ['tools/speech_benchmark.py', 'tools/speech-benchmark-requirements.txt', 'tests/test_speech_benchmark.py', 'docs/speech-benchmark-results.json', '.github/workflows/speech-benchmark-tests.yml']
+    paths: ['tools/combined_replay.py', 'tests/test_combined_replay.py', 'docs/combined-replay.json', 'tools/speech_benchmark.py', 'tools/speech-benchmark-requirements.txt', 'tests/test_speech_benchmark.py', 'docs/speech-benchmark-results.json', '.github/workflows/speech-benchmark-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_speech_benchmark.py
+      - run: python -m unittest discover -s tests -p test_combined_replay.py

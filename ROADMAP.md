@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Step 15.5 — Combined recognition
+
+[Paired replay](docs/combined-replay.md) compares additional local recognizers. Measure cold load, memory and response time on physical devices in Step 15.6 before enabling any fallback. Keep the independent validation set reserved.
+
 ## Step 15.4 — Civics answer evaluation
 
 Review the [grading and clarification tests](docs/speech.md#civics-answer-evaluation) before Step 15.5. Keep independent validation recordings reserved for 15.7. The target remains 90–95% correct grading with under 1% false acceptance.

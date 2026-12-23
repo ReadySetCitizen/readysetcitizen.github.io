@@ -26,6 +26,8 @@ With the static server running on port 3000 and Python Playwright and Chromium i
 
 Run `python tests/grading_coverage.py` and `python tests/civics_evaluation.py` with Playwright Chromium to check both civics banks and the speech confirmation flow offline. See [grading tests](docs/speech.md#civics-answer-evaluation).
 
+For the offline [second recognizer comparison](docs/combined-replay.md), run `python tools/combined_replay.py`. No model download is required.
+
 ## Permanent branding
 
 Use ReadySetCitizen with the exact inline SVG in the header and welcome dialog. Keep the 300 × 65 viewBox, Inter 750 at 29 with −1.1 tracking, navy #18365D, red #C33D48, white #FFFFFF and soft gray #F4F6FA. Keep status colors independent. Keep the logo and header transparent. In dark mode use #D7E6FF for Ready and Citizen, #FF6B6B for Set and the star, and #8FB4FF for the lines. Use #0F172A for the page, #1E293B for cards and #334155 for borders. Preserve existing browser storage keys on every release.
