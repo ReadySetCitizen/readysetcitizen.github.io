@@ -1,0 +1,16 @@
+name: Public site health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 1,7,13,19 * * *'
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/check_public.py
