@@ -37,7 +37,7 @@
       <form>
         <h2 id="feedbackTitle">Report a bug</h2>
         <label>What went wrong?<textarea name="message" rows="4" required minlength="3" maxlength="2000" placeholder="For example, the microphone stops recording…"></textarea></label>
-        <p id="feedbackNotice"></p>
+        <p id="feedbackNotice"></p><p>For privacy or accessibility requests, describe the issue here. <a href="guides/privacy.html#contact" target="_blank" rel="noopener">Report privacy</a></p>
         <div id="bugVerification"></div>
         <p role="status"></p>
         <footer><button type="button">Cancel</button><button class="primary" type="submit">${enabled?'Send report':'Copy report'}</button></footer>
@@ -134,8 +134,11 @@
     try{
       const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,section,token}),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
       if(result.status===429){showStatus('Too many or repeated reports. Your report is still here. Wait at least 2 minutes before trying again.','error');return;}
-      if(!result.ok||(await result.json()).ok!==true)throw Error();
-      form.reset();showStatus('✓ Report sent successfully. Thank you!','success');
+      if(!result.ok)throw Error();
+      const receipt=await result.json();
+      if(receipt.ok!==true)throw Error();
+      const reference=/^[0-9a-f-]{36}$/i.test(receipt.id||'')?' Keep this report ID for deletion requests: '+receipt.id:'';
+      form.reset();showStatus('✓ Report sent successfully. Thank you!'+reference,'success');
     }catch{showStatus('We could not confirm delivery. Your report is still here. Try again.','error');}
     finally{
       clearTimeout(timer);token='';

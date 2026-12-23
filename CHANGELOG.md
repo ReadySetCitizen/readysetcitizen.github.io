@@ -1,5 +1,9 @@
 # Changes
 
+## Phase A: privacy and automation
+
+Add privacy, terms, accessibility and report receipts. Add public health checks, security scanning, dependency inventory and pinned Actions.
+
 ## Integrated candidate — review only
 
 - Combined the Phase A release fixes and Phase B portability changes. See the [release review](docs/release-candidate.md).

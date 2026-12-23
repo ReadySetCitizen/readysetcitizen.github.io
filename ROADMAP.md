@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Phase A: privacy and automation
+
+Privacy and automation: see [operations](docs/privacy-operations.md). Confirm private retention settings, rights for voice distribution and the seated House roster.
+
 ## Integrated candidate
 
 Review [combined verification and outstanding device checks](docs/release-candidate.md) before release. Keep research branches separate.
