@@ -1,5 +1,9 @@
 # Changes
 
+## Combined speech research
+
+- Added offline comparisons of second recognizers for unanswered civics speech. Practice and its downloads are unchanged.
+
 ## Civics answer review
 
 - Both exams recognize more spoken dates, harmless fillers and equivalent civics answers. Conflicting names, numbers and denials have additional checks.
