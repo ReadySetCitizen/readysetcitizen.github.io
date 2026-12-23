@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Step 15.4 — Civics answer evaluation
+
+Review the [grading and clarification tests](docs/speech.md#civics-answer-evaluation) before Step 15.5. Keep independent validation recordings reserved for 15.7. The target remains 90–95% correct grading with under 1% false acceptance.
+
 [Moonshine retry results](docs/whisper-trial.md#moonshine-retry) remain below the 90% exact-sentence target. Verify live capture and review latency on physical devices before drawing conclusions about spoken civics accuracy.
 
 The [independent Moonshine check](docs/whisper-trial.md#independent-moonshine-check) uses a separate scripted English sample. Keep short civics answers, near misses, names and device testing open.

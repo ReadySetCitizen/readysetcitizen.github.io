@@ -1,5 +1,10 @@
 # Changes
 
+## Civics answer review
+
+- Both exams recognize more spoken dates, harmless fillers and equivalent civics answers. Conflicting names, numbers and denials have additional checks.
+- Review a transcript, edit it or try again before saving a grade. Name similarity alone never earns credit.
+
 ## Moonshine retry
 
 - Practice retries empty or discarded Moonshine results once. Longer clips use the original filtered speech without extra gain or padding. Recovered text requires review.
