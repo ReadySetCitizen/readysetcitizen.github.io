@@ -26,7 +26,7 @@ For a privacy request, match the exact random report ID in the private inbox. Ne
 
 ## Monitoring and inventory
 
-Check failed Actions and warnings in GitHub. The public health workflow runs four times daily, independent of release availability. Enable repository notifications for failed runs. Confirm the 120th roster after seating. Deployment can still succeed when optional feeds fail. Keep manual district selection and typed practice available. The inventory workflow exports GitHub's SPDX dependency graph on trusted runs and includes separate model and benchmark manifests. This does not enumerate every bundled component. Verify dependency graph and code scanning settings on GitHub. If default CodeQL setup is active, reconcile it with the advanced workflow before enabling both.
+Check failed Actions and warnings in GitHub. The public health workflow runs four times daily, independent of release availability. Enable repository notifications for failed runs. Confirm the 120th roster after seating. Deployment can still succeed when optional feeds fail. Keep manual district selection and typed practice available. The inventory workflow generates a CycloneDX inventory of direct workflow actions, optional speech models, Transformers.js and pinned benchmark packages and includes separate model and benchmark manifests. This does not enumerate every bundled component. Verify code scanning settings on GitHub. If default CodeQL setup is active, reconcile it with the advanced workflow before enabling both.
 
 ## Rights and policy review
 
