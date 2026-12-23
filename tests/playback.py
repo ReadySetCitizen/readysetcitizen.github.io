@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     p.goto(os.environ.get('TEST_URL','http://localhost:3000/')+'#practicePanel')
     p.click('#welcomeContinue')
     p.click('#speechSettings summary')
-    assert p.locator('#speechVoice optgroup[label="Natural voices"] option').all_text_contents()==['Jenny','Guy','Aria']
+    assert p.locator('#speechVoice optgroup[label="Natural voices"] option').all_text_contents()==['Heart','Michael','Bella']
     def choose(name):
         p.click('#speechVoiceTrigger')
         p.get_by_role('option',name=name).click()
@@ -43,18 +43,18 @@ with sync_playwright() as pw:
     assert p.input_value('#speechRate')=='0.85'
     p.click('#speechSettings summary')
     p.click('#previewVoice')
-    playing('promptPlayer','audio/jenny/preview.mp3')
+    playing('promptPlayer','audio/heart/preview.mp3')
     for mode in ['civics','cexam','all','exam','read']:
         p.evaluate("m=>{$('mode').value=m;start()}",mode)
         p.click('#slow')
-        playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
+        playing('promptPlayer','audio/heart/'+p.evaluate('deck[i].id')+'.mp3')
     p.evaluate("()=>{changeVersion(2025);saveSetup();$('mode').value='civics';start()}")
     p.click('#listen')
-    playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
+    playing('promptPlayer','audio/heart/'+p.evaluate('deck[i].id')+'.mp3')
     p.evaluate("()=>{libraryIncludeAnswers.checked=true;startLibrary([items.c101,items.c102])}")
-    playing('libraryAudio','audio/jenny/c101.mp3')
+    playing('libraryAudio','audio/heart/c101.mp3')
     p.evaluate('libraryAudio.currentTime=libraryAudio.duration-0.05')
-    playing('libraryAudio','audio/jenny/a101.mp3')
+    playing('libraryAudio','audio/heart/a101.mp3')
     assert p.evaluate('spoken.length')==0
     for q in ['c23','c129']:
         assert p.evaluate('''q=>{
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
             civicProfile.answers[23]=original;
             return match==='a23' && mismatch===null;
         }''',q)
-    for label,folder in [('Jenny','audio/jenny/'),('Guy','audio/guy/'),('Aria','audio/aria/'),('RMS','audio/rms/'),('Original','audio/')]:
+    for label,folder in [('Heart','audio/heart/'),('Michael','audio/michael/'),('Bella','audio/bella/'),('RMS','audio/rms/'),('Original','audio/')]:
         choose(label)
         p.click('#previewVoice')
         playing('promptPlayer',folder+'preview.mp3')
@@ -78,12 +78,12 @@ with sync_playwright() as pw:
         p.evaluate('libraryAudio.currentTime=libraryAudio.duration-0.05')
         playing('libraryAudio',folder+'a1.mp3')
     # Deliberately drop the requested voice. Verify the fallback is clearly identified.
-    p.route('**/audio/jenny/preview.mp3*', lambda route:route.abort())
-    choose('Jenny')
+    p.route('**/audio/heart/preview.mp3*', lambda route:route.abort())
+    choose('Heart')
     p.click('#previewVoice')
     playing('promptPlayer','audio/preview.mp3')
-    assert 'Jenny recording unavailable' in p.inner_text('#voiceResult')
-    p.unroute('**/audio/jenny/preview.mp3*')
+    assert 'Heart recording unavailable' in p.inner_text('#voiceResult')
+    p.unroute('**/audio/heart/preview.mp3*')
     for name in ['Amber','Ben']:
         choose(name)
         p.click('#previewVoice')
@@ -93,10 +93,21 @@ with sync_playwright() as pw:
     p.reload()
     p.click('#listen')
     assert p.evaluate('spoken')==['Ben']
+    for old, expected in [('Jenny','heart'), ('Guy','michael'), ('Aria','bella')]:
+        actual=p.evaluate('''old=>{
+            const prev=speechPrefs.voice;
+            speechPrefs.voice='neural:en-US-'+old+'Neural';
+            updateVoiceOptions();
+            const selected=$('speechVoice').value;
+            speechPrefs.voice=prev;
+            updateVoiceOptions();
+            return selected;
+        }''',old)
+        assert actual=='kokoro:'+expected
     p.goto(os.environ.get('TEST_URL','http://localhost:3000/')+'?voice=jenny#practicePanel')
-    assert p.input_value('#speechVoice')=='neural:en-US-JennyNeural'
+    assert p.input_value('#speechVoice')=='kokoro:heart'
     p.click('#listen')
-    playing('promptPlayer','audio/jenny/'+p.evaluate('deck[i].id')+'.mp3')
+    playing('promptPlayer','audio/heart/'+p.evaluate('deck[i].id')+'.mp3')
     assert p.evaluate("JSON.parse(localStorage.getItem(speechPrefsKey)).voice.includes('Ben')")
     p.evaluate('''()=>{
         speechSynthesis.getVoices=()=>[{name:'Microsoft Davis Online (Natural)',voiceURI:'Davis',lang:'en-US'}];

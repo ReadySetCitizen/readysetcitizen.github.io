@@ -4,6 +4,10 @@
 
 Privacy and automation: see [operations](docs/privacy-operations.md). Confirm private retention settings, rights for voice distribution and the seated House roster.
 
+## Narration replacement
+
+Use the [Kokoro recording procedure](docs/narration.md) for future public study narration. Recheck spoken content whenever prompts change.
+
 ## Integrated candidate
 
 Review [combined verification and outstanding device checks](docs/release-candidate.md) before release. Keep research branches separate.

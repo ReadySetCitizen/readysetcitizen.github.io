@@ -30,7 +30,7 @@ Check failed Actions and warnings in GitHub. The public health workflow runs fou
 
 ## Rights and policy review
 
-Keep Inter-LICENSE.txt and local-speech/NOTICES.txt with distributions. Verify upstream licenses for each new model revision. The MIT, Apache and font notices do not establish permission to redistribute generated voice recordings. Preserve evidence of synthesis provider terms for the existing voice packs and samples before claiming distribution rights. Check government materials individually for attribution, third-party exceptions and marks. Do not imply USCIS endorsement. No new repository-wide license is granted here.
+Keep Inter-LICENSE.txt and local-speech/NOTICES.txt with distributions. Verify upstream licenses for each new model revision. The MIT, Apache and font notices do not establish permission to redistribute generated voice recordings. The Edge packs are retired. Keep the [Kokoro source record](narration.md) with the replacement recordings and verify rights separately before adding any new voice. Check government materials individually for attribution, third-party exceptions and marks. Do not imply USCIS endorsement. No new repository-wide license is granted here.
 
 Review disclosures when changing vendors, adding tracking, collecting accounts or recordings, targeting children or entering new markets. Hosting details: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
 Turnstile: https://www.cloudflare.com/turnstile-privacy-policy/

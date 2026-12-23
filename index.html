@@ -682,19 +682,19 @@ function resetNotebookPage(){nbPages={pending:0,corrected:0};dashboard()}
 $('nbTabs').onclick=e=>{const b=e.target.closest('button[data-kind]');if(!b)return;nbKind=b.dataset.kind;for(const btn of $('nbTabs').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn===b));resetNotebookPage()};$('nbSearch').oninput=resetNotebookPage;$('nbPractice').onclick=()=>startNotebook(matchingEntries().map(([id])=>id));$('nbSelected').onclick=()=>startNotebook([...nbSelection]);$('nbClearSelection').onclick=()=>{nbSelection.clear();dashboard()};
 function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
 function normalize(s){return s.toLowerCase().replace(/[’']/g,'').replace(/\bd\s*\.?\s*c\.?\b/g,'dc').replace(/\b100\b/g,'one hundred').replace(/\b50\b/g,'fifty').replace(/[.,!?;:]/g,'').trim().replace(/\s+/g,' ')}
-const neuralVoices=[['en-US-JennyNeural','Jenny'],['en-US-GuyNeural','Guy'],['en-US-AriaNeural','Aria'],['en-US-DavisNeural','Davis']];
+const voicePacks=new Map([['kokoro:heart','Heart'],['kokoro:michael','Michael'],['kokoro:bella','Bella']]);
 const speechPrefsKey='uscis-natural-voice-v1';let speechPrefs={voice:'auto',rate:'0.96'};try{speechPrefs={...speechPrefs,...JSON.parse(localStorage.getItem(speechPrefsKey)||'{}')}}catch(e){}
-let neuralReady=false,voiceServiceMessage='Checking local voice service…',playToken=0,activeUrl=null,activeRequest=null,activeUtterance=null,onlineFailedUntil=0;
+let voiceServiceMessage='Heart, Michael and Bella are Kokoro recordings. Changing answers may use a browser voice.',playToken=0,activeRequest=null,activeUtterance=null;
 const audioPlayer=$('promptPlayer');
 function browserVoices(){return ('speechSynthesis' in window?speechSynthesis.getVoices():[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>voiceRank(b)-voiceRank(a))}
 function voiceRank(v){return (/^en[-_]US$/i.test(v.lang)?100:0)+(/natural|neural|premium|enhanced/i.test(v.name)?150:0)+(/google us english/i.test(v.name)?120:0)+(v.default?2:0)}
 function browserVoiceId(v){
  return 'browser:'+JSON.stringify([v.voiceURI,v.name,v.lang]);
 }
-// Automatic uses the same Microsoft voice ID as the original Windows launcher.
-const voicePacks=new Map(neuralVoices.filter(([id])=>id!=='en-US-DavisNeural').map(([id,name])=>['neural:'+id,name]));
+// Read old preferences without overwriting the learner’s choice.
+const oldPacks=new Map([['neural:en-US-JennyNeural','kokoro:heart'],['neural:en-US-GuyNeural','kokoro:michael'],['neural:en-US-AriaNeural','kokoro:bella']]);
 function packName(choice){
- return choice==='auto'?'Jenny':voicePacks.get(choice);
+ return choice==='auto'?'Heart':voicePacks.get(choice);
 }
 function deviceNaturalVoice(voices,name){
  return voices.find(v=>/^en[-_]US$/i.test(v.lang)&&/microsoft/i.test(v.name)&&
@@ -703,7 +703,7 @@ function deviceNaturalVoice(voices,name){
 function selectedBrowserVoice(){
  const voices=browserVoices(), choice=$('speechVoice').value;
  if(choice.startsWith('browser:'))return voices.find(v=>browserVoiceId(v)===choice);
- return deviceNaturalVoice(voices,packName(choice)||'Jenny')||voices[0];
+ return voices[0];
 }
 const classicVoice='Original · standard';
 function updateVoiceOptions(){
@@ -722,19 +722,19 @@ function updateVoiceOptions(){
  if(system.children.length)select.append(system);
  const legacy=voices.find(v=>'browser:'+v.voiceURI===wanted)||
    (wanted==='neural:en-US-DavisNeural'?davis:null);
- const id=legacy?browserVoiceId(legacy):wanted;
+ const id=legacy?browserVoiceId(legacy):(oldPacks.get(wanted)||wanted);
  select.value=[...select.options].some(o=>o.value===id)?id:'auto';
  $('speechRate').value=['0.85','0.96','1.08'].includes(speechPrefs.rate)?speechPrefs.rate:'0.96';
  $('speechInfo').textContent=voiceServiceMessage;
- if(select.value!==wanted&&!legacy){
-   $('voiceResult').textContent='Saved voice unavailable. Automatic uses Jenny.';
+ if(select.value!==wanted&&!legacy&&!oldPacks.has(wanted)){
+   $('voiceResult').textContent='Saved voice unavailable. Automatic uses Heart.';
  }else if(select.value==='auto'&&!activeUtterance&&audioPlayer.paused){
-   $('voiceResult').textContent='Automatic uses Jenny. Press Test voice to listen.';
+   $('voiceResult').textContent='Automatic uses Heart. Press Test voice to listen.';
  }
 }
 function storeSpeechPrefs(){speechPrefs={voice:$('speechVoice').value,rate:$('speechRate').value};try{localStorage.setItem(speechPrefsKey,JSON.stringify(speechPrefs))}catch(e){}}
 function audioMessage(msg){$('audioStatus').textContent=msg;$('audioStatus').title=msg;$('voiceResult').textContent=msg}
-function stopPlayback(cancelPreparation=true){if(cancelPreparation)cancelAudioPreparation();stopLibraryAudio();playToken++;if(activeRequest){activeRequest.abort();activeRequest=null}audioPlayer.onplaying=audioPlayer.onended=audioPlayer.onerror=audioPlayer.ontimeupdate=null;audioPlayer.pause();try{audioPlayer.currentTime=0}catch(e){}$('playerWrap').hidden=true;if(activeUrl){if(audioPlayer.getAttribute('src')===activeUrl){audioPlayer.removeAttribute('src');audioPlayer.load()}URL.revokeObjectURL(activeUrl);activeUrl=null}if('speechSynthesis' in window){speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}activeUtterance=null;$('audioStatus').textContent='';$('audioStatus').title=''}
+function stopPlayback(cancelPreparation=true){if(cancelPreparation)cancelAudioPreparation();stopLibraryAudio();playToken++;if(activeRequest){activeRequest.abort();activeRequest=null}audioPlayer.onplaying=audioPlayer.onended=audioPlayer.onerror=audioPlayer.ontimeupdate=null;audioPlayer.pause();try{audioPlayer.currentTime=0}catch(e){}$('playerWrap').hidden=true;if('speechSynthesis' in window){speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}activeUtterance=null;$('audioStatus').textContent='';$('audioStatus').title=''}
 async function playMedia(src,rate,label,token,notice='',fallback=null){if(token!==playToken||voiceSession||micProbe)return;const player=audioPlayer;player.pause();if(player.getAttribute('src')!==src)player.setAttribute('src',src);else try{player.currentTime=0}catch(e){}player.playbackRate=rate;player.defaultPlaybackRate=rate;player.volume=1;player.muted=false;$('playerWrap').hidden=false;$('playerLabel').textContent=label;let progressed=false,failed=false;const fail=()=>{if(token!==playToken||failed)return;failed=true;if(fallback){fallback('Could not decode or play '+label+'.');}else audioMessage('Audio file could not be played. Try a browser voice or check speaker settings.')};player.onplaying=()=>{if(token===playToken)audioMessage(notice+'Playing · '+label)};player.ontimeupdate=()=>{if(token===playToken&&player.currentTime>0&&!progressed){progressed=true;audioMessage(notice+'Audio playing · '+label)}};player.onended=()=>{if(token===playToken)audioMessage(notice+'Playback completed · '+label)};player.onerror=fail;audioMessage(notice+'Loading · '+label);try{await player.play()}catch(e){if(token!==playToken)return;if(e.name==='NotAllowedError'){audioMessage(notice+'Audio ready — press ▶ on the audio player below to start.');return}if(e.name!=='AbortError')fail()}}
 function offlineSpeak(item,rate,token,notice='',lastFallback=null){
  const name=recordingName();
@@ -746,11 +746,11 @@ function offlineSpeak(item,rate,token,notice='',lastFallback=null){
 }
 function browserSpeak(item,rate,token){if(token!==playToken||voiceSession||micProbe)return;if(!('speechSynthesis' in window)){offlineSpeak(item,rate,token,'Browser voice unavailable. ');return}const v=selectedBrowserVoice();if(!v){offlineSpeak(item,rate,token,'No browser voice available. ');return}const u=new SpeechSynthesisUtterance(item.q);u.lang=v?.lang||'en-US';if(v)u.voice=v;u.rate=rate;u.pitch=1;activeUtterance=u;let started=false;const fallback=()=>{if(token===playToken&&activeUtterance===u){activeUtterance=null;speechSynthesis.cancel();offlineSpeak(item,rate,token,'Browser speech failed; using offline audio. ')}};u.onstart=()=>{started=true;if(token===playToken)audioMessage('Playing browser voice · '+(v?.name||'default'))};u.onend=()=>{if(token===playToken&&activeUtterance===u){activeUtterance=null;audioMessage('Browser playback completed')}};u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fallback()};audioMessage('Preparing browser voice…');try{speechSynthesis.speak(u)}catch{fallback();return}setTimeout(()=>{if(!started)fallback()},2500)}
 // Prepare media ahead of user interaction; prefer available bundled recordings.
-const readyNeural=new Map();let warmGeneration=0,warmController=null;
+
 // Keep at most the current and next bundled clips; never preload the library.
 const readyBundled=new Map();let bundledGeneration=0,bundledController=null;
 function cancelAudioPreparation(){
- warmGeneration++;warmController?.abort();warmController=null;
+
  bundledGeneration++;bundledController?.abort();bundledController=null;
 }
 function preparedBundledSrc(id){const src=bundledSrc(id);return readyBundled.get(src)||src}
@@ -789,38 +789,32 @@ function advanceQuestion(){
     ['c','w'].includes(kind())&&!done&&readyItem(deck[i]))speak();
 }
 
-const isRecorded=choice=>choice==='offline'||choice==='rms'||(!!packName(choice)&&(hosted||!neuralReady));
+const isRecorded=choice=>choice==='offline'||choice==='rms'||!!packName(choice);
 const recordingName=()=>packName($('speechVoice').value)||($('speechVoice').value==='rms'?'US English · RMS':classicVoice);
 // All original voice packs predate these four corrected answer lists.
 const revisedAnswerClips=new Set(['a100','a177','a213','a215']);
 function bundledSrc(id){
- if(revisedAnswerClips.has(id))return 'audio/'+id+'-uscis.wav';
+ if(revisedAnswerClips.has(id)&&!packName($('speechVoice').value))return 'audio/'+id+'-uscis.wav';
  const choice=$('speechVoice').value;
  const folder=packName(choice)?.toLowerCase()||(choice==='rms'?'rms':'');
  return 'audio/'+(folder?folder+'/':'')+encodeURIComponent(id)+'.mp3?v='+(id.startsWith('a')?'92':'77');
 }
 function fallbackNatural(item,rate,token,reason=''){if(token!==playToken)return;if(packName($('speechVoice').value))return offlineSpeak(item,rate,token);if(browserVoices().length){browserSpeak(item,rate,token);if(reason)$('speechInfo').textContent=reason+' Using browser speech.';}else offlineSpeak(item,rate,token,reason+' No browser voice available. ')}
-function chosenNeural(){const v=$('speechVoice').value;return !neuralReady?null:v==='auto'?neuralVoices[0][0]:v.startsWith('neural:')?v.slice(7):null}
-function neuralKey(id,voice){return voice+':'+id}
-function preloadCurrent(){if(!deck[i]||done||voiceSession||!audioPlayer.paused)return;const id=deck[i].id,voice=chosenNeural(),src=(voice&&readyNeural.get(neuralKey(id,voice)))||preparedBundledSrc(id);if(audioPlayer.getAttribute('src')!==src){audioPlayer.setAttribute('src',src);audioPlayer.load()}}
-function warmAudio(){if(currentPage!=='practicePanel'){cancelAudioPreparation();return}const generation=++warmGeneration;if(warmController)warmController.abort();warmController=null;preloadCurrent();warmNextBundled();const voice=chosenNeural();if(!voice||!neuralReady||Date.now()<onlineFailedUntil||done)return;const ids=[...new Set(deck.slice(i,i+3).map(x=>x.id).concat('preview'))];const ctrl=new AbortController();warmController=ctrl;(async()=>{for(const id of ids){if(generation!==warmGeneration||ctrl.signal.aborted)return;const key=neuralKey(id,voice);if(readyNeural.has(key))continue;const timer=setTimeout(()=>ctrl.abort(),8500);try{const response=await fetch('/api/speech?'+new URLSearchParams({id,voice,rate:'0'}),{signal:ctrl.signal,cache:'no-store'});if(!response.ok||response.headers.get('X-Voice-Engine')!=='edge-tts'||response.headers.get('X-Voice-Name')!==voice)throw Error('Online audio unavailable');const blob=await response.blob();if(blob.size<128)throw Error('Empty audio');if(generation!==warmGeneration||ctrl.signal.aborted)return;readyNeural.set(key,URL.createObjectURL(blob));while(readyNeural.size>32){const oldest=[...readyNeural].find(([k,v])=>v!==audioPlayer.getAttribute('src')&&k!==key);if(!oldest)break;readyNeural.delete(oldest[0]);URL.revokeObjectURL(oldest[1])}if(id===deck[i]?.id&&!voiceSession&&$('playerWrap').hidden)preloadCurrent()}catch(e){if(generation===warmGeneration&&!ctrl.signal.aborted){onlineFailedUntil=Date.now()+180000;$('speechInfo').textContent='Online preparation failed; automatic uses a browser voice when available. Test selected voice to retry.'}return}finally{clearTimeout(timer)}}})()}
-async function speak(slow=false,preview=false){if((!deck[i]&&!preview)||voiceSession||micProbe)return;stopPlayback(false);const token=playToken,rate=Number($('speechRate').value)*(slow?0.78:1);const item=preview?{id:'preview',q:'Hello. Let us begin your citizenship practice. What is the supreme law of the land?'}:deck[i];const selected=$('speechVoice').value;if(selected.startsWith('browser:')){browserSpeak(item,rate,token);return}if(isRecorded(selected)){offlineSpeak(item,rate,token);return}if(hosted){fallbackNatural(item,rate,token);return}if(!neuralReady){fallbackNatural(item,rate,token,'Neural service unavailable.');return}if(selected==='auto'&&!preview&&Date.now()<onlineFailedUntil){fallbackNatural(item,rate,token,'Online voice recently failed.');return}const voice=selected==='auto'?neuralVoices[0][0]:selected.slice(7);const name=neuralVoices.find(x=>x[0]===voice)?.[1]||voice;const cached=readyNeural.get(neuralKey(item.id,voice));if(cached){return playMedia(cached,rate,'Online neural · '+name+' (prepared)',token,'',()=>fallbackNatural(item,rate,token,'Prepared neural audio failed.'))}
-// Request neural audio in ordinary practice only if both recordings are missing.
-if(!preview)return offlineSpeak(item,rate,token,'',()=>requestNeuralAudio(item,rate,token,voice,name));
-return requestNeuralAudio(item,rate,token,voice,name);
-}
-async function requestNeuralAudio(item,rate,token,voice,name){
-if(token!==playToken||voiceSession||micProbe)return;
-const ctrl=new AbortController();activeRequest=ctrl;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;ctrl.abort()},10000);audioMessage('Requesting online neural voice · '+name+' (up to 10 seconds)…');const fallback=reason=>{if(token!==playToken)return;onlineFailedUntil=Date.now()+180000;fallbackNatural(item,rate,token,reason)};try{const res=await fetch('/api/speech?'+new URLSearchParams({id:item.id,voice,rate:'0'}),{signal:ctrl.signal,cache:'no-store'});if(!res.ok){let d;try{d=await res.json()}catch(e){}throw Error(d?.error||'HTTP '+res.status)}if(res.headers.get('X-Voice-Engine')!=='edge-tts'||res.headers.get('X-Voice-Name')!==voice)throw Error('Unexpected audio response; restart the launcher.');const blob=await res.blob();if(blob.size<128)throw Error('Empty audio response');if(token!==playToken||voiceSession)return;onlineFailedUntil=0;const key=neuralKey(item.id,voice);let url=readyNeural.get(key);if(!url){url=URL.createObjectURL(blob);readyNeural.set(key,url)}await playMedia(url,rate,'Online neural · '+name,token,'',fallback)}catch(e){if(token!==playToken)return;if(ctrl.signal.aborted&&!timedOut)return;fallback(timedOut?'Online request timed out.':'Online voice failed: '+(e.message||String(e))+'.')}finally{clearTimeout(timeout);if(activeRequest===ctrl)activeRequest=null}}
-async function checkVoiceService(){if(hosted){voiceServiceMessage='Jenny, Guy and Aria use Microsoft neural recordings. Changing answers may use a browser voice. Davis requires a compatible device voice.';updateVoiceOptions();warmAudio();return}voiceServiceMessage='Checking local voice service…';updateVoiceOptions();try{const r=await fetch('/api/speech/status',{cache:'no-store'});if(!r.ok)throw Error('Local voice endpoint unavailable.');const d=await r.json();if(d.app!=='9.4')throw Error('Old launcher detected. Close it and start version 9.4.');neuralReady=!!d.available;voiceServiceMessage=(d.bundled?'Offline audio ready. ':'Offline audio missing; extract the ZIP. ')+(neuralReady?'Natural voices installed. Test to verify.':'Natural voices unavailable.');onlineFailedUntil=0}catch(e){neuralReady=false;voiceServiceMessage=e.message||'Local voice server unreachable.'}updateVoiceOptions();warmAudio()}
+
+
+function preloadCurrent(){if(!deck[i]||done||voiceSession||!audioPlayer.paused)return;const id=deck[i].id,src=preparedBundledSrc(id);if(audioPlayer.getAttribute('src')!==src){audioPlayer.setAttribute('src',src);audioPlayer.load()}}
+function warmAudio(){if(currentPage!=='practicePanel'){cancelAudioPreparation();return}preloadCurrent();warmNextBundled()}
+async function speak(slow=false,preview=false){if((!deck[i]&&!preview)||voiceSession||micProbe)return;stopPlayback(false);const token=playToken,rate=Number($('speechRate').value)*(slow?0.78:1);const item=preview?{id:'preview',q:'Hello. Let us begin your citizenship practice. What is the supreme law of the land?'}:deck[i];const selected=$('speechVoice').value;if(selected.startsWith('browser:')){browserSpeak(item,rate,token);return}if(isRecorded(selected)){offlineSpeak(item,rate,token);return}fallbackNatural(item,rate,token)}
+function checkVoiceService(){updateVoiceOptions();warmAudio()}
 function initSpeech(){
  // A dedicated practice link temporarily overrides a saved voice without rewriting preferences.
  const requested=new URLSearchParams(location.search).get('voice');
- const pack=[...voicePacks].find(([,name])=>name.toLowerCase()===requested);
+ const alias=({jenny:'heart',guy:'michael',aria:'bella'})[requested]||requested;
+ const pack=[...voicePacks].find(([,name])=>name.toLowerCase()===alias);
  if(pack)speechPrefs.voice=pack[0];
  updateVoiceOptions();if('speechSynthesis' in window)speechSynthesis.addEventListener('voiceschanged',updateVoiceOptions);$('speechVoice').onchange=()=>{stopPlayback();
  if(pack){const url=new URL(location.href);url.searchParams.delete('voice');history.replaceState(null,'',url)}
- storeSpeechPrefs();onlineFailedUntil=0;audioMessage('Selected '+$('speechVoice').selectedOptions[0].textContent+'. Press Test voice to listen.');warmAudio()};$('speechRate').onchange=()=>{storeSpeechPrefs();if(audioPlayer.src)audioPlayer.playbackRate=Number($('speechRate').value)};$('previewVoice').onclick=()=>speak(false,true);$('stopAudio').onclick=stopPlayback;$('recheckVoice').onclick=checkVoiceService;$('testSpeakers').onclick=()=>{if(voiceSession)return;stopPlayback();playMedia('audio/test.wav',1,'Speaker test — two tones',playToken)};checkVoiceService();}
+ storeSpeechPrefs();audioMessage('Selected '+$('speechVoice').selectedOptions[0].textContent+'. Press Test voice to listen.');warmAudio()};$('speechRate').onchange=()=>{storeSpeechPrefs();if(audioPlayer.src)audioPlayer.playbackRate=Number($('speechRate').value)};$('previewVoice').onclick=()=>speak(false,true);$('stopAudio').onclick=stopPlayback;$('recheckVoice').onclick=checkVoiceService;$('testSpeakers').onclick=()=>{if(voiceSession)return;stopPlayback();playMedia('audio/test.wav',1,'Speaker test — two tones',playToken)};checkVoiceService();}
 
 
 function updateSessionTally(attempted=0){updateSessionUI(attempted);$('sessionCorrect').textContent=correct;$('sessionMissed').textContent=Math.max(0,attempted-correct-ungraded)}
@@ -1484,20 +1478,20 @@ async function lookupZip(){
  finally{clearTimeout(timeout);if(t===zipToken){zipAbort=null;$('lookupZip').disabled=false;syncSetupGuide()}}
 }
 
-let libraryAudioToken=0, libraryAudioRequest=null, libraryAudioURL=null, libraryUtterance=null,libraryQueue=[],libraryIndex=0,libraryPaused=false,libraryPlaying=false,libraryResolve=null,libraryWait=null,libraryAudioFailed=false;
-function clearLibrarySegment(){libraryAudioRequest?.abort();libraryAudioRequest=null;const a=$('libraryAudio');a.onended=a.onerror=a.onplaying=null;a.pause();a.removeAttribute('src');a.load();if(libraryAudioURL){URL.revokeObjectURL(libraryAudioURL);libraryAudioURL=null}if(libraryUtterance){libraryUtterance.onend=libraryUtterance.onerror=null;libraryUtterance=null;speechSynthesis.cancel()}if(libraryResolve){const f=libraryResolve;libraryResolve=null;f(false)}if(libraryWait){const f=libraryWait;libraryWait=null;f()}}
-function stopLibraryAudio(){libraryWarm?.abort();libraryWarm=null;libraryAudioToken++;libraryPlaying=false;libraryPaused=false;clearLibrarySegment();libraryQueue=[];$('libraryPlayer').hidden=true;$('libraryPause').textContent='Pause'}
+let libraryAudioToken=0, libraryUtterance=null,libraryQueue=[],libraryIndex=0,libraryPaused=false,libraryPlaying=false,libraryResolve=null,libraryWait=null,libraryAudioFailed=false;
+function clearLibrarySegment(){const a=$('libraryAudio');a.onended=a.onerror=a.onplaying=null;a.pause();a.removeAttribute('src');a.load();if(libraryUtterance){libraryUtterance.onend=libraryUtterance.onerror=null;libraryUtterance=null;speechSynthesis.cancel()}if(libraryResolve){const f=libraryResolve;libraryResolve=null;f(false)}if(libraryWait){const f=libraryWait;libraryWait=null;f()}}
+function stopLibraryAudio(){libraryAudioToken++;libraryPlaying=false;libraryPaused=false;clearLibrarySegment();libraryQueue=[];$('libraryPlayer').hidden=true;$('libraryPause').textContent='Pause'}
 function answerSpeech(x){if(!readyItem(x))return 'This answer depends on your location or current officeholders. Check Settings.';const a=(x.a||[]).map(v=>v.trim().replace(/[.!?]+$/,'').replace(/\(([^()]+)\)/g,'$1'));if(!a.length)return '';if(a.length===1)return a[0]+'.';const n=needs(x)||1;const lead=n>1?`Choose ${n} of these: `:'You can say: ';return lead+a.join('; ')+'.'}
 function libraryStatus(t){$('libraryAudioStatus').textContent=t}
 function awaitLibraryResume(token){if(!libraryPaused||token!==libraryAudioToken)return Promise.resolve();return new Promise(r=>libraryWait=r)}
 function playLibraryMedia(src,label,token){return new Promise(resolve=>{if(token!==libraryAudioToken)return resolve(false);const a=$('libraryAudio');a.hidden=false;a.src=src;a.playbackRate=Number($('speechRate').value);a.defaultPlaybackRate=a.playbackRate;let finished=false;const settle=ok=>{if(finished)return;finished=true;if(libraryResolve===settle)libraryResolve=null;resolve(ok)};libraryResolve=settle;a.onplaying=()=>{if(token===libraryAudioToken)libraryStatus(label)};a.onended=()=>settle(true);a.onerror=()=>settle(false);a.play().catch(e=>{if(token!==libraryAudioToken)return settle(false);if(e.name==='NotAllowedError'){libraryStatus('Press play on the audio controls to continue.');return}settle(false)});if(libraryPaused)a.pause()})}
 function playLibraryBrowser(text,token){return new Promise(resolve=>{if(token!==libraryAudioToken||!('speechSynthesis' in window))return resolve(false);const v=selectedBrowserVoice();if(!v)return resolve(false);const u=new SpeechSynthesisUtterance(text);libraryUtterance=u;u.voice=v;u.lang=v.lang;u.rate=Number($('speechRate').value);$('libraryAudio').hidden=true;let timer,started=false,finished=false;const settle=ok=>{if(finished)return;finished=true;clearTimeout(timer);if(libraryResolve===settle)libraryResolve=null;if(libraryUtterance===u)libraryUtterance=null;resolve(ok)};libraryResolve=settle;u.onstart=()=>{started=true;clearTimeout(timer);libraryStatus('Playing · '+v.name)};u.onend=()=>settle(true);u.onerror=()=>settle(false);timer=setTimeout(()=>{if(!started){settle(false);speechSynthesis.cancel()}},3500);try{speechSynthesis.speak(u)}catch{settle(false);return}if(libraryPaused)speechSynthesis.pause()})}
 // The library uses the same selected voice, ranking and cache as practice.
-let libraryEngine='auto', libraryPrepared=new Map(), libraryWarm=null;
+let libraryEngine='auto';
 function librarySpeechItem(x,numbered){const answer=x.id[0]==='c'&&$('libraryIncludeAnswers').checked?answerSpeech(x):'';const prefix=(numbered||answer)?`${x.id[0]==='c'?'Question':'Item'} ${x.n||x.id.slice(1)}. `:'';return {id:!answer&&!prefix?x.id:null,text:prefix+x.q+(answer?'  '+answer:''),x,answer,numbered};}
-function librarySpeechKey(part,voice){return voice+':'+part.text;}
-async function fetchLibraryVoice(part,voice,signal){const endpoint=part.id?'/api/speech?'+new URLSearchParams({id:part.id,voice,rate:'0'}):'/api/library/speech?'+new URLSearchParams({text:part.text,voice,rate:'0'});const res=await fetch(endpoint,{signal});if(!res.ok||res.headers.get('X-Voice-Engine')!=='edge-tts'||res.headers.get('X-Voice-Name')!==voice)throw Error('Natural voice unavailable');const blob=await res.blob();if(blob.size<128)throw Error('Empty audio');return blob;}
-function prefetchLibraryNext(index,token){libraryWarm?.abort();libraryWarm=null;if(libraryEngine!=='neural'||!libraryQueue[index])return;const voice=chosenNeural(),part=librarySpeechItem(libraryQueue[index],libraryQueue.length>1),key=librarySpeechKey(part,voice);if(libraryPrepared.has(key))return;const ctrl=new AbortController();libraryWarm=ctrl;const timer=setTimeout(()=>ctrl.abort(),9500);fetchLibraryVoice(part,voice,ctrl.signal).then(blob=>{if(!ctrl.signal.aborted&&token===libraryAudioToken){libraryPrepared.set(key,blob);while(libraryPrepared.size>8)libraryPrepared.delete(libraryPrepared.keys().next().value)}}).catch(()=>{}).finally(()=>{clearTimeout(timer);if(libraryWarm===ctrl)libraryWarm=null});}
+
+
+
 function recordedAnswerId(x){
  if(!hasCurrent(x))return 'a'+x.id.slice(1);
  // The two exam banks share office keys. Never read an outdated bundled answer.
@@ -1515,6 +1509,7 @@ async function libraryOffline(part,token){
  await awaitLibraryResume(token);
  if(token!==libraryAudioToken)return false;
  const id=recordedAnswerId(part.x);
+ if(revisedAnswerClips.has(id)&&packName($('speechVoice').value))return playLibraryMedia(bundledSrc(id),'Playing answer · '+recordingName(),token);
  if(revisedAnswerClips.has(id)){
    if(await playLibraryBrowser(part.answer,token))return true;
    if(token!==libraryAudioToken)return false;
@@ -1526,12 +1521,12 @@ async function libraryOffline(part,token){
  if(token===libraryAudioToken)libraryStatus('Current answer needs a browser or natural voice.');
  return false;
 }
-async function playLibraryPart(part,token){await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;const voice=chosenNeural();if(libraryEngine==='neural'&&voice){const key=librarySpeechKey(part,voice);let blob=libraryPrepared.get(key);const c=new AbortController();libraryAudioRequest=c;const timer=setTimeout(()=>c.abort(),9500);try{if(!blob)blob=await fetchLibraryVoice(part,voice,c.signal);if(token!==libraryAudioToken)return false;libraryPrepared.set(key,blob);while(libraryPrepared.size>8)libraryPrepared.delete(libraryPrepared.keys().next().value);await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;libraryAudioURL=URL.createObjectURL(blob);prefetchLibraryNext(libraryIndex+1,token);if(await playLibraryMedia(libraryAudioURL,'Playing · '+(neuralVoices.find(x=>x[0]===voice)?.[1]||'natural voice'),token))return true;}catch(e){}finally{clearTimeout(timer);if(libraryAudioRequest===c)libraryAudioRequest=null}if(token!==libraryAudioToken)return false;clearLibrarySegment();libraryEngine=packName($('speechVoice').value)?'offline':browserVoices().length?'browser':'offline';libraryStatus('Natural voice unavailable · using '+libraryEngine+' voice');}
+async function playLibraryPart(part,token){await awaitLibraryResume(token);if(token!==libraryAudioToken)return false;
 if(libraryEngine==='browser'){if(await playLibraryBrowser(part.text,token))return true;if(token!==libraryAudioToken)return false;clearLibrarySegment();libraryEngine='offline';}
 return libraryOffline(part,token);}
 async function runLibrary(index){const token=++libraryAudioToken;clearLibrarySegment();libraryPaused=false;libraryPlaying=true;$('libraryPause').textContent='Pause';libraryIndex=index;const x=libraryQueue[index];if(!x){libraryPlaying=false;libraryStatus('Playlist complete');return}const total=libraryQueue.length;$('libraryPlayer').hidden=false;$('libraryPlaying').textContent=`${index+1} / ${total} · ${x.q}`;$('libraryProgress').max=total;$('libraryProgress').value=index;$('libraryPrev').disabled=index===0;$('libraryNext').disabled=index===total-1;libraryStatus('Preparing audio…');const ok=await playLibraryPart(librarySpeechItem(x,total>1),token);if(token!==libraryAudioToken)return;if(!ok){libraryPlaying=false;$('libraryPause').textContent='Retry';libraryStatus('Audio unavailable. Choose another voice or press Next.');return}clearLibrarySegment();await awaitLibraryResume(token);if(token!==libraryAudioToken)return;$('libraryProgress').value=index+1;if(index+1<total){await new Promise(r=>setTimeout(r,550));await awaitLibraryResume(token);if(token===libraryAudioToken)runLibrary(index+1)}else{libraryPlaying=false;libraryStatus(total===1?'Playback complete':'Playlist complete');$('libraryPause').textContent='Replay'}}
 function listenLibrary(x){startLibrary([x])}
-function startLibrary(list){if(!setupReady()){showPage('questionsPanel');return}$('libraryIntro').textContent='';if(micProbe){$('libraryIntro').textContent='Stop the microphone test before listening.';return}if(voiceSession){$('libraryIntro').textContent='Finish or cancel your recording before listening in the library.';return}stopPlayback();libraryQueue=[...list];libraryAudioFailed=false;const pref=$('speechVoice').value;libraryEngine=isRecorded(pref)?'offline':pref.startsWith('browser:')?'browser':neuralReady?'neural':browserVoices().length?'browser':'offline';if(libraryQueue.length)runLibrary(0)}
+function startLibrary(list){if(!setupReady()){showPage('questionsPanel');return}$('libraryIntro').textContent='';if(micProbe){$('libraryIntro').textContent='Stop the microphone test before listening.';return}if(voiceSession){$('libraryIntro').textContent='Finish or cancel your recording before listening in the library.';return}stopPlayback();libraryQueue=[...list];libraryAudioFailed=false;const pref=$('speechVoice').value;libraryEngine=isRecorded(pref)?'offline':pref.startsWith('browser:')?'browser':browserVoices().length?'browser':'offline';if(libraryQueue.length)runLibrary(0)}
 function toggleLibraryPause(){if(!libraryPlaying){if(libraryQueue.length)runLibrary(libraryIndex);return}libraryPaused=!libraryPaused;$('libraryPause').textContent=libraryPaused?'Resume':'Pause';if(libraryPaused){$('libraryAudio').pause();if(libraryUtterance)speechSynthesis.pause();libraryStatus('Paused')}else{if(libraryUtterance)speechSynthesis.resume();else if($('libraryAudio').getAttribute('src'))$('libraryAudio').play().catch(()=>libraryStatus('Press play to resume.'));if(libraryWait){const f=libraryWait;libraryWait=null;f()}libraryStatus('Resuming…')}}
 function setLibraryKind(k){stopLibraryAudio();libraryKind=k;document.querySelectorAll('[data-library]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.library===k)));$('libraryIncludeAnswers').closest('label').hidden=k!=='c';$('libraryAll').textContent='▶ Listen to all '+banks[k].length;$('bankCategory').hidden=k!=='c';$('bankCurrent').hidden=k!=='c';$('bankExpand').hidden=k!=='c';$('bankSearch').value='';$('bankCategory').value='';bankOnlyCurrent=false;$('bankCurrent').setAttribute('aria-pressed','false');$('bankTitle').textContent={c:'Civics questions',w:'Writing sentences',r:'Reading prompts'}[k];$('libraryIntro').textContent='';$('practiceBank').textContent='Practice all '+banks[k].length;renderQuestionBank();}
 function bankCategory(n){if(examVersion===2025)return n<=15?'Democracy':n<=62?'Government':n<=72?'Rights & responsibilities':n<=118?'American history':'Geography, symbols & holidays';return n<=12?'Democracy':n<=47?'Government':n<=57?'Rights & responsibilities':n<=87?'American history':'Geography, symbols & holidays'}

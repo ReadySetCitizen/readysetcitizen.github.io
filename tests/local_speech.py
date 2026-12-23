@@ -13,7 +13,8 @@ with sync_playwright() as pw:
     p=b.new_page()
     p.on('console',lambda m:print(m.text[:240]))
     p.goto(origin+('/?engine=moonshine' if moon else ''))
-    p.route('**/audio/jenny/*.mp3',lambda r:r.fulfill(path='audio/jenny/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
+    p.route('**/audio/heart/*.mp3',lambda r:r.fulfill(path='audio/heart/'+r.request.url.split('/')[-1],content_type='audio/mpeg'))
+    p.route('**/audio/michael/a26.mp3',lambda r:r.fulfill(path='audio/michael/a26.mp3',content_type='audio/mpeg'))
     p.evaluate("""async()=>{
       const Native=window.Worker;
       const boots=[];
@@ -31,7 +32,7 @@ with sync_playwright() as pw:
         engine.dispose();
       }finally{window.Worker=Native}
     }""")
-    pcm=open('audio/jenny/preview.mp3','rb').read()
+    pcm=open('audio/heart/preview.mp3','rb').read()
     import base64
     p.evaluate("""async clip=>{
       const w=new Worker('local-speech/worker.js'+location.search,{type:'module'});
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
       console.log('Synthetic',JSON.stringify(result));
       if(!result.text.toLowerCase().includes('supreme law'))throw Error('Empty synthetic transcript');
       for(const name of ['a14','a127']){
-        const data=await (await fetch('/audio/jenny/'+name+'.mp3')).arrayBuffer();
+        const data=await (await fetch('/audio/heart/'+name+'.mp3')).arrayBuffer();
         const samples=(await context.decodeAudioData(data)).getChannelData(0);
         if(name==='a127'){
           const scale=.008/Math.max(...samples.map(Math.abs));
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       window.fixture=new AudioContext({sampleRate:48000});
       window.prepare=async id=>{
-        const res=await fetch('/audio/jenny/'+id+'.mp3');
+        const res=await fetch('/audio/heart/'+id+'.mp3');
         window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
       };
       navigator.mediaDevices.getUserMedia=async opts=>{
@@ -177,7 +178,7 @@ with sync_playwright() as pw:
         p.evaluate("""()=>{
           window.fixture=new AudioContext({sampleRate:48000});
           window.prepare=async id=>{
-            const res=await fetch('/audio/jenny/'+id+'.mp3');
+            const res=await fetch('/audio/heart/'+id+'.mp3');
             window.clip=await fixture.decodeAudioData(await res.arrayBuffer());
           };
           navigator.mediaDevices.getUserMedia=async opts=>{
@@ -197,21 +198,11 @@ with sync_playwright() as pw:
           };
         }""")
         p.evaluate("""async()=>{
-          // The bundled "four (4)" narration says the number twice. Cut at
-          // the quietest 40 ms gap in the middle of the voiced span.
-          await prepare('a26');
-          const pcm=clip.getChannelData(0),step=Math.round(clip.sampleRate*.01);
-          const start=pcm.findIndex(v=>Math.abs(v)>.025);
-          const end=pcm.findLastIndex(v=>Math.abs(v)>.025);
-          let cut=0,best=Infinity;
-          for(let i=start+Math.floor((end-start)*.32);i<start+(end-start)*.68;i+=step){
-            let energy=0;
-            for(let j=i-2*step;j<i+2*step;j++)energy+=pcm[j]**2;
-            if(energy<best){best=energy;cut=i}
-          }
-          // Retain the quiet initial fricative, which precedes the loud vowel.
-          window.fourClip=fixture.createBuffer(1,cut,clip.sampleRate);
-          fourClip.copyToChannel(pcm.subarray(0,cut),0);
+          // Kokoro reads each numeric answer once. Use the complete clip.
+          // Michael gives a clear timing control. Heart can be misheard as Thor.
+          await prepare('a26');window.heartFour=clip;
+          const response=await fetch('/audio/michael/a26.mp3');
+          window.fourClip=await fixture.decodeAudioData(await response.arrayBuffer());
           await prepare('a39');window.nineClip=clip;
           await prepare('a107');window.correctClip=clip;
           await prepare('a127');window.wrongClip=clip;
@@ -249,6 +240,19 @@ with sync_playwright() as pw:
             p.evaluate('()=>playQuiet()')
             p.wait_for_function('!voiceSession',timeout=24000)
             verify_answer(p.evaluate('deck[i].id'))
+        # A recognition miss must never be recorded as a learner error.
+        p.evaluate("()=>{changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=heartFour}")
+        p.click('#micStart')
+        p.wait_for_function('voiceSession?.ready')
+        p.evaluate('()=>playQuiet()')
+        p.wait_for_function('!voiceSession',timeout=9000)
+        heard = p.input_value('#answer').strip(' .,!?').lower()
+        print('Heart single four:', heard, flush=True)
+        assert heard
+        if heard in ('four','4'):
+            verify_answer('c26')
+        else:
+            assert not p.evaluate('checked')
         for delay in [0,230,510]:
             p.evaluate("""()=>{
               changeVersion(2008);saveSetup();startNotebook(['c26']);window.clip=fourClip;

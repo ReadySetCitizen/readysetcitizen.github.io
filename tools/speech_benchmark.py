@@ -140,7 +140,7 @@ def main():
         packages = ['vosk']
     load_seconds = time.perf_counter() - start
     rows = []
-    for voice in ['jenny', 'guy']:
+    for voice in ['heart', 'michael']:
         for key in IDS:
             path = ROOT / 'audio' / voice / (key + '.mp3')
             data = pcm(path)

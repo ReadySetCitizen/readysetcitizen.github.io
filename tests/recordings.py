@@ -4,7 +4,11 @@ import json
 from pathlib import Path
 
 prompts = json.loads(Path('prompts.json').read_text(encoding='utf8'))
-packs = ['jenny', 'guy', 'aria']
+packs = ['heart', 'michael', 'bella']
+for old in ['jenny', 'guy', 'aria']:
+    assert not Path('audio', old).exists(), old
+for pack in packs:
+    assert {f.stem for f in Path('audio', pack).glob('*.mp3')} == set(prompts)
 for key in prompts:
     digests = set()
     for voice in packs:
