@@ -1,34 +1,61 @@
-# ReadySetCitizen 9.4
+# ReadySetCitizen
 
-**[Open ReadySetCitizen and start practicing](https://readysetcitizen.github.io/)**
+Free U.S. citizenship practice with spoken prompts, civics questions, English reading and writing, and a personal mistake notebook. No account required. This independent study tool provides practice feedback and has no government affiliation.
 
-Choose your exam year, then select your state and congressional district in Settings. No download or account required.
+**[Open the app](https://readysetcitizen.github.io/)** · [Try a sample question](https://readysetcitizen.github.io/guides/) · [Compare voices](https://readysetcitizen.github.io/voices/) · [Deployment history](https://github.com/ReadySetCitizen/readysetcitizen.github.io/actions/workflows/pages.yml)
 
-Independent U.S. citizenship practice for the 2008 and 2025 civics tests, reading and writing.
+## Try it in a minute
 
-## Run the web edition locally
+1. Open the [study guides](https://readysetcitizen.github.io/guides/) and select **Show answer** under the question about Congress. This works without setup.
+2. Open the app, choose the 2008 or 2025 test, and confirm your location. ZIP lookup suggests districts. You can also select one manually.
+3. Start a civics session in **Practice**. Try a question, check the feedback and revisit missed questions in **Mistake notebook**.
 
-Run `python3 build.py` with network access, then `python3 -m http.server 3000 --directory _site`. Open http://localhost:3000. The build includes study audio and state directories. Browser voices handle changing answers. Use the House.gov link to find your district.
+## How it works
 
-To publish, choose **GitHub Actions** under **Settings → Pages** and run **Publish ReadySetCitizen**. Pushes to main and a six-hour schedule repeat the build. Check the Actions log for directory failures. Every site load checks the published data for the selected state. Snapshots over a day old are rejected. Failed sources leave previous answers in place. Check dates in Settings and verify unconfirmed answers with official sources.
+| Component | Engineering choices |
+| --- | --- |
+| [Browser app](index.html) | Plain JavaScript evaluates answers across 100 questions for 2008 and 128 for 2025. The grader recognizes alternative wording and counts distinct answers when a question asks for several. Learners can correct a grade. |
+| [Location data](zip_districts.py) | Python builds a ZIP-area index from Census data. Manual district selection remains available if lookup fails or a ZIP spans several districts. |
+| [Public directories](civics_live.py) | A [Python build](build.py) fetches shared sources concurrently and generates state snapshots. The browser rejects snapshots older than 24 hours. Check dates in Settings and confirm uncertain answers with official sources. |
+| [Audio](docs/narration.md) | Three Kokoro voices cover 509 prompts each. Static MP3s let learners hear recorded questions without installing a model. Browser voices for changing answers may use network services. |
 
-## Windows edition
+Progress stays in browser storage. Export a backup before switching devices or site addresses. Keep personal backups out of Git. On the production site, submitting a bug report uses a verification challenge and a reporting endpoint. Local builds offer a copyable draft. See [feedback details](docs/feedback.md).
 
-Run Start_Practice.cmd with Python 3 installed. See README.txt for local speech and exam details. This edition queries directories directly on startup and supports ZIP lookup.
+## Run locally
 
-## Moving progress
+From the repository root with Python 3 and network access for the directory build, run
 
-Export your progress before switching URLs, then import it at the new address. Browser storage is separate for each origin. Keep personal backups out of the repository.
+```sh
+python3 build.py
+python3 -m http.server 3000 --directory _site
+```
 
-## Browser regression checks
+Open [localhost:3000](http://localhost:3000). The [Pages workflow](.github/workflows/pages.yml) also prepares optional local speech assets. It runs on pushes to main, on a six-hour schedule and on manual dispatch. For the Windows edition, run `Start_Practice.cmd` with Python 3 installed. See [Windows instructions](README.txt).
 
-With the static server running on port 3000 and Python Playwright and Chromium installed, run `python3 tests/review.py` and `python3 tests/officials.py`. The review check expects a successful California Senate fetch. The officials test uses simulated data.
+## Verify the app
 
-Run `python tests/grading_coverage.py` and `python tests/civics_evaluation.py` with Playwright Chromium to check both civics banks and the speech confirmation flow offline. See [grading tests](docs/speech.md#civics-answer-evaluation).
+Use a checkout with Python Playwright and Chromium installed. Run the first group from the repository root with no live directory dependency.
 
-See the [Phase A test report](docs/phase-a.md) for grading, ZIP rollover, notebook contrast and microphone verification.
+```sh
+python3 tests/grading_coverage.py
+python3 tests/civics_evaluation.py
+python3 tests/recordings.py
+```
 
-## Permanent branding
+The [grading audit](tests/grading_coverage.py) exercises both question banks with synthetic location data. At [revision 1e1f5de](https://github.com/ReadySetCitizen/readysetcitizen.github.io/commit/1e1f5de080367be8b2ec7c58bc0281904c4cb5d3), a separate Node.js replay of its grading cases passed 4,408 expected accepts and 800 expected rejects. These cases test matching rules. They do not measure microphone accuracy or certify current answers.
+
+On Linux with Chromium at `/usr/bin/chromium` and the local server running on port 3000, check the built site, simulated directory updates and playback.
+
+```sh
+python3 tests/site.py
+python3 tests/officials.py
+python3 tests/playback.py
+```
+
+See [speech and grading](docs/speech.md), [architecture](docs/architecture.md), [performance](docs/performance-audit.md), [changes](CHANGELOG.md) and [maintenance plans](ROADMAP.md).
+
+<details>
+<summary>Branding and compatibility</summary>
 
 Use ReadySetCitizen with the exact inline SVG in the header and welcome dialog. Keep the 300 × 65 viewBox, Inter 750 at 29 with −1.1 tracking, navy #18365D, red #C33D48, white #FFFFFF and soft gray #F4F6FA. Keep status colors independent. Keep the logo and header transparent. In dark mode use #D7E6FF for Ready and Citizen, #FF6B6B for Set and the star, and #8FB4FF for the lines. Use #0F172A for the page, #1E293B for cards and #334155 for borders. Preserve existing browser storage keys on every release.
 
@@ -36,33 +63,4 @@ Your journey to U.S. citizenship starts here.
 
 Learn. Practice. Prepare with confidence.
 
-## Public study guides
-
-The [study guides](https://readysetcitizen.github.io/guides/) provide standalone, crawlable reference pages for both exams, English reading/writing, FAQ and privacy. They do not require setup to read; links into practice still respect the normal setup gate. The guide pages use device light/dark preference. See [search audit](docs/search.md).
-
-## Project layout
-
-Start with [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). See [changes](CHANGELOG.md) and the [architecture audit](docs/architecture.md). The app lives in index.html with recordings in audio/. build.py and civics_live.py generate _site/ for .github/workflows/pages.yml. launch.py supports the Windows edition. Keep generated files and personal backups outside commits.
-
-## Release checks and feedback
-
-Run `python3 tests/site.py` against the local build. Set TEST_URL to another server root including the trailing slash when needed. Run `python3 tests/feedback.py` and `python3 tests/speech_baseline.py` for isolated feedback and grading checks. See [search audit](docs/search.md), [speech benchmark](docs/speech.md) and [release checks](.agents/skills/verify-pages/SKILL.md).
-
-Feedback currently copies a local draft. It does not send reports. See [private delivery setup](docs/feedback.md) before enabling a provider.
-
-## Playback voices
-
-[Practice with Heart](https://readysetcitizen.github.io/?voice=heart#practicePanel) or pick Heart, Michael or Bella in Voice settings. Existing voice preferences and practice links map to these recordings automatically.
-
-All three packs use the same 509 public prompts, rendered offline with Kokoro. Both web and Windows editions play static MP3s. No synthesis account, voice model download or online synthesis installation is needed for recorded playback. Browser voices remain optional for changing answers and may use network services. See [recording sources and regeneration](docs/narration.md).
-
-Run `python3 tests/recordings.py` to check the neural packs. Run `python3 tests/playback.py` against the static build for recording playback, simulated browser selections and saved voice checks.
-
-[Compare practice voices](https://readysetcitizen.github.io/voices/). The four Kokoro previews use the existing preview text in prompts.json with Kokoro ONNX v1.0 int8 at 0.94 speed, en-us, af_heart, af_bella, am_michael and am_adam. See the [Apache-2.0 model card](https://huggingface.co/hexgrad/Kokoro-82M) and [ONNX release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). The site serves static recordings without a synthesis API or model downloads.
-
-
-Interview simulation has been retired. Focus on civics, reading, writing and spoken Practice.
-
-Optional engineering research: [local speech engine screening](docs/local-speech-benchmark.md). Its model packages are separate from the site and Windows launcher; normal study never downloads them.
-
-Release hardening: [performance audit](docs/performance-audit.md) and [final engineering audit / remaining sign-off gates](docs/final-audit.md). Feature development is frozen while verification and maintenance continue.
+</details>
