@@ -1,5 +1,9 @@
 # Changes
 
+## Project overview
+
+Added a setup-free sample question link, documented the grading replay and clarified ZIP lookup, feedback delivery and browser test prerequisites. No runtime changes.
+
 ## Narration replacement
 
 Replace three Edge-generated narration packs with local Kokoro recordings. Retire online launcher synthesis and preserve saved voice choices.
