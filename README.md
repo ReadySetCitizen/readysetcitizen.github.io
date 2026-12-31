@@ -1,6 +1,8 @@
 # ReadySetCitizen
 
-Free U.S. citizenship practice with spoken prompts, civics questions, English reading and writing, and a personal mistake notebook. No account required. This independent study tool provides practice feedback and has no government affiliation.
+Built and maintained by [Aleksandar Videv](https://github.com/AlexanderVidev).
+
+Practice U.S. civics, reading and writing with spoken prompts, immediate feedback and a personal mistake notebook. ReadySetCitizen is free, requires no account and has no government affiliation.
 
 **[Open the app](https://readysetcitizen.github.io/)** · [Try a sample question](https://readysetcitizen.github.io/guides/) · [Compare voices](https://readysetcitizen.github.io/voices/) · [Deployment history](https://github.com/ReadySetCitizen/readysetcitizen.github.io/actions/workflows/pages.yml)
 
@@ -11,6 +13,8 @@ Free U.S. citizenship practice with spoken prompts, civics questions, English re
 3. Start a civics session in **Practice**. Try a question, check the feedback and revisit missed questions in **Mistake notebook**.
 
 ## How it works
+
+The browser handles practice and grading. A scheduled Python build prepares the public data for GitHub Pages, so learners can study without a live grading server.
 
 | Component | Engineering choices |
 | --- | --- |
@@ -34,15 +38,17 @@ Open [localhost:3000](http://localhost:3000). The [Pages workflow](.github/workf
 
 ## Verify the app
 
-Use a checkout with Python Playwright and Chromium installed. Run the first group from the repository root with no live directory dependency.
+Install Python Playwright and Chromium, then run these checks from the repository root. They use local fixtures and recordings.
 
 ```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
 python3 tests/grading_coverage.py
 python3 tests/civics_evaluation.py
 python3 tests/recordings.py
 ```
 
-The [grading audit](tests/grading_coverage.py) exercises both question banks with synthetic location data. At [revision 1e1f5de](https://github.com/ReadySetCitizen/readysetcitizen.github.io/commit/1e1f5de080367be8b2ec7c58bc0281904c4cb5d3), a separate Node.js replay of its grading cases passed 4,408 expected accepts and 800 expected rejects. These cases test matching rules. They do not measure microphone accuracy or certify current answers.
+The [grading audit](tests/grading_coverage.py) exercises both question banks with synthetic location data. At [revision 1e1f5de](https://github.com/ReadySetCitizen/readysetcitizen.github.io/commit/1e1f5de080367be8b2ec7c58bc0281904c4cb5d3), a separate Node.js replay of its grading cases passed **5,208 checks** (4,408 expected accepts and 800 expected rejects). These cases test matching rules. They do not measure microphone accuracy or certify current answers.
 
 On Linux with Chromium at `/usr/bin/chromium` and the local server running on port 3000, check the built site, simulated directory updates and playback.
 
@@ -52,15 +58,4 @@ python3 tests/officials.py
 python3 tests/playback.py
 ```
 
-See [speech and grading](docs/speech.md), [architecture](docs/architecture.md), [performance](docs/performance-audit.md), [changes](CHANGELOG.md) and [maintenance plans](ROADMAP.md).
-
-<details>
-<summary>Branding and compatibility</summary>
-
-Use ReadySetCitizen with the exact inline SVG in the header and welcome dialog. Keep the 300 × 65 viewBox, Inter 750 at 29 with −1.1 tracking, navy #18365D, red #C33D48, white #FFFFFF and soft gray #F4F6FA. Keep status colors independent. Keep the logo and header transparent. In dark mode use #D7E6FF for Ready and Citizen, #FF6B6B for Set and the star, and #8FB4FF for the lines. Use #0F172A for the page, #1E293B for cards and #334155 for borders. Preserve existing browser storage keys on every release.
-
-Your journey to U.S. citizenship starts here.
-
-Learn. Practice. Prepare with confidence.
-
-</details>
+See [speech and grading](docs/speech.md), [architecture](docs/architecture.md), [performance](docs/performance-audit.md) and [release history](CHANGELOG.md).
