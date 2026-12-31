@@ -1,5 +1,9 @@
 # ReadySetCitizen roadmap
 
+## Maintenance
+
+Keep the [quick demo and verification steps](README.md) aligned with the published app. Rerun grading coverage when answer rules or bank data change.
+
 ## Narration replacement
 
 Use the [Kokoro recording procedure](docs/narration.md) for future public study narration. Recheck spoken content whenever prompts change.
