@@ -12,6 +12,8 @@ Practice U.S. civics, reading and writing with spoken prompts, immediate feedbac
 2. Open the app, choose the 2008 or 2025 test, and confirm your location. ZIP lookup suggests districts. You can also select one manually.
 3. Start a civics session in **Practice**. Try a question, check the feedback and revisit missed questions in **Mistake notebook**.
 
+For a closer look at how the app evaluates spoken answers, see the [speech and grading guide](docs/speech.md). It explains the difference between recognizing speech and grading the resulting text.
+
 ## How it works
 
 The browser handles practice and grading. A scheduled Python build prepares the public data for GitHub Pages, so learners can study without a live grading server.
